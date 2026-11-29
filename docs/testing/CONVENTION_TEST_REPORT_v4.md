@@ -1,8 +1,8 @@
 # Derod Gaam Convention 2027: Test Report (v4)
 
-**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Nov 27, 2026, at the end of Stage 1, on `main` at `5e91e58` · **First run:** Nov 3, 2026
+**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Nov 27, 2026, at the end of Stage 1, on `main` at `66ec335` · **First run:** Nov 3, 2026
 
-**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 40 pass, 21 are partial, 1 fails, 52 are not built, 88 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
+**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 40 pass, 21 are partial, 1 fails, 53 are not built, 87 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
 
 **What Stage 1 changed for this event:**
 
@@ -52,7 +52,7 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | A: Event setup | 3 | 1 | · | 2 | · | · | · | 6 |
 | L: Login | 2 | · | · | · | 5 | · | · | 7 |
-| B: Registration | 8 | 7 | · | · | 1 | · | · | 16 |
+| B: Registration | 8 | 7 | · | 1 | · | · | · | 16 |
 | C: Fees and payments | · | · | · | · | 20 | · | · | 20 |
 | D: Sponsorships | · | · | · | · | 16 | · | · | 16 |
 | BG: Budget and sponsorship list | · | · | · | · | 7 | · | 1 | 8 |
@@ -71,7 +71,7 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | O: Operations | 3 | · | · | 3 | · | 2 | · | 8 |
 | U: Accessibility | · | 3 | 1 | · | · | 1 | · | 5 |
 | N: Notifications | 2 | 6 | · | 9 | 15 | · | · | 32 |
-| **Total** | **40** | **21** | **1** | **52** | **88** | **3** | **1** | **206** |
+| **Total** | **40** | **21** | **1** | **53** | **87** | **3** | **1** | **206** |
 
 ### 2.1 Cost (S-08)
 
@@ -101,7 +101,7 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | B-05 | Per-meal counts match §4, by diet, including the **Saturday lunch at each location**. | PASS | `B-05` tests (1 pass) | Built in #83: per-session counts by diet, with Saturday lunch as two sessions, the park meal by waterpark sign-up and the hotel lunch for everyone else. | · | P0 |
 | B-06 | Family member (Meera) edits the registration → counts update; audit shows who changed… | PARTIAL | `B-06` tests (1 pass) | Built in #244: the contact or a linked adult edits the registration, counts follow, and every change is logged with who, when and each field before and after (private values as changed only). A screen for the committee to read the log comes with #249. | Stage 2 | P0 |
 | B-07 | Hotel section: intent (rooms, nights), confirmation number; booking link + code shown… | PASS | `B-07` tests (1 pass) | Built in #242: "Confirmation number" is asked only when "Booked a room?" is Yes, kept in the group's private details, and the after-registration note with the booking link shows only on a submitted registration ("my registration"). | · | P0 |
-| B-08 | Directory opt-in setting per family (default **off**). | PLATFORM | · | Platform requirement for Stage 2 (registration forms), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
+| B-08 | Directory opt-in setting per family (default **off**). | NOT BUILT | · | Not planned for Stage 2A (owner's decision, Nov 29, 2026): CrewPoint has no family directory yet, so there is no opt-in setting. It was listed on #250 but is not part of duplicates. | Stage 2 | P0 |
 | B-09 | Registration fully usable in Gujarati. | PARTIAL | `B-09` tests (1 pass) | Built in #242: the event page, sign-in, form, review, confirmation and my registration are in Gujarati. The organizer's own question labels and options are still English only; entering them in both languages comes with #254. | Stage 2 | P0 |
 | B-10 | Export for the caterer: registrations and per-meal, per-location counts by diet… | PASS | `B-10` tests (2 pass) | Built in #84: counts export to CSV per session by category and field, and the roster exports through exportRoster; private fields only when chosen. | · | P0 |
 | B-11 | Duplicate handling: F10's Ramesh & Kamla flagged against F3; committee merges into F3;… | PARTIAL | `B-11` tests (1 pass) | Server built in #250: likely duplicates (the same name with the same birth date, or with the same contact email or phone) are flagged on submit without telling the submitter, listed in pairs, cleared for good or merged (people kept once with blanks filled, new people moved, the other registration cancelled as merged, places and counts at once, both logs, the other contact's access taken back). The app (#250) adds People's Possible duplicates filter and the side-by-side merge screen (which to keep, which people are the same, Merge, Not a duplicate), linked from the Registration summary and the group's registration. Fees are 2B, so 'F3's fee stays $600' waits for payments (the merge already notes a payment for finance). | Stage 2 | P0 |

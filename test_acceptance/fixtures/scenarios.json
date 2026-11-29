@@ -142,8 +142,8 @@
  {
   "id": "B-08",
   "title": "Directory opt-in setting per family (default **off**).",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (registration forms), now built into CrewPoint rather than a bought tool (L6).",
+  "status": "NOT BUILT",
+  "gap": "Not planned for Stage 2A (owner's decision, Nov 29, 2026): CrewPoint has no family directory yet, so there is no opt-in setting. It was listed on #250 but is not part of duplicates.",
   "tested": false
  },
  {
