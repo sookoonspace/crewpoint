@@ -9,6 +9,7 @@ import 'package:crewpoint_app/app/features/registration/domain/my_registration.d
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
 import 'package:crewpoint_app/app/features/registration/domain/committee.dart';
+import 'package:crewpoint_app/app/features/registration/domain/duplicates.dart';
 import 'package:crewpoint_app/app/features/registration/domain/waitlist.dart';
 import 'package:crewpoint_app/app/features/registration/domain/waivers.dart';
 
@@ -42,7 +43,6 @@ class FakeMemberCalls implements MemberCalls {
 
   /// What [exportRoster] answers.
   String rosterCsv = 'Name\r\n';
-
 
   void _maybeFail() {
     final error = failNext;
@@ -619,6 +619,7 @@ class FakeMemberCalls implements MemberCalls {
       'createdAt': Timestamp.now(),
     });
   }
+
   /// Public event pages by slug (#240); any other slug is not found.
   final Map<String, PublicEvent> eventPages = {};
 
@@ -677,7 +678,8 @@ class FakeMemberCalls implements MemberCalls {
       if (completing == null) {
         throw FirebaseFunctionsException(
           code: 'permission-denied',
-          message: 'Please sign in with the email address this link was sent to.',
+          message:
+              'Please sign in with the email address this link was sent to.',
           details: const {'reason': 'completionEmail'},
         );
       }
@@ -1031,5 +1033,58 @@ class FakeMemberCalls implements MemberCalls {
     calls.add('getGroupRegistration:$groupId');
     _maybeFail();
     return groupRegistrations[groupId];
+  }
+
+  /// The open pairs [getDuplicates] answers (#250); clearing or merging a
+  /// pair removes it, as the server closes it.
+  final duplicatePairs = <DuplicatePair>[];
+
+  /// `clear:pairId`, and `merge:keepId<mergeId:keep=merge,...`.
+  final duplicateActions = <String>[];
+
+  /// A `details.reason` [mergeRegistrations] refuses with, such as
+  /// `wrongStatus`.
+  String? mergeRefusal;
+
+  @override
+  Future<List<DuplicatePair>> getDuplicates(String eventId) async {
+    calls.add('getDuplicates:$eventId');
+    _maybeFail();
+    return List.of(duplicatePairs);
+  }
+
+  @override
+  Future<void> clearDuplicate({
+    required String eventId,
+    required String pairId,
+  }) async {
+    calls.add('clearDuplicate:$pairId');
+    _maybeFail();
+    duplicateActions.add('clear:$pairId');
+    duplicatePairs.removeWhere((p) => p.pairId == pairId);
+  }
+
+  @override
+  Future<void> mergeRegistrations({
+    required String eventId,
+    required String keepId,
+    required String mergeId,
+    required List<({String keep, String merge})> same,
+  }) async {
+    calls.add('mergeRegistrations:$keepId:$mergeId');
+    _maybeFail();
+    if (mergeRefusal case final reason?) {
+      throw FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: 'Choose two registrations to merge.',
+        details: {'reason': reason},
+      );
+    }
+    duplicateActions.add(
+      'merge:$keepId<$mergeId:${same.map((s) => '${s.keep}=${s.merge}').join(',')}',
+    );
+    duplicatePairs.removeWhere(
+      (p) => p.pairId == duplicatePairId(keepId, mergeId),
+    );
   }
 }

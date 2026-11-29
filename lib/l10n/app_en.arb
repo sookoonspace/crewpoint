@@ -2414,5 +2414,181 @@
   "committeeLogCompletionSent": "Sent a registration link",
   "@committeeLogCompletionSent": {
     "description": "Log entry."
+  },
+  "duplicatesTitle": "Possible duplicates",
+  "@duplicatesTitle": {
+    "description": "Screen title and People filter."
+  },
+  "duplicatesReview": "Compare side by side",
+  "@duplicatesReview": {
+    "description": "Button on People opening the pairs."
+  },
+  "duplicatesHelp": "These registrations may be the same people registered twice. Nothing is merged until you choose Merge.",
+  "@duplicatesHelp": {
+    "description": "Note at the top."
+  },
+  "duplicatesNoneTitle": "No possible duplicates",
+  "@duplicatesNoneTitle": {
+    "description": "Empty state."
+  },
+  "duplicatesNoneBody": "Registrations that look the same will show here.",
+  "@duplicatesNoneBody": {
+    "description": "Empty state."
+  },
+  "duplicatesLoadFailed": "We couldn't load possible duplicates.",
+  "@duplicatesLoadFailed": {
+    "description": "Error state."
+  },
+  "duplicatesPairTitle": "{a} and {b}",
+  "@duplicatesPairTitle": {
+    "description": "Two group names.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesMatchCount": "{count, plural, =0{Contact details match} =1{1 person matches} other{{count} people match}}",
+  "@duplicatesMatchCount": {
+    "description": "How many people the matcher paired.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesGone": "This pair has already been dealt with.",
+  "@duplicatesGone": {
+    "description": "When the pair is no longer open."
+  },
+  "duplicatesKeepHeading": "Which to keep",
+  "@duplicatesKeepHeading": {
+    "description": "Section heading."
+  },
+  "duplicatesKeepLabel": "Keep",
+  "@duplicatesKeepLabel": {
+    "description": "Choice label above the two group names."
+  },
+  "duplicatesKeepHelp": "The other registration is cancelled as merged into the one you keep.",
+  "@duplicatesKeepHelp": {
+    "description": "Help."
+  },
+  "duplicatesKept": "Kept",
+  "@duplicatesKept": {
+    "description": "Tag on the side being kept."
+  },
+  "duplicatesContactLine": "Contact: {name}",
+  "@duplicatesContactLine": {
+    "description": "The registration's contact.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesSameHeading": "The same people",
+  "@duplicatesSameHeading": {
+    "description": "Section heading."
+  },
+  "duplicatesSameHelp": "Mark who is already in the registration you keep. Everyone else moves across as new.",
+  "@duplicatesSameHelp": {
+    "description": "Help."
+  },
+  "duplicatesSameAs": "Same as {name}",
+  "@duplicatesSameAs": {
+    "description": "A person matched to a kept person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesMovesAsNew": "Moves across as new",
+  "@duplicatesMovesAsNew": {
+    "description": "A person not matched."
+  },
+  "duplicatesWhoIs": "Who is {name}?",
+  "@duplicatesWhoIs": {
+    "description": "Sheet title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesSomeoneNew": "Someone new",
+  "@duplicatesSomeoneNew": {
+    "description": "Sheet choice."
+  },
+  "duplicatesMerge": "Merge",
+  "@duplicatesMerge": {
+    "description": "Button."
+  },
+  "duplicatesMergeTitle": "Merge these registrations?",
+  "@duplicatesMergeTitle": {
+    "description": "Confirm title."
+  },
+  "duplicatesMergeBody": "{other} will be cancelled as merged into {keep}. This can't be undone.",
+  "@duplicatesMergeBody": {
+    "description": "Confirm body with two group names.",
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "keep": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesMerged": "Merged.",
+  "@duplicatesMerged": {
+    "description": "After merging."
+  },
+  "duplicatesNotDuplicate": "Not a duplicate",
+  "@duplicatesNotDuplicate": {
+    "description": "Button."
+  },
+  "duplicatesClearTitle": "Not a duplicate?",
+  "@duplicatesClearTitle": {
+    "description": "Confirm title."
+  },
+  "duplicatesClearBody": "These two registrations won't be flagged as duplicates again.",
+  "@duplicatesClearBody": {
+    "description": "Confirm body."
+  },
+  "duplicatesCleared": "Marked as not a duplicate.",
+  "@duplicatesCleared": {
+    "description": "After clearing."
+  },
+  "duplicatesChanged": "One of these registrations has changed. Check them again.",
+  "@duplicatesChanged": {
+    "description": "Merge refused as wrongStatus."
+  },
+  "duplicatesFlagged": "Possible duplicate of another registration",
+  "@duplicatesFlagged": {
+    "description": "Note on the group's registration."
+  },
+  "duplicatesCompare": "Compare",
+  "@duplicatesCompare": {
+    "description": "Button opening the pair."
+  },
+  "duplicatesMergedInto": "Merged into another registration",
+  "@duplicatesMergedInto": {
+    "description": "Note on a merged-away registration."
+  },
+  "committeeLogMerged": "Merged with another registration",
+  "@committeeLogMerged": {
+    "description": "Log entry on the kept registration."
+  },
+  "committeeLogMergedInto": "Merged into another registration",
+  "@committeeLogMergedInto": {
+    "description": "Log entry on the merged-away registration."
+  },
+  "committeeLogNotDuplicate": "Marked as not a duplicate",
+  "@committeeLogNotDuplicate": {
+    "description": "Log entry."
   }
 }

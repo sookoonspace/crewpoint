@@ -334,6 +334,16 @@ class _RegistrationSummaryScreenState
                       },
                     ),
                     CpListRow(
+                      key: const Key('$_k.duplicates'),
+                      leading: Icon(
+                        CpIcons.actionCompare,
+                        size: cp.sizes.iconMd,
+                        color: cp.colors.textMuted,
+                      ),
+                      title: context.strings.duplicates.title,
+                      onTap: () => context.push('$_base/people/duplicates'),
+                    ),
+                    CpListRow(
                       key: const Key('$_k.settings'),
                       leading: Icon(
                         CpIcons.actionSettings,

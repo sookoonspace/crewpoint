@@ -6,6 +6,7 @@ import 'package:crewpoint_app/app/features/registration/domain/my_registration.d
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
 import 'package:crewpoint_app/app/features/registration/domain/committee.dart';
+import 'package:crewpoint_app/app/features/registration/domain/duplicates.dart';
 import 'package:crewpoint_app/app/features/registration/domain/waitlist.dart';
 import 'package:crewpoint_app/app/features/registration/domain/waivers.dart';
 
@@ -325,6 +326,25 @@ abstract interface class MemberCalls {
     required String groupId,
   });
 
+  /// The open likely-duplicate pairs, for `registrations.manage` (#250).
+  Future<List<DuplicatePair>> getDuplicates(String eventId);
+
+  /// "Not a duplicate": closes the pair for good (#250).
+  Future<void> clearDuplicate({
+    required String eventId,
+    required String pairId,
+  });
+
+  /// Merges [mergeId] into [keepId] (#250), [same] pairing people who are
+  /// one person. Throws `failed-precondition` with `details.reason`
+  /// `wrongStatus` when either is no longer live.
+  Future<void> mergeRegistrations({
+    required String eventId,
+    required String keepId,
+    required String mergeId,
+    required List<({String keep, String merge})> same,
+  });
+
   /// Withdraws, extends by [hours], or makes an offer by hand (#248).
   /// Throws `failed-precondition` with `details.reason` `noRoom` when the
   /// group does not fit.
@@ -640,9 +660,8 @@ class FirebaseMemberCalls implements MemberCalls {
   });
 
   @override
-  Future<SubmitResult> submitRegistration(
-    Map<String, Object?> payload,
-  ) async => SubmitResult.fromMap(await _call('submitRegistration', payload));
+  Future<SubmitResult> submitRegistration(Map<String, Object?> payload) async =>
+      SubmitResult.fromMap(await _call('submitRegistration', payload));
 
   @override
   Future<MyRegistrationView> getMyRegistration(String slug) async =>
@@ -790,6 +809,36 @@ class FirebaseMemberCalls implements MemberCalls {
       'groupId': groupId,
     }))['registration'],
   );
+
+  @override
+  Future<List<DuplicatePair>> getDuplicates(String eventId) async => [
+    for (final raw
+        in ((await _call('getDuplicates', {'eventId': eventId}))['pairs']
+                as List?) ??
+            const [])
+      ?DuplicatePair.tryParse(raw),
+  ];
+
+  @override
+  Future<void> clearDuplicate({
+    required String eventId,
+    required String pairId,
+  }) => _call('clearDuplicate', {'eventId': eventId, 'pairId': pairId});
+
+  @override
+  Future<void> mergeRegistrations({
+    required String eventId,
+    required String keepId,
+    required String mergeId,
+    required List<({String keep, String merge})> same,
+  }) => _call('mergeRegistrations', {
+    'eventId': eventId,
+    'keepId': keepId,
+    'mergeId': mergeId,
+    'same': [
+      for (final s in same) {'keep': s.keep, 'merge': s.merge},
+    ],
+  });
 
   @override
   Future<List<WaitingRegistration>> getMyWaitingRegistrations() async => [

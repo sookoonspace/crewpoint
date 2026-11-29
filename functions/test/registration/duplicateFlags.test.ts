@@ -12,6 +12,7 @@ const ftest = firebaseFunctionsTest();
 getAdminApp();
 const {submitRegistration} = require('../../src/registration/submitRegistration');
 const {getDuplicates, clearDuplicate, mergeRegistrations} = require('../../src/registration/duplicateFlags');
+const {getGroupRegistration} = require('../../src/registration/committee');
 /* eslint-enable @typescript-eslint/no-var-requires */
 
 const E = 'evt';
@@ -66,6 +67,9 @@ describe('likely duplicates', () => {
     expect((await reg(f10.registrationId)).duplicateOf).toEqual([f3.registrationId]);
     const flagged = [...await peopleOf(f3.registrationId), ...await peopleOf(f10.registrationId)];
     expect(flagged.every((p) => p.possibleDuplicate === true)).toBe(true);
+    // The committee's group view links to the pair.
+    const view = await call(getGroupRegistration, {groupId: (await reg(f3.registrationId)).groupId});
+    expect(view.registration.duplicateOf).toEqual([f10.registrationId]);
     // A different family is not flagged.
     const other = await register('f4', [{name: 'Gita Rao', birthDate: '1984-04-04'}]);
     expect((await reg(other.registrationId)).duplicateOf ?? []).toEqual([]);

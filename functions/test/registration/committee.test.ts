@@ -163,7 +163,8 @@ describe('the committee', () => {
     const groupId = (await reg('asha')).data().groupId;
     const view = await ftest.wrap(getGroupRegistration)({auth: {uid: 'owner'}, data: {eventId: E, groupId}});
     expect(view.registration).toEqual(expect.objectContaining({
-      status: 'submitted', contact: expect.objectContaining({name: 'Asha Patel', email: 'asha@example.com'}),
+      status: 'submitted', duplicateOf: [], mergedInto: null,
+      contact: expect.objectContaining({name: 'Asha Patel', email: 'asha@example.com'}),
       linkedAdults: [{uid: 'asha', name: 'Asha Patel'}],
     }));
     expect(view.registration.changes[0]).toEqual(expect.objectContaining({action: 'submitted', by: 'Asha Patel'}));

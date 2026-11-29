@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:crewpoint_app/app/core/design/components/components.dart';
@@ -16,6 +17,7 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/roles/role_views.dart'
     show AdminNote, AdminScaffold, NoAccessView;
 import 'package:crewpoint_app/app/features/registration/domain/committee.dart';
+import 'package:crewpoint_app/app/features/registration/domain/duplicates.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/widgets/registration_status.dart';
 
 const _k = 'registration.group';
@@ -247,6 +249,38 @@ class _GroupRegistrationScreenState
                   ],
                 ),
               ),
+              if (r.mergedInto != null)
+                KeyedSubtree(
+                  key: const Key('$_k.mergedInto'),
+                  child: AdminNote(
+                    context.strings.duplicates.mergedInto,
+                    icon: CpIcons.statusInfo,
+                  ),
+                ),
+              // Possible duplicates (#250, Req 39), each opening the pair.
+              for (final other in r.duplicateOf)
+                CpCard(
+                  key: Key('$_k.duplicate.$other'),
+                  child: CpListRow(
+                    key: Key('$_k.compare.$other'),
+                    leading: Icon(
+                      CpIcons.actionCompare,
+                      size: cp.sizes.iconMd,
+                      color: cp.colors.accent,
+                    ),
+                    title: context.strings.duplicates.flagged,
+                    subtitle: context.strings.duplicates.compare,
+                    trailing: Icon(
+                      CpIcons.chevronRight,
+                      size: cp.sizes.iconMd,
+                      color: cp.colors.textMuted,
+                    ),
+                    onTap: () => context.push(
+                      '/dashboard/event/${widget.event.id}/people/duplicates/'
+                      '${duplicatePairId(r.registrationId, other)}',
+                    ),
+                  ),
+                ),
               Wrap(
                 spacing: cp.space.sm,
                 runSpacing: cp.space.sm,

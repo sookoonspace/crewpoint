@@ -47,6 +47,8 @@ abstract final class CpIcons {
   static const IconData actionClose = LucideIcons.x;
   static const IconData actionClear = LucideIcons.x;
   static const IconData actionCopy = LucideIcons.copy;
+  static const IconData actionCompare = LucideIcons.columns2;
+  static const IconData actionMerge = LucideIcons.merge;
   static const IconData actionMore = LucideIcons.ellipsisVertical;
   static const IconData actionMoreHoriz = LucideIcons.ellipsis;
   static const IconData actionOpenInNew = LucideIcons.externalLink;
