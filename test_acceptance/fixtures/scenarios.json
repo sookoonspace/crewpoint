@@ -72,8 +72,8 @@
  {
   "id": "L-05",
   "title": "Family contact invites a family member; the invitee gets access to **that family only**.",
-  "status": "PARTIAL",
-  "gap": "Server built in #251: the contact invites another adult of the family by email or phone; signing in with that email or phone links them to that family only (its records, membership and the family's access, never another family's), and the contact can remove them or hand over the contact role. The screens to invite, accept and manage linked adults come with #251's app part.",
+  "status": "PASS",
+  "gap": "Built in #251: the contact (or a linked adult) invites another adult of the family from my registration by email or phone; signing in with that email or phone links them to that family only (its records, membership and the family's access, never another family's), and the contact can remove them or hand over the contact role, each confirmed.",
   "tested": true
  },
  {
@@ -1234,8 +1234,8 @@
  {
   "id": "N-02",
   "title": "Family member invite",
-  "status": "PARTIAL",
-  "gap": "Server built in #251: an email invite queues the family member invite email (the invitee's name, who invited them, the family and the link, valid 14 days) in the inviter's language. A phone invite returns the link for the contact to send from their own phone, since CrewPoint sends no SMS in 2A. Inviting from the app comes with #251's app part.",
+  "status": "PASS",
+  "gap": "Built in #251: an email invite from my registration queues the family member invite email (the invitee's name, who invited them, the family and the link, valid 14 days) in the inviter's language. A phone invite opens the share sheet with the link for the contact to send from their own phone, since CrewPoint sends no SMS in 2A.",
   "tested": true
  },
  {

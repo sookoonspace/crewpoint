@@ -3,8 +3,70 @@ import 'package:crewpoint_app/app/core/labels/label_resolver.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
 import 'package:crewpoint_app/app/features/registration/domain/waivers.dart';
 
-/// One person in "my registration": their name and category, and the
-/// waivers they still need to accept (#246).
+/// A person's newest invite to become a linked adult (#251): how it was
+/// sent, to whom, and until when it works.
+@immutable
+class PersonInvite {
+  const PersonInvite({
+    required this.method,
+    required this.sentTo,
+    this.expiresAt,
+    this.expired = false,
+  });
+
+  static PersonInvite? tryParse(Object? raw) {
+    if (raw is! Map || raw['method'] is! String) return null;
+    final at = raw['expiresAt'];
+    return PersonInvite(
+      method: raw['method'] as String,
+      sentTo: raw['sentTo'] as String? ?? '',
+      expiresAt: at is num
+          ? DateTime.fromMillisecondsSinceEpoch(at.toInt(), isUtc: true)
+          : null,
+      expired: raw['expired'] == true,
+    );
+  }
+
+  /// `email` or `phone`.
+  final String method;
+
+  /// The email, or the phone in E.164.
+  final String sentTo;
+  final DateTime? expiresAt;
+  final bool expired;
+
+  bool get byPhone => method == 'phone';
+}
+
+/// An adult linked to the group (#251), the contact among them.
+@immutable
+class LinkedAdult {
+  const LinkedAdult({
+    required this.uid,
+    required this.name,
+    this.contact = false,
+    this.you = false,
+  });
+
+  static LinkedAdult? tryParse(Object? raw) {
+    if (raw is! Map || raw['uid'] is! String) return null;
+    return LinkedAdult(
+      uid: raw['uid'] as String,
+      name: raw['name'] as String? ?? '',
+      contact: raw['contact'] == true,
+      you: raw['you'] == true,
+    );
+  }
+
+  final String uid;
+  final String name;
+  final bool contact;
+  final bool you;
+}
+
+/// One person in "my registration": their name and category, the
+/// waivers they still need to accept (#246), and whether they have an
+/// account linked or may be invited to link one (#251).
 @immutable
 class MyPerson {
   const MyPerson({
@@ -13,6 +75,9 @@ class MyPerson {
     this.categoryId,
     this.isChild = false,
     this.missingWaivers = const [],
+    this.linked = false,
+    this.invitable = false,
+    this.invite,
   });
 
   final String id;
@@ -20,6 +85,40 @@ class MyPerson {
   final String? categoryId;
   final bool isChild;
   final List<String> missingWaivers;
+
+  /// Whether an account is linked to this person.
+  final bool linked;
+
+  /// An adult with no account yet, who may be invited.
+  final bool invitable;
+
+  /// Their newest invite still waiting, or null.
+  final PersonInvite? invite;
+}
+
+/// What `inviteGroupAdult` sent (#251): the link to share by phone.
+@immutable
+class GroupInviteSent {
+  const GroupInviteSent({
+    required this.link,
+    required this.method,
+    this.expiresAt,
+  });
+
+  factory GroupInviteSent.fromMap(Map<String, Object?> data) {
+    final at = data['expiresAt'];
+    return GroupInviteSent(
+      link: data['link'] as String? ?? '',
+      method: data['method'] as String? ?? 'email',
+      expiresAt: at is num
+          ? DateTime.fromMillisecondsSinceEpoch(at.toInt(), isUtc: true)
+          : null,
+    );
+  }
+
+  final String link;
+  final String method;
+  final DateTime? expiresAt;
 }
 
 /// The caller's registration, from `getMyRegistration` (#242).
@@ -32,6 +131,8 @@ class MyRegistration {
     this.groupName = '',
     this.people = const [],
     this.offerExpiresAt,
+    this.isContact = true,
+    this.adults = const [],
   });
 
   final String status;
@@ -42,6 +143,13 @@ class MyRegistration {
 
   /// When a waitlist offer for the group runs out (#248); null without one.
   final DateTime? offerExpiresAt;
+
+  /// Whether the caller is the registration's contact (#251); only the
+  /// contact removes linked adults or hands the role over.
+  final bool isContact;
+
+  /// The adults linked to the group, the contact among them (#251).
+  final List<LinkedAdult> adults;
 
   /// Whether a place is on offer at [now].
   bool offeredAt(DateTime now) =>
@@ -91,6 +199,11 @@ class MyRegistrationView {
               submittedAt: time(r['submittedAt']),
               groupName: r['groupName'] as String? ?? '',
               offerExpiresAt: time(r['offerExpiresAt']),
+              isContact: r['isContact'] != false,
+              adults: [
+                for (final a in (r['adults'] as List?) ?? const [])
+                  ?LinkedAdult.tryParse(a),
+              ],
               people: [
                 for (final p in (r['people'] as List?) ?? const [])
                   if (p is Map && p['name'] is String)
@@ -100,9 +213,13 @@ class MyRegistrationView {
                       categoryId: p['categoryId'] as String?,
                       isChild: p['isChild'] == true,
                       missingWaivers: [
-                        for (final w in (p['missingWaivers'] as List?) ?? const [])
+                        for (final w
+                            in (p['missingWaivers'] as List?) ?? const [])
                           if (w is String) w,
                       ],
+                      linked: p['linked'] == true,
+                      invitable: p['invitable'] == true,
+                      invite: PersonInvite.tryParse(p['invite']),
                     ),
               ],
             )

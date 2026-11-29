@@ -36,6 +36,7 @@ import 'package:crewpoint_app/app/features/dashboard/presentation/event_settings
 import 'package:crewpoint_app/app/features/registration/presentation/event_page_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/registration_sign_in_gate.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/registration_form_screen.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/accept_group_invite_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/my_registration_screen.dart';
 import 'package:crewpoint_app/app/features/auth/presentation/email_link_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/registration_settings_screen.dart';
@@ -237,10 +238,16 @@ GoRouter createRouter({
             path: 'registration',
             builder: (_, state) {
               final slug = state.pathParameters['eventSlug'] ?? '';
+              // An invite to become a group's linked adult (#251).
+              final invite = state.uri.queryParameters['invite'];
               return RegistrationSignInGate(
                 slug: slug,
-                returnTo: '/e/$slug/registration',
-                child: MyRegistrationScreen(slug: slug),
+                returnTo: invite == null
+                    ? '/e/$slug/registration'
+                    : '/e/$slug/registration?invite=$invite',
+                child: invite == null
+                    ? MyRegistrationScreen(slug: slug)
+                    : AcceptGroupInviteScreen(slug: slug, inviteId: invite),
               );
             },
           ),

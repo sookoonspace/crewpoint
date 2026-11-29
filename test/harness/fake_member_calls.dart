@@ -907,6 +907,107 @@ class FakeMemberCalls implements MemberCalls {
     return accept ? 'submitted' : 'cancelled';
   }
 
+  /// Invites sent with [inviteGroupAdult] (#251), in order; each is
+  /// `inv-N` with its link on the dev host.
+  final adultInvites =
+      <({String slug, String participantId, String? email, String? phone})>[];
+
+  /// The reason [inviteGroupAdult], [removeGroupAdult] or
+  /// [handOverContact] refuse with, or null to succeed.
+  String? groupAdultRefusal;
+
+  @override
+  Future<GroupInviteSent> inviteGroupAdult({
+    required String slug,
+    required String participantId,
+    String? email,
+    String? phone,
+  }) async {
+    calls.add('inviteGroupAdult:$slug:$participantId');
+    _maybeFail();
+    _refuseGroupAdult();
+    adultInvites.add((
+      slug: slug,
+      participantId: participantId,
+      email: email,
+      phone: phone,
+    ));
+    return GroupInviteSent(
+      link:
+          'https://crewpoint-dev.web.app/e/$slug/registration?invite=inv-${adultInvites.length}',
+      method: email != null ? 'email' : 'phone',
+      expiresAt: DateTime.utc(2027, 1, 1),
+    );
+  }
+
+  /// Invites [acceptGroupInvite] knows, by ID, with the group's name, and
+  /// the refusal reason for any other; [acceptedInvites] records accepts.
+  final groupInvites = <String, String>{};
+  String acceptRefusal = 'inviteNotFound';
+  final acceptedInvites = <String>[];
+
+  /// The view "my registration" shows once an invite is accepted, by
+  /// invite ID, as the server would read it for the new linked adult.
+  final viewAfterAccept = <String, MyRegistrationView>{};
+
+  @override
+  Future<String> acceptGroupInvite({
+    required String slug,
+    required String inviteId,
+  }) async {
+    calls.add('acceptGroupInvite:$slug:$inviteId');
+    _maybeFail();
+    final name = groupInvites[inviteId];
+    if (name == null) {
+      throw FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: 'This invite cannot be used.',
+        details: {'reason': acceptRefusal},
+      );
+    }
+    acceptedInvites.add(inviteId);
+    if (viewAfterAccept[inviteId] case final view?) {
+      myRegistrations[slug.toLowerCase()] = view;
+    }
+    return name;
+  }
+
+  /// Linked adults removed and contacts handed over (#251), as uids.
+  final removedAdults = <String>[];
+  final newContacts = <String>[];
+
+  @override
+  Future<void> removeGroupAdult({
+    required String slug,
+    required String uid,
+  }) async {
+    calls.add('removeGroupAdult:$slug:$uid');
+    _maybeFail();
+    _refuseGroupAdult();
+    removedAdults.add(uid);
+  }
+
+  @override
+  Future<void> handOverContact({
+    required String slug,
+    required String uid,
+  }) async {
+    calls.add('handOverContact:$slug:$uid');
+    _maybeFail();
+    _refuseGroupAdult();
+    newContacts.add(uid);
+  }
+
+  void _refuseGroupAdult() {
+    if (groupAdultRefusal case final reason?) {
+      throw FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: 'Refused.',
+        details: {'reason': reason},
+      );
+    }
+  }
+
   /// What [getWaitlist] answers, by event ID.
   final waitlists = <String, WaitlistView>{};
 

@@ -9,7 +9,6 @@ import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/role.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:crewpoint_app/app/core/labels/label_resolver.dart';
 import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
 import 'package:crewpoint_app/app/core/design/components/components.dart';
@@ -212,15 +211,15 @@ class _AddMemberSheetState extends ConsumerState<AddMemberSheet> {
 
   Future<void> _share(InviteLink link) async {
     final title = ref.read(eventByIdProvider(widget.eventId))?.title ?? '';
-    await SharePlus.instance.share(
-      ShareParams(
-        text: context.strings.invites.shareText(
-          title,
-          inviteLink(link.code),
-          link.code,
-        ),
-      ),
-    );
+    await ref
+        .read(shareSheetProvider)
+        .share(
+          text: context.strings.invites.shareText(
+            title,
+            inviteLink(link.code),
+            link.code,
+          ),
+        );
   }
 
   Future<void> _showQr(InviteLink link) => showCpSheet<void>(

@@ -2590,5 +2590,292 @@
   "committeeLogNotDuplicate": "Marked as not a duplicate",
   "@committeeLogNotDuplicate": {
     "description": "Log entry."
+  },
+  "myRegistrationAdultsHeading": "Linked adults",
+  "@myRegistrationAdultsHeading": {
+    "description": "Heading over the adults linked to the registration."
+  },
+  "myRegistrationAdultsHelp": "Linked adults can see and change this registration, and accept waivers for your {group}.",
+  "@myRegistrationAdultsHelp": {
+    "description": "group is the event's word in lower case.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationContactTag": "Contact",
+  "@myRegistrationContactTag": {
+    "description": "Tag on the registration's contact."
+  },
+  "myRegistrationYou": "{name} (you)",
+  "@myRegistrationYou": {
+    "description": "The signed-in person's own row.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationAdultOptions": "Options for {name}",
+  "@myRegistrationAdultOptions": {
+    "description": "Tooltip of a linked adult's menu.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationMakeContact": "Make contact",
+  "@myRegistrationMakeContact": {
+    "description": "Menu item and confirm button."
+  },
+  "myRegistrationRemoveAdult": "Remove",
+  "@myRegistrationRemoveAdult": {
+    "description": "Menu item and confirm button."
+  },
+  "myRegistrationInviteHeading": "Invite adults",
+  "@myRegistrationInviteHeading": {
+    "description": "Heading over the adults who may be invited."
+  },
+  "myRegistrationInviteHelp": "Invite another adult in your {group} to see and change this registration from their own account.",
+  "@myRegistrationInviteHelp": {
+    "description": "group is the event's word in lower case.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationNotInvited": "Not invited yet",
+  "@myRegistrationNotInvited": {
+    "description": "A person with no invite."
+  },
+  "myRegistrationInvitedTo": "Invited at {to}, until {until}",
+  "@myRegistrationInvitedTo": {
+    "description": "to is an email or phone number; until a date.",
+    "placeholders": {
+      "to": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationInviteExpiredLine": "The invite has expired",
+  "@myRegistrationInviteExpiredLine": {
+    "description": "A person whose invite ran out."
+  },
+  "myRegistrationInvite": "Invite",
+  "@myRegistrationInvite": {
+    "description": "Button to invite a person."
+  },
+  "myRegistrationResend": "Resend",
+  "@myRegistrationResend": {
+    "description": "Button to send a person's invite again."
+  },
+  "myRegistrationInviteTitle": "Invite {name}",
+  "@myRegistrationInviteTitle": {
+    "description": "Title of the invite sheet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationByEmail": "Email",
+  "@myRegistrationByEmail": {
+    "description": "Invite by email."
+  },
+  "myRegistrationByPhone": "Phone",
+  "@myRegistrationByPhone": {
+    "description": "Invite by phone."
+  },
+  "myRegistrationInviteEmail": "Their email",
+  "@myRegistrationInviteEmail": {
+    "description": "Field label."
+  },
+  "myRegistrationInvitePhone": "Their mobile number",
+  "@myRegistrationInvitePhone": {
+    "description": "Field label."
+  },
+  "myRegistrationInviteEmailHelp": "We'll email them a link. It works for 14 days, only for this email.",
+  "@myRegistrationInviteEmailHelp": {
+    "description": "Help under the email field."
+  },
+  "myRegistrationInvitePhoneHelp": "You'll send the link from your own phone. It works for 14 days, only for this number.",
+  "@myRegistrationInvitePhoneHelp": {
+    "description": "Help under the phone field."
+  },
+  "myRegistrationSendInvite": "Send invite",
+  "@myRegistrationSendInvite": {
+    "description": "Button that emails the invite."
+  },
+  "myRegistrationShareInvite": "Share the link",
+  "@myRegistrationShareInvite": {
+    "description": "Button that opens the share sheet with the invite link."
+  },
+  "myRegistrationInviteSent": "Invite sent to {to}",
+  "@myRegistrationInviteSent": {
+    "description": "Snackbar after an email invite.",
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationInviteShared": "Invite link made. It works for 14 days.",
+  "@myRegistrationInviteShared": {
+    "description": "Snackbar after a phone invite."
+  },
+  "myRegistrationInviteShareText": "Join our registration for {title}: {link}",
+  "@myRegistrationInviteShareText": {
+    "description": "Text shared with the invite link.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationInviteFailed": "We couldn't send the invite. Please try again.",
+  "@myRegistrationInviteFailed": {
+    "description": "Invite failed."
+  },
+  "myRegistrationInvalidEmail": "Enter a valid email address.",
+  "@myRegistrationInvalidEmail": {
+    "description": "Field error."
+  },
+  "myRegistrationInvalidPhone": "Enter a mobile number, such as 312 555 0100.",
+  "@myRegistrationInvalidPhone": {
+    "description": "Field error."
+  },
+  "myRegistrationAlreadyLinked": "This person already has an account linked.",
+  "@myRegistrationAlreadyLinked": {
+    "description": "Invite refused."
+  },
+  "myRegistrationNotAdult": "Only adults can be invited.",
+  "@myRegistrationNotAdult": {
+    "description": "Invite refused."
+  },
+  "myRegistrationChangeClosed": "This registration can't be changed now.",
+  "@myRegistrationChangeClosed": {
+    "description": "Refused because the registration is closed."
+  },
+  "myRegistrationMakeContactTitle": "Make {name} the contact?",
+  "@myRegistrationMakeContactTitle": {
+    "description": "Confirm title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationMakeContactBody": "They'll get the emails about this registration and manage its linked adults. You stay a linked adult.",
+  "@myRegistrationMakeContactBody": {
+    "description": "Confirm body."
+  },
+  "myRegistrationContactChanged": "{name} is now the contact",
+  "@myRegistrationContactChanged": {
+    "description": "Snackbar.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationRemoveTitle": "Remove {name}?",
+  "@myRegistrationRemoveTitle": {
+    "description": "Confirm title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationRemoveBody": "They'll stay in the registration but can no longer see or change it.",
+  "@myRegistrationRemoveBody": {
+    "description": "Confirm body."
+  },
+  "myRegistrationAdultRemoved": "{name} was removed",
+  "@myRegistrationAdultRemoved": {
+    "description": "Snackbar.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationAdultActionFailed": "That didn't work. Please try again.",
+  "@myRegistrationAdultActionFailed": {
+    "description": "Remove or hand over failed."
+  },
+  "myRegistrationCancelAction": "Cancel",
+  "@myRegistrationCancelAction": {
+    "description": "Dialog cancel."
+  },
+  "myRegistrationAccepting": "Accepting the invite\u2026",
+  "@myRegistrationAccepting": {
+    "description": "Loading label."
+  },
+  "myRegistrationInviteAccepted": "You're linked to {group}",
+  "@myRegistrationInviteAccepted": {
+    "description": "group is the group's name.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationInviteNotFound": "This invite link doesn't work. Ask for a new one.",
+  "@myRegistrationInviteNotFound": {
+    "description": "Accept refused."
+  },
+  "myRegistrationInviteUsed": "This invite has already been used. Ask for a new one.",
+  "@myRegistrationInviteUsed": {
+    "description": "Accept refused."
+  },
+  "myRegistrationInviteExpired": "This invite has expired. Ask for a new one.",
+  "@myRegistrationInviteExpired": {
+    "description": "Accept refused."
+  },
+  "myRegistrationInviteWrongAccount": "Sign in with the email or phone number this invite was sent to.",
+  "@myRegistrationInviteWrongAccount": {
+    "description": "Accept refused: another account."
+  },
+  "myRegistrationInviteClosed": "This registration is closed.",
+  "@myRegistrationInviteClosed": {
+    "description": "Accept refused."
+  },
+  "myRegistrationAcceptInviteFailed": "We couldn't accept the invite.",
+  "@myRegistrationAcceptInviteFailed": {
+    "description": "Accept failed."
+  },
+  "myRegistrationUseAnotherAccount": "Use another account",
+  "@myRegistrationUseAnotherAccount": {
+    "description": "Signs out to sign in again."
+  },
+  "myRegistrationOpenEvent": "Go to the event page",
+  "@myRegistrationOpenEvent": {
+    "description": "Button after a refused invite."
+  },
+  "committeeLogAdultInvited": "Adult invited",
+  "@committeeLogAdultInvited": {
+    "description": "Log entry."
+  },
+  "committeeLogAdultLinked": "Adult linked",
+  "@committeeLogAdultLinked": {
+    "description": "Log entry."
+  },
+  "committeeLogAdultRemoved": "Linked adult removed",
+  "@committeeLogAdultRemoved": {
+    "description": "Log entry."
+  },
+  "committeeLogContactChanged": "Contact changed",
+  "@committeeLogContactChanged": {
+    "description": "Log entry."
   }
 }

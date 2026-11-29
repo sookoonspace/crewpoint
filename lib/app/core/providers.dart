@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:crewpoint_app/app/core/services/connectivity.dart';
 import 'package:crewpoint_app/app/core/services/draft_store.dart';
 import 'package:crewpoint_app/app/core/services/qr_renderer.dart';
+import 'package:crewpoint_app/app/core/services/share_sheet.dart';
 import 'package:crewpoint_app/app/core/services/file_picker_service.dart';
 import 'package:crewpoint_app/app/features/dashboard/data/event_cover_service.dart';
 import 'package:crewpoint_app/app/features/participants/data/import_repository.dart';
@@ -758,6 +759,12 @@ final settleUpControllerProvider = Provider<SettleUpController>((ref) {
 /// fake.
 final fileExporterProvider = Provider<IFileExporter>(
   (_) => createFileExporter(),
+);
+
+/// The share sheet (#251): text with a link, sent from the person's own
+/// phone. Tests override it with `FakeShareSheet`.
+final shareSheetProvider = Provider<IShareSheet>(
+  (_) => const SharePlusShareSheet(),
 );
 
 /// Reloads the page on web, to fetch a newer build. Does nothing natively.

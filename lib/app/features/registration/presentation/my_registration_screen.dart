@@ -14,6 +14,7 @@ import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
 import 'package:crewpoint_app/app/features/registration/application/my_waiting_provider.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/widgets/group_adults.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/widgets/waiver_card.dart';
 
 const _k = 'registration.mine';
@@ -123,6 +124,13 @@ class MyRegistrationScreen extends ConsumerWidget {
               ],
             ),
           ),
+          // Linked adults and invites (#251), while the registration stands.
+          if (r.status != 'cancelled')
+            GroupAdultsSection(
+              slug: slug,
+              view: v,
+              onChanged: () => ref.invalidate(myRegistrationProvider(key)),
+            ),
           // Waivers still to accept, at any time (#246, W-06).
           if (r.status != 'cancelled' &&
               r.people.any((p) => p.missingWaivers.isNotEmpty) &&
@@ -262,13 +270,15 @@ class _MissingWaiversState extends ConsumerState<_MissingWaivers> {
       _nothingTicked = false;
     });
     try {
-      await ref.read(memberCallsProvider).acceptWaivers(
-        slug: widget.slug,
-        acceptances: [
-          for (final (i, waiverId) in _ticked)
-            (participantId: people[i].id, waiverId: waiverId),
-        ],
-      );
+      await ref
+          .read(memberCallsProvider)
+          .acceptWaivers(
+            slug: widget.slug,
+            acceptances: [
+              for (final (i, waiverId) in _ticked)
+                (participantId: people[i].id, waiverId: waiverId),
+            ],
+          );
       messenger.showSnackBar(SnackBar(content: Text(s.waiversAccepted)));
       ref.invalidate(myRegistrationProvider(widget.slug.toLowerCase()));
     } on Object catch (e, st) {
@@ -417,9 +427,9 @@ class _OfferCardState extends ConsumerState<_OfferCard> {
     final s = context.strings.myRegistration;
     final cp = context.cp;
     final v = widget.view;
-    final until = DateFormat.yMMMEd(widget.locale)
-        .add_jm()
-        .format(inEventZone(v.registration!.offerExpiresAt!, v.timeZone));
+    final until = DateFormat.yMMMEd(
+      widget.locale,
+    ).add_jm().format(inEventZone(v.registration!.offerExpiresAt!, v.timeZone));
     return CpCard(
       key: const Key('$_k.offer'),
       padding: EdgeInsets.all(cp.space.lg),

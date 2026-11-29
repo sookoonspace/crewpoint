@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
 import 'package:crewpoint_app/app/features/registration/domain/committee.dart';
+import 'package:crewpoint_app/l10n/gen/app_localizations.dart';
 
 /// #249: what the summary and a group's registration work out.
 void main() {
@@ -34,5 +37,21 @@ void main() {
     ]);
     expect(r('draft').actions(review: true), isEmpty);
     expect((r('cancelled').canCancel, r('draft').canResend), (false, false));
+  });
+
+  test('#251: the log names the linked-adult steps in both languages', () {
+    for (final lang in ['en', 'gu']) {
+      final c = CommitteeStrings(lookupAppLocalizations(Locale(lang)));
+      for (final action in [
+        'adultInvited',
+        'adultLinked',
+        'adultRemoved',
+        'contactChanged',
+      ]) {
+        expect(c.logAction(action), isNot(action), reason: '$lang $action');
+      }
+    }
+    final en = CommitteeStrings(lookupAppLocalizations(const Locale('en')));
+    expect(en.logAction('contactChanged'), 'Contact changed');
   });
 }
