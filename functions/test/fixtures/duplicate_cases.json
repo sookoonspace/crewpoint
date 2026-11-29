@@ -1,0 +1,30 @@
+{
+  "normalise": [
+    {"in": "Ramesh Patel", "out": "ramesh patel"},
+    {"in": "  RAMESH   patel ", "out": "ramesh patel"},
+    {"in": "Rámésh Pátel", "out": "ramesh patel"},
+    {"in": "Kamla\tBen", "out": "kamla ben"},
+    {"in": "", "out": ""}
+  ],
+  "keys": [
+    {"name": "keys from name and birth date, and from name and the group's contact",
+     "person": {"name": "Ramesh Patel", "birthDate": "1960-03-01"},
+     "contact": {"email": "f3@example.com", "phone": "+13125550100"},
+     "kinds": ["birthDate", "email", "phone"]},
+    {"name": "no birth date or contact, no keys",
+     "person": {"name": "Ramesh Patel", "birthDate": null},
+     "contact": {"email": null, "phone": null},
+     "kinds": []},
+    {"name": "no name, no keys",
+     "person": {"name": "  ", "birthDate": "1960-03-01"},
+     "contact": {"email": "f3@example.com", "phone": null},
+     "kinds": []}
+  ],
+  "match": [
+    {"name": "same name and birth date", "a": {"name": "Ramesh Patel", "birthDate": "1960-03-01"}, "aContact": {}, "b": {"name": "ramesh  PATEL", "birthDate": "1960-03-01"}, "bContact": {}, "match": true},
+    {"name": "same name, other birth date, no contact", "a": {"name": "Ramesh Patel", "birthDate": "1960-03-01"}, "aContact": {}, "b": {"name": "Ramesh Patel", "birthDate": "1961-03-01"}, "bContact": {}, "match": false},
+    {"name": "same name and the same contact email", "a": {"name": "Kamla Patel", "birthDate": null}, "aContact": {"email": "f3@example.com"}, "b": {"name": "Kamlá Patel", "birthDate": "1962-01-01"}, "bContact": {"email": "f3@example.com"}, "match": true},
+    {"name": "same name and the same contact phone", "a": {"name": "Kamla Patel", "birthDate": null}, "aContact": {"phone": "+13125550100"}, "b": {"name": "Kamla Patel", "birthDate": null}, "bContact": {"phone": "+13125550100"}, "match": true},
+    {"name": "same contact, other name", "a": {"name": "Kamla Patel", "birthDate": null}, "aContact": {"email": "f3@example.com"}, "b": {"name": "Ravi Patel", "birthDate": null}, "bContact": {"email": "f3@example.com"}, "match": false}
+  ]
+}

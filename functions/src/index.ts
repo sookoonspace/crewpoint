@@ -69,4 +69,5 @@ export {
   getRegistrationSummary, manageRegistration, resendConfirmation, sendClosingReminder, getGroupRegistration,
 } from "./registration/committee";
 export {sendCompletionLink} from "./registration/completion";
+export {getDuplicates, clearDuplicate, mergeRegistrations} from "./registration/duplicateFlags";
 export {sendSignInLink} from "./account/signInLink";

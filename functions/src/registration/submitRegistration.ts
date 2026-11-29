@@ -16,6 +16,7 @@ import {
   acceptedAs, loadWaivers, requiredProblems, WaiverDoc, writeAcceptances,
 } from "./waiverAcceptance";
 import {submitCompletion} from "./completion";
+import {flagDuplicates} from "./duplicateFlags";
 
 const db = () => getFirestore();
 
@@ -251,6 +252,8 @@ export const submitRegistration = onCall({timeoutSeconds: 60}, async (request) =
       };
     });
 
+    // Likely duplicates are flagged for the committee; never told (#250).
+    if (outcome.created) await flagDuplicates(db(), eventId, outcome.result.registrationId);
     if (outcome.created && outcome.email) {
       const waiting = outcome.result.status === "waitlisted";
       await enqueueEmail(db(), {
