@@ -163,9 +163,9 @@
  {
   "id": "B-11",
   "title": "Duplicate handling: F10's Ramesh & Kamla flagged against F3; committee merges into F3; counts go from the before-merge values to the §4 values; F3's fee stays $600; the merge is logged; F10's contact loses access.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (registration forms), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PARTIAL",
+  "gap": "Server built in #250: likely duplicates (the same name with the same birth date, or with the same contact email or phone) are flagged on submit without telling the submitter, listed in pairs, cleared for good or merged (people kept once with blanks filled, new people moved, the other registration cancelled as merged, places and counts at once, both logs, the other contact's access taken back). The committee's side-by-side screen comes with #250's app part; fees are 2B, so 'F3's fee stays $600' waits for payments.",
+  "tested": true
  },
  {
   "id": "B-12",

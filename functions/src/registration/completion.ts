@@ -10,6 +10,7 @@ import {allocate} from "./allocate";
 import {applyRegistrationMembership} from "./membership";
 import {loadFormInputs, privateDetails, readConsent, readForm} from "./submitRegistration";
 import {acceptedAs, acceptedOf, requiredProblems, writeAcceptances} from "./waiverAcceptance";
+import {flagDuplicates} from "./duplicateFlags";
 
 /**
  * "Complete your registration" (Spec #233 Req 5, 66; #249). A group the
@@ -258,5 +259,6 @@ export async function submitCompletion(
       },
     });
   }
+  if ("names" in outcome) await flagDuplicates(db(), eventRef.id, outcome.registrationId);
   return {registrationId: outcome.registrationId, status: outcome.status, waitlistPosition: outcome.waitlistPosition};
 }

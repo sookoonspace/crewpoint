@@ -424,6 +424,15 @@ service cloud.firestore {
         allow read, write: if false;
       }
 
+      // Likely duplicates (Spec #233 Req 38-41, #250): match keys and
+      // pairs, kept and read only by the server.
+      match /duplicateKeys/{key} {
+        allow read, write: if false;
+      }
+      match /duplicatePairs/{pairId} {
+        allow read, write: if false;
+      }
+
       // Who said no to photos or has not answered (Spec #233 Req 30, #247):
       // names, group names and age bands only, kept by the server.
       match /photoConsent/{docId} {
@@ -626,7 +635,8 @@ service cloud.firestore {
                                    'categoryId', 'fields', 'filterTags', 'imported', 'anonymised',
                                    'arrivalAt', 'departureAt', 'optOuts', 'signUps', 'invitedTo',
                                    'registrationId', 'registrationStatus',
-                                   'waiverVersions', 'missingWaivers', 'waiversMissing'])
+                                   'waiverVersions', 'missingWaivers', 'waiversMissing',
+                                   'possibleDuplicate'])
             && (d.get('categoryId', null) == null || d.categoryId is string)
             && attendanceIsValid(d)
             && answersAreValid(d)
@@ -653,7 +663,8 @@ service cloud.firestore {
           && !('registrationStatus' in request.resource.data)
           && !('waiverVersions' in request.resource.data)
           && !('missingWaivers' in request.resource.data)
-          && !('waiversMissing' in request.resource.data);
+          && !('waiversMissing' in request.resource.data)
+          && !('possibleDuplicate' in request.resource.data);
 
         // Both the group it was in and the one it goes to must be editable,
         // so a linked adult cannot move someone out of their group.
@@ -672,7 +683,8 @@ service cloud.firestore {
           && fieldUnchanged('registrationStatus')
           && fieldUnchanged('waiverVersions')
           && fieldUnchanged('missingWaivers')
-          && fieldUnchanged('waiversMissing');
+          && fieldUnchanged('waiversMissing')
+          && fieldUnchanged('possibleDuplicate');
 
         // Someone in a registration holds a place, so only
         // `registrations.manage` removes them here (#242); families change

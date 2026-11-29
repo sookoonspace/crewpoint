@@ -427,3 +427,36 @@ test('B-16 cancelled F8 is left out of every count, list and reminder', async ()
   expect(csv).not.toContain('Farah Khan');
   expect(csv).toContain('Gita Rao');
 });
+
+test('B-11 F10\'s Ramesh and Kamla are flagged against F3; the committee merges them into F3; counts follow; logged; F10\'s contact loses access', async () => {
+  /* eslint-disable @typescript-eslint/no-var-requires */
+  const {getDuplicates, mergeRegistrations} = require('../src/registration/duplicateFlags');
+  /* eslint-enable @typescript-eslint/no-var-requires */
+  await seed();
+  const person = (name: string, birthDate: string) => ({name, birthDate, answers: {diet: 'V'}});
+  const f3 = await submit('f3', {groupName: 'F3 family', people: [
+    person('Ramesh Patel', '1958-08-08'), person('Kamla Patel', '1960-09-09'), person('Nikhil Patel', '1990-10-10'),
+  ]});
+  // F10 registers the same couple again, from another account.
+  const f10 = await submit('f10', {groupName: 'F10 family', people: [
+    person('Ramesh  PATEL', '1958-08-08'), person('Kamla Patel', '1960-09-09'),
+  ]});
+  expect(f10.status).toBe('submitted');
+  expect((await stats()).event.total).toBe(5);
+  const {pairs} = await ftest.wrap(getDuplicates)({auth: {uid: 'owner'}, data: {eventId: E}});
+  expect(pairs).toHaveLength(1);
+  expect(pairs[0].matches).toHaveLength(2);
+  const f3Side = pairs[0].a.registrationId === f3.registrationId ? 'a' : 'b';
+  const same = pairs[0].matches.map((m: {a: string; b: string}) =>
+    f3Side === 'a' ? {keep: m.a, merge: m.b} : {keep: m.b, merge: m.a});
+  await ftest.wrap(mergeRegistrations)({auth: {uid: 'owner'}, data: {
+    eventId: E, keepId: f3.registrationId, mergeId: f10.registrationId, same,
+  }});
+  // The §4 values: F3's three, counted once.
+  expect((await stats()).event.total).toBe(3);
+  const f10Reg = (await db().doc(`events/${E}/registrations/${f10.registrationId}`).get()).data()!;
+  expect(f10Reg).toEqual(expect.objectContaining({status: 'cancelled', cancelReason: 'merged', mergedInto: f3.registrationId}));
+  const log = (await db().collection(`events/${E}/registrations/${f3.registrationId}/changes`).get()).docs.map((d) => d.data());
+  expect(log).toEqual(expect.arrayContaining([expect.objectContaining({action: 'merged', by: 'owner', from: f10.registrationId})]));
+  expect((await db().doc(`events/${E}/members/f10`).get()).exists).toBe(false);
+});
