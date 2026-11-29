@@ -460,3 +460,50 @@ test('B-11 F10\'s Ramesh and Kamla are flagged against F3; the committee merges 
   expect(log).toEqual(expect.arrayContaining([expect.objectContaining({action: 'merged', by: 'owner', from: f10.registrationId})]));
   expect((await db().doc(`events/${E}/members/f10`).get()).exists).toBe(false);
 });
+
+// Linked adults (#251): Meera, F3's second adult, invited by Hemant.
+async function f3WithInvite() {
+  const {inviteGroupAdult} = require('../src/registration/groupAdults');
+  await seed({registrationRoleId: 'participant'});
+  await submit('hemant', {
+    groupName: 'F3', people: [
+      {name: 'Hemant Patel', birthDate: '1975-01-01', answers: {diet: 'V'}},
+      {name: 'Meera Patel', birthDate: '1977-01-01', answers: {diet: 'V'}},
+      {name: 'Anya Patel', birthDate: '2015-01-01', answers: {diet: 'V'}},
+    ],
+  });
+  await submit('ravi', {groupName: 'F4', people: [{name: 'Ravi Shah', birthDate: '1970-01-01', answers: {diet: 'J'}}]});
+  const meera = (await asStored('hemant')).find((p) => p.name === 'Meera Patel');
+  const sent = await ftest.wrap(inviteGroupAdult)({
+    auth: {uid: 'hemant'}, data: {slug: SLUG, participantId: meera.id, email: 'meera@example.com'},
+  });
+  return sent;
+}
+
+test('N-02 the family member invite is emailed to Meera with her link, in the outbox', async () => {
+  const sent = await f3WithInvite();
+  const [mail] = (await db().collection('mailOutbox').where('template', '==', 'groupInvite').get()).docs.map((d) => d.data());
+  expect(mail.to).toBe('meera@example.com');
+  expect(mail.data).toEqual(expect.objectContaining({name: 'Meera Patel', inviterName: 'Hemant Patel', groupName: 'F3'}));
+  expect(mail.data.link).toBe(sent.link);
+  expect(mail.data.link).toContain(`/e/${SLUG}/registration?invite=`);
+});
+
+test('L-05 the family contact invites a family member; the invitee gets access to that family only', async () => {
+  const {acceptGroupInvite} = require('../src/registration/groupAdults');
+  const {inviteId} = await f3WithInvite();
+  const meera = {uid: 'meera', token: {email: 'meera@example.com', email_verified: true}};
+  await ftest.wrap(acceptGroupInvite)({auth: meera, data: {slug: SLUG, inviteId}});
+  const groups = (await db().collection(`events/${E}/groups`).get()).docs;
+  const f3 = groups.find((g) => g.data().name === 'F3')!;
+  const f4 = groups.find((g) => g.data().name === 'F4')!;
+  // Rules give a linked adult the groups on their member document, and only those.
+  const member = (await db().doc(`events/${E}/members/meera`).get()).data()!;
+  expect(member.groupIds).toEqual([f3.id]);
+  expect(member.permissions).toEqual(expect.arrayContaining(['group.editOwn']));
+  expect(f3.data().adultUids).toContain('meera');
+  expect(f4.data().adultUids).not.toContain('meera');
+  const view = await ftest.wrap(getMyRegistration)({auth: meera, data: {slug: SLUG}});
+  expect(view.registration.groupName).toBe('F3');
+  expect(view.registration.people.map((p: any) => p.name)).not.toContain('Ravi Shah');
+});

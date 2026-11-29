@@ -6,6 +6,7 @@ import {registrationOf} from "./registrationSettings";
 import {eventBySlug} from "./registrationForm";
 import {applyRegistrationMembership} from "./membership";
 import {offerOnwardNow} from "./offers";
+import {linkedGroupIds} from "./myGroups";
 
 const db = () => getFirestore();
 
@@ -47,8 +48,7 @@ export const cancelRegistration = onCall({timeoutSeconds: 60}, async (request) =
         const mine = await tx.get(eventRef.collection("registrations").where("contactUid", "==", uid).limit(1));
         regDoc = mine.docs.find((d) => d.data().status !== "draft");
         if (!regDoc) {
-          const member = await tx.get(eventRef.collection("members").doc(uid));
-          const groupIds: string[] = (member.data()?.groupIds ?? []).slice(0, 10);
+          const groupIds = await linkedGroupIds(tx, eventRef, uid);
           if (groupIds.length > 0) {
             const asAdult = await tx.get(eventRef.collection("registrations").where("groupId", "in", groupIds).limit(1));
             regDoc = asAdult.docs[0];

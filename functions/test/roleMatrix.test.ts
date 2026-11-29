@@ -135,6 +135,7 @@ async function seed(
     // #250: duplicate match keys and pairs.
     await setDoc(doc(db, `${E}/duplicateKeys/k1`), {entries: [{registrationId: 'r1', participantId: 'registered'}]});
     await setDoc(doc(db, `${E}/duplicatePairs/r1__r2`), {registrationIds: ['r1', 'r2'], status: 'open'});
+    await setDoc(doc(db, `${E}/groupInvites/i1`), {registrationId: 'r1', participantId: 'registered', status: 'pending'});
     // #246: waivers, their versions and a person's acceptances.
     await setDoc(doc(db, `${E}/waivers/w1`), {title: {en: 'Waiver'}, version: 1, appliesTo: {kind: 'everyone'}});
     await setDoc(doc(db, `${E}/waivers/w1/versions/1`), {text: {en: 'Text'}});
@@ -334,6 +335,12 @@ describe.each(ROLES)('%s', (role) => {
     await assertFails(getDoc(doc(as(role), `${E}/duplicatePairs/r1__r2`)));
     await assertFails(updateDoc(doc(as(role), `${E}/duplicatePairs/r1__r2`), {status: 'cleared'}));
     await assertFails(updateDoc(doc(as(role), `${E}/participants/registered`), {possibleDuplicate: false}));
+  });
+
+  test('linked adults: invites are the server\'s alone (Spec #233 Req 43, #251)', async () => {
+    await assertFails(getDoc(doc(as(role), `${E}/groupInvites/i1`)));
+    await assertFails(setDoc(doc(as(role), `${E}/groupInvites/i2`), {registrationId: 'r1', status: 'pending'}));
+    await assertFails(updateDoc(doc(as(role), `${E}/groupInvites/i1`), {status: 'accepted'}));
   });
 
   test('photo consent: read only with photoConsent.read, written by nobody (Spec #233 Req 30, #247)', async () => {

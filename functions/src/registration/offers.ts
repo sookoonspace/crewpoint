@@ -12,6 +12,7 @@ import {registrationOf} from "./registrationSettings";
 import {eventBySlug} from "./registrationForm";
 import {applyRegistrationMembership} from "./membership";
 import {expireOffers, Offer, planOffers, WaitingGroup} from "./allocate";
+import {findMyRegistration} from "./myGroups";
 
 /**
  * Waitlist offers (Spec #233 Req 32, 32a, 34, 52, 65; TD 11; #248). When
@@ -138,20 +139,6 @@ export async function offerOnwardNow(firestore: Firestore, eventId: string, now 
   return made;
 }
 
-/** The caller's registration, as its contact or a linked adult; null when none. */
-async function findMine(
-  tx: FirebaseFirestore.Transaction, eventRef: Ref, uid: string
-): Promise<FirebaseFirestore.DocumentSnapshot | null> {
-  const mine = await tx.get(eventRef.collection("registrations").where("contactUid", "==", uid).limit(1));
-  const own = mine.docs.find((d) => d.data().status !== "draft");
-  if (own) return own;
-  const member = await tx.get(eventRef.collection("members").doc(uid));
-  const groupIds: string[] = (member.data()?.groupIds ?? []).slice(0, 10);
-  if (groupIds.length === 0) return null;
-  const asAdult = await tx.get(eventRef.collection("registrations").where("groupId", "in", groupIds).limit(1));
-  return asAdult.docs[0] ?? null;
-}
-
 /** Marks a registration, its group and people with [status] in [tx]. */
 async function setStatus(
   tx: FirebaseFirestore.Transaction, eventRef: Ref, reg: FirebaseFirestore.DocumentSnapshot,
@@ -184,7 +171,7 @@ export const respondToOffer = onCall({timeoutSeconds: 60}, async (request) => {
       const [eventDoc, tally] = await Promise.all([tx.get(eventRef), tx.get(tallyRef(eventRef))]);
       if (!eventDoc.exists) throw new HttpsError("not-found", "We couldn't find this event.");
       const event = eventDoc.data()!;
-      const reg = await findMine(tx, eventRef, uid);
+      const reg = await findMyRegistration(tx, eventRef, uid);
       if (!reg) throw new HttpsError("not-found", "You haven't registered for this event.");
       const open = offersOf(tally.data());
       const offer = open.find((o) => o.registrationId === reg.id);

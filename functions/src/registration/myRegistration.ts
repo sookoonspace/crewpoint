@@ -4,6 +4,9 @@ import {withStructuredLogs} from "../utils/logging";
 import {registrationOf} from "./registrationSettings";
 import {eventBySlug, waiverList} from "./registrationForm";
 import {LocalText} from "./settings";
+import {clock} from "../utils/clock";
+import {firstDayOf, inviteState, isInvitable} from "./adultInvites";
+import {linkedGroupIds} from "./myGroups";
 
 const millis = (v: unknown): number | null => (v instanceof Timestamp ? v.toMillis() : null);
 
@@ -38,10 +41,10 @@ export const getMyRegistration = onCall({timeoutSeconds: 30}, async (request) =>
   const data = (request.data ?? {}) as {slug?: unknown};
   return withStructuredLogs({op: "getMyRegistration", uid, args: {slug: data.slug}}, async () => {
     const {slug, ref} = await eventBySlug(data.slug);
-    const [eventDoc, asContact, member] = await Promise.all([
+    const [eventDoc, asContact, groupIds] = await Promise.all([
       ref.get(),
       ref.collection("registrations").where("contactUid", "==", uid).limit(1).get(),
-      ref.collection("members").doc(uid).get(),
+      linkedGroupIds(null, ref, uid),
     ]);
     if (!eventDoc.exists) throw new HttpsError("not-found", "We couldn't find this event.");
     const event = eventDoc.data()!;
@@ -50,7 +53,6 @@ export const getMyRegistration = onCall({timeoutSeconds: 30}, async (request) =>
 
     // A draft (#243) is not sent yet: the form restores it.
     let found = asContact.docs.find((d) => d.data().status !== "draft");
-    const groupIds: string[] = Array.isArray(member.data()?.groupIds) ? member.data()!.groupIds.slice(0, 10) : [];
     if (!found && groupIds.length > 0) {
       const asAdult = await ref.collection("registrations").where("groupId", "in", groupIds).limit(1).get();
       found = asAdult.docs[0];
@@ -67,13 +69,32 @@ export const getMyRegistration = onCall({timeoutSeconds: 30}, async (request) =>
     if (!found) return {...base, registration: null, note: null};
 
     const r = found.data();
-    const [group, people] = await Promise.all([
+    const [group, people, invites] = await Promise.all([
       ref.collection("groups").doc(String(r.groupId)).get(),
       ref.collection("participants").where("registrationId", "==", found.id).get(),
+      ref.collection("groupInvites").where("registrationId", "==", found.id).get(),
     ]);
     const sorted = people.docs
       .map((d) => ({id: d.id, ...d.data()}) as FirebaseFirestore.DocumentData)
       .sort((a, b) => millis(a.createdAt)! - millis(b.createdAt)! || String(a.name).localeCompare(String(b.name)));
+    // Linked adults (#251): who is linked, who may be invited, and each
+    // person's newest invite. Birth dates are read only to tell adults.
+    const firstDay = firstDayOf({startDate: base.startDate, dateOnly: base.dateOnly, timeZone: base.timeZone});
+    const details = await Promise.all(sorted.map((p) => p.isChild === true || typeof p.uid === "string" ?
+      Promise.resolve(null) : ref.collection("participants").doc(p.id).collection("private").doc("details").get()));
+    const now = clock.now();
+    const newest = new Map<string, FirebaseFirestore.DocumentData>();
+    for (const d of invites.docs) {
+      const i = d.data();
+      if (i.status === "pending" && (newest.get(i.participantId)?.expiresAt ?? -1) < i.expiresAt) newest.set(i.participantId, i);
+    }
+    const adultUids: string[] = [...new Set([r.contactUid, ...(group.data()?.adultUids ?? [])]
+      .filter((u): u is string => typeof u === "string"))];
+    const linkedName = new Map(sorted.filter((p) => typeof p.uid === "string").map((p) => [p.uid as string, String(p.name ?? "")]));
+    const missingNames = adultUids.filter((u) => !linkedName.has(u));
+    const profiles = missingNames.length ?
+      await getFirestore().getAll(...missingNames.map((u) => ref.collection("profiles").doc(u))) : [];
+    for (const p of profiles) linkedName.set(p.id, String(p.data()?.name ?? ""));
     return {
       ...base,
       registration: {
@@ -85,10 +106,23 @@ export const getMyRegistration = onCall({timeoutSeconds: 30}, async (request) =>
           r.offer.expiresAt : null,
         groupName: String(group.data()?.name ?? ""),
         // Each person's missing waivers (#246, W-06), to accept here.
-        people: sorted.map((p) => ({
-          id: p.id, name: String(p.name ?? ""), categoryId: p.categoryId ?? null, isChild: p.isChild === true,
-          missingWaivers: p.registrationStatus === "cancelled" ? [] : p.missingWaivers ?? [],
-        })),
+        people: sorted.map((p, i) => {
+          const invite = newest.get(p.id);
+          const invitable = r.status !== "cancelled" && details[i] !== null &&
+            isInvitable(p, details[i]!.data() ?? {}, firstDay);
+          return {
+            id: p.id, name: String(p.name ?? ""), categoryId: p.categoryId ?? null, isChild: p.isChild === true,
+            missingWaivers: p.registrationStatus === "cancelled" ? [] : p.missingWaivers ?? [],
+            linked: typeof p.uid === "string",
+            invitable,
+            invite: invitable && invite ? {
+              method: invite.method, sentTo: invite.method === "email" ? invite.email : invite.phone,
+              expiresAt: invite.expiresAt, expired: inviteState(invite, now) === "expired",
+            } : null,
+          };
+        }),
+        isContact: r.contactUid === uid,
+        adults: adultUids.map((u) => ({uid: u, name: linkedName.get(u) ?? "", contact: u === r.contactUid, you: u === uid})),
       },
       waivers: settings.blocks.waivers ? await waiverList(ref) : [],
       note: noteFor(r.status, settings),

@@ -61,9 +61,13 @@ describe('getMyRegistration', () => {
         status: 'submitted', waitlistPosition: null, groupName: 'Patel family',
         submittedAt: expect.any(Number),
         people: [
-          {id: expect.any(String), name: 'Asha Patel', categoryId: 'adult', isChild: false, missingWaivers: []},
-          {id: expect.any(String), name: 'Dev Patel', categoryId: 'child', isChild: true, missingWaivers: []},
+          {id: expect.any(String), name: 'Asha Patel', categoryId: 'adult', isChild: false, missingWaivers: [],
+            linked: true, invitable: false, invite: null},
+          {id: expect.any(String), name: 'Dev Patel', categoryId: 'child', isChild: true, missingWaivers: [],
+            linked: false, invitable: false, invite: null},
         ],
+        isContact: true,
+        adults: [{uid: 'asha', name: 'Asha Patel', contact: true, you: true}],
       }),
       note: {en: 'Book at hotel.example with code CONV27', gu: 'કોડ CONV27'},
     }));
