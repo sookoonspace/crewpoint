@@ -59,7 +59,7 @@ describe('likely duplicates', () => {
   test('Req 38: a match is flagged on both, the registration still goes in, and nothing tells the submitter', async () => {
     await seed();
     const f3 = await register('f3', [ramesh, kamla]);
-    const f10 = await register('f10', [{name: 'ramesh  PATEL', birthDate: '1960-03-01'}, {name: 'Kámla Patel', birthDate: null}],
+    const f10 = await register('f10', [{name: 'ramesh  PATEL', birthDate: '1960-03-01'}, {name: 'Kámla Patel', birthDate: '1963-01-01'}],
       'f3@example.com');
     expect(f10).toEqual({registrationId: f10.registrationId, status: 'submitted', waitlistPosition: null});
     expect((await reg(f3.registrationId)).duplicateOf).toEqual([f10.registrationId]);
@@ -158,6 +158,6 @@ describe('likely duplicates', () => {
     await call(mergeRegistrations, {keepId: f3.registrationId, mergeId: f10.registrationId, same: [{keep: keep.id, merge: dup.id}]});
     const changes = (await db().collection(`events/${E}/registrations/${f3.registrationId}/changes`).get()).docs
       .map((d) => d.data()).find((c) => c.action === 'merged');
-    expect(changes.financeNote).toBe(true);
+    expect(changes?.financeNote).toBe(true);
   });
 });
