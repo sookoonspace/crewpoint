@@ -16,6 +16,7 @@ class RosterQuery {
     this.tag,
     this.missingWaiver = false,
     this.registrationStatus,
+    this.possibleDuplicate = false,
   });
 
   final String search;
@@ -39,6 +40,10 @@ class RosterQuery {
   /// with one index (`registrationStatus`, `sortName`).
   final String? registrationStatus;
 
+  /// Only people flagged as possible duplicates (#250). On its own, with
+  /// one index (`possibleDuplicate`, `sortName`).
+  final bool possibleDuplicate;
+
   @override
   bool operator ==(Object other) =>
       other is RosterQuery &&
@@ -48,6 +53,7 @@ class RosterQuery {
       other.tag == tag &&
       other.missingWaiver == missingWaiver &&
       other.registrationStatus == registrationStatus &&
+      other.possibleDuplicate == possibleDuplicate &&
       _sameList(other.groupIds, groupIds);
 
   @override
@@ -58,6 +64,7 @@ class RosterQuery {
     tag,
     missingWaiver,
     registrationStatus,
+    possibleDuplicate,
     Object.hashAll(groupIds ?? const []),
   );
 
@@ -111,6 +118,9 @@ class ParticipantRepository {
     }
     if (q.tag != null) query = query.where('filterTags', arrayContains: q.tag);
     if (q.missingWaiver) query = query.where('waiversMissing', isEqualTo: true);
+    if (q.possibleDuplicate) {
+      query = query.where('possibleDuplicate', isEqualTo: true);
+    }
     if (q.registrationStatus case final status?) {
       query = query.where('registrationStatus', isEqualTo: status);
     }

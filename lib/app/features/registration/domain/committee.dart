@@ -145,6 +145,8 @@ class GroupRegistration {
     this.offerExpiresAt,
     this.submittedAt,
     this.cancelReason,
+    this.mergedInto,
+    this.duplicateOf = const [],
     this.contactName,
     this.contactEmail,
     this.linkedAdults = const [],
@@ -162,6 +164,11 @@ class GroupRegistration {
       offerExpiresAt: _time(raw['offerExpiresAt']),
       submittedAt: _time(raw['submittedAt']),
       cancelReason: raw['cancelReason'] as String?,
+      mergedInto: raw['mergedInto'] as String?,
+      duplicateOf: [
+        for (final d in (raw['duplicateOf'] as List?) ?? const [])
+          if (d is String) d,
+      ],
       contactName: contact is Map ? contact['name'] as String? : null,
       contactEmail: contact is Map ? contact['email'] as String? : null,
       linkedAdults: [
@@ -213,6 +220,12 @@ class GroupRegistration {
   final DateTime? offerExpiresAt;
   final DateTime? submittedAt;
   final String? cancelReason;
+
+  /// The registration this one was merged into (#250).
+  final String? mergedInto;
+
+  /// Registrations this one may duplicate, still open (#250).
+  final List<String> duplicateOf;
   final String? contactName;
 
   /// Only for those who may read private details.

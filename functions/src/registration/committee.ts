@@ -317,6 +317,9 @@ export const getGroupRegistration = onCall({timeoutSeconds: 60}, async (request)
         offerExpiresAt: typeof r.offer?.expiresAt === "number" ? r.offer.expiresAt : null,
         submittedAt: millis(r.submittedAt),
         cancelReason: r.cancelReason ?? null,
+        mergedInto: r.mergedInto ?? null,
+        // Registrations it may duplicate (#250), for the Compare link.
+        duplicateOf: Array.isArray(r.duplicateOf) ? r.duplicateOf : [],
         contact: r.contactUid ? {
           uid: r.contactUid, name: nameOf.get(r.contactUid) ?? "",
           email: held.includes("participants.readPrivate") ? await contactEmail(eventRef, r, registrationId) : null,

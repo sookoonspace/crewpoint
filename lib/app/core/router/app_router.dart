@@ -42,6 +42,7 @@ import 'package:crewpoint_app/app/features/registration/presentation/registratio
 import 'package:crewpoint_app/app/features/registration/presentation/waiver_editor_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/waitlist_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/registration_summary_screen.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/duplicates_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/group_registration_screen.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/expense_access_screen.dart';
 import 'package:crewpoint_app/app/features/participants/presentation/group_entry_screen.dart';
@@ -451,6 +452,26 @@ GoRouter createRouter({
                             ),
                           ),
                           // Before :participantId, which would match it.
+                          GoRoute(
+                            path: 'duplicates',
+                            builder: (_, state) => EventGuard(
+                              eventId: _resolveEventId(state),
+                              child: (event) => DuplicatesScreen(event: event),
+                            ),
+                            routes: [
+                              GoRoute(
+                                path: ':pairId',
+                                builder: (_, state) => EventGuard(
+                                  eventId: _resolveEventId(state),
+                                  child: (event) => MergeDuplicatesScreen(
+                                    event: event,
+                                    pairId:
+                                        state.pathParameters['pairId'] ?? '',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                           GoRoute(
                             path: 'registration/:groupId',
                             builder: (_, state) => EventGuard(

@@ -31,6 +31,7 @@ import 'package:crewpoint_app/app/features/registration/presentation/registratio
 import 'package:crewpoint_app/app/features/registration/presentation/waiver_editor_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/waitlist_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/registration_summary_screen.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/duplicates_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/group_registration_screen.dart';
 import 'package:crewpoint_app/l10n/gen/app_localizations.dart';
 import 'package:crewpoint_app/app/features/participants/presentation/import_screen.dart';
@@ -244,6 +245,25 @@ class RolesHarness {
                         jobId: state.uri.queryParameters['job'],
                       ),
                     ),
+                  ),
+                  GoRoute(
+                    path: 'duplicates',
+                    builder: (_, _) => EventGuard(
+                      eventId: eventId,
+                      child: (event) => DuplicatesScreen(event: event),
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: ':pairId',
+                        builder: (_, state) => EventGuard(
+                          eventId: eventId,
+                          child: (event) => MergeDuplicatesScreen(
+                            event: event,
+                            pairId: state.pathParameters['pairId'] ?? '',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'registration/:groupId',

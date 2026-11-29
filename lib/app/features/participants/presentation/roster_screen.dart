@@ -112,6 +112,7 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
     groupIds: ownGroups?.take(30).toList(),
     missingWaiver: ownGroups == null && f.missingWaiver,
     registrationStatus: ownGroups == null ? f.registrationStatus : null,
+    possibleDuplicate: ownGroups == null && f.possibleDuplicate,
   );
 
   /// Picks a registration status to list (#249). Drafts have no people.
@@ -178,9 +179,7 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
       );
     } on Object catch (e, st) {
       log('sendWaiverReminders failed', error: e, stackTrace: st);
-      messenger.showSnackBar(
-        SnackBar(content: Text(strings.remindersFailed)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(strings.remindersFailed)));
     }
   }
 
@@ -536,6 +535,7 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                   filters.category == null &&
                   answer == null &&
                   !filters.missingWaiver &&
+                  !filters.possibleDuplicate &&
                   filters.registrationStatus == null,
               onTap: _filtersController.clear,
             ),
@@ -624,11 +624,33 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                 key: const Key('people.roster.missingWaiver'),
                 label: strings.missingWaiver,
                 selected: filters.missingWaiver,
-                onTap: () => _filtersController.setMissingWaiver(
-                  !filters.missingWaiver,
+                onTap: () =>
+                    _filtersController.setMissingWaiver(!filters.missingWaiver),
+              ),
+            // People flagged as possible duplicates (#250, Req 39).
+            if (event.can(me, 'registrations.manage'))
+              CpFilterChip(
+                key: const Key('people.roster.possibleDuplicate'),
+                label: context.strings.duplicates.filter,
+                selected: filters.possibleDuplicate,
+                onTap: () => _filtersController.setPossibleDuplicate(
+                  !filters.possibleDuplicate,
                 ),
               ),
           ],
+        ),
+      if (filters.possibleDuplicate &&
+          browses &&
+          event.can(me, 'registrations.manage'))
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CpButton.text(
+            key: const Key('people.roster.reviewDuplicates'),
+            icon: CpIcons.actionCompare,
+            label: context.strings.duplicates.review,
+            onPressed: () =>
+                context.push('/dashboard/event/${event.id}/people/duplicates'),
+          ),
         ),
       if (filters.missingWaiver &&
           browses &&

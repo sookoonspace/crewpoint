@@ -49,6 +49,7 @@ abstract class AppStrings {
   PhotoConsentStrings get photoConsent;
   WaitlistStrings get waitlist;
   CommitteeStrings get committee;
+  DuplicatesStrings get duplicates;
   MemberPickerStrings get memberPicker;
   ScheduleStrings get schedule;
   AgendaStrings get agenda;
@@ -825,6 +826,9 @@ class _LocalizedStrings extends _EnglishStrings {
 
   @override
   CommitteeStrings get committee => CommitteeStrings(_l);
+
+  @override
+  DuplicatesStrings get duplicates => DuplicatesStrings(_l);
 }
 
 /// The language choice (Req 56).
@@ -952,6 +956,10 @@ class _EnglishStrings extends AppStrings {
   @override
   CommitteeStrings get committee =>
       CommitteeStrings(lookupAppLocalizations(const Locale('en')));
+
+  @override
+  DuplicatesStrings get duplicates =>
+      DuplicatesStrings(lookupAppLocalizations(const Locale('en')));
 
   @override
   MemberPickerStrings get memberPicker => const _EnglishMemberPickerStrings();
@@ -4947,6 +4955,7 @@ class _EnglishCountsStrings extends CountsStrings {
     ];
     return 'Not yet confirmed: $groups, $people (${parts.join(', ')})';
   }
+
   @override
   String get byCategory => 'By category';
   @override
@@ -5702,8 +5711,10 @@ class RegistrationSettingsStrings {
   String get waiverTextGu => _l.regSettingsWaiverTextGu;
   String get waiverTextHelp => _l.regSettingsWaiverTextHelp;
   String get appliesTo => _l.regSettingsAppliesTo;
-  String appliesToCategory(String category) => _l.regSettingsAppliesToCategory(category);
-  String appliesToSession(String session) => _l.regSettingsAppliesToSession(session);
+  String appliesToCategory(String category) =>
+      _l.regSettingsAppliesToCategory(category);
+  String appliesToSession(String session) =>
+      _l.regSettingsAppliesToSession(session);
   String get choiceNeeded => _l.regSettingsChoiceNeeded;
   String get waiverIsRequired => _l.regSettingsWaiverIsRequired;
   String get waiverIsRequiredHelp => _l.regSettingsWaiverIsRequiredHelp;
@@ -5929,7 +5940,8 @@ class MyRegistrationStrings {
   String get acceptFailed => _l.myRegistrationAcceptFailed;
   String get nothingTicked => _l.myRegistrationNothingTicked;
   String get offerTitle => _l.myRegistrationOfferTitle;
-  String offerBody(String group, String until) => _l.myRegistrationOfferBody(group, until);
+  String offerBody(String group, String until) =>
+      _l.myRegistrationOfferBody(group, until);
   String get accept => _l.myRegistrationAccept;
   String get noThanks => _l.myRegistrationNoThanks;
   String get declineTitle => _l.myRegistrationDeclineTitle;
@@ -5940,7 +5952,8 @@ class MyRegistrationStrings {
   String get offerExpired => _l.myRegistrationOfferExpired;
   String get offerFailed => _l.myRegistrationOfferFailed;
   String get homeHeading => _l.myRegistrationHomeHeading;
-  String homeWaitlisted(int position) => _l.myRegistrationHomeWaitlisted(position);
+  String homeWaitlisted(int position) =>
+      _l.myRegistrationHomeWaitlisted(position);
   String get homePending => _l.myRegistrationHomePending;
   String get homeOffered => _l.myRegistrationHomeOffered;
 }
@@ -5979,7 +5992,8 @@ class WaitlistStrings {
 
   String get title => _l.waitlistTitle;
   String get hubSubtitle => _l.waitlistHubSubtitle;
-  String placesUsed(int used, int capacity) => _l.waitlistPlacesUsed(used, capacity);
+  String placesUsed(int used, int capacity) =>
+      _l.waitlistPlacesUsed(used, capacity);
   String held(int count) => _l.waitlistHeld(count);
   String get noCapacity => _l.waitlistNoCapacity;
   String over(int count) => _l.waitlistOver(count);
@@ -6050,7 +6064,8 @@ class CommitteeStrings {
   String get adultsHeading => _l.committeeAdultsHeading;
   String get peopleHeading => _l.committeePeopleHeading;
   String get noWaivers => _l.committeeNoWaivers;
-  String waiverLine(String title, int version) => _l.committeeWaiverLine(title, version);
+  String waiverLine(String title, int version) =>
+      _l.committeeWaiverLine(title, version);
   String get missingWaivers => _l.committeeMissingWaivers;
   String get logHeading => _l.committeeLogHeading;
   String get noChanges => _l.committeeNoChanges;
@@ -6093,6 +6108,9 @@ class CommitteeStrings {
   String get linkSent => _l.committeeLinkSent;
   String get invalidEmail => _l.committeeInvalidEmail;
   String get logCompletionSent => _l.committeeLogCompletionSent;
+  String get logMerged => _l.committeeLogMerged;
+  String get logMergedInto => _l.committeeLogMergedInto;
+  String get logNotDuplicate => _l.committeeLogNotDuplicate;
 
   /// A registration status's name, for tags and filters.
   String status(String status) => switch (status) {
@@ -6118,6 +6136,54 @@ class CommitteeStrings {
     'offerWithdrawn' => logOfferWithdrawn,
     'offerExtended' => logOfferExtended,
     'completionSent' => logCompletionSent,
+    'merged' => logMerged,
+    'mergedInto' => logMergedInto,
+    'notDuplicate' => logNotDuplicate,
     _ => action,
   };
+}
+
+/// Possible duplicates and merging (Spec #233 Req 38-42; #250).
+class DuplicatesStrings {
+  const DuplicatesStrings(this._l);
+
+  final AppLocalizations _l;
+
+  String get title => _l.duplicatesTitle;
+  String get filter => _l.duplicatesTitle;
+  String get review => _l.duplicatesReview;
+  String get help => _l.duplicatesHelp;
+  String get noneTitle => _l.duplicatesNoneTitle;
+  String get noneBody => _l.duplicatesNoneBody;
+  String get loadFailed => _l.duplicatesLoadFailed;
+  String pairTitle(String a, String b) => _l.duplicatesPairTitle(a, b);
+  String matchCount(int count) => _l.duplicatesMatchCount(count);
+  String get gone => _l.duplicatesGone;
+  String get keepHeading => _l.duplicatesKeepHeading;
+  String get keepLabel => _l.duplicatesKeepLabel;
+  String get keepHelp => _l.duplicatesKeepHelp;
+  String get kept => _l.duplicatesKept;
+  String contactLine(String name) => _l.duplicatesContactLine(name);
+  String get sameHeading => _l.duplicatesSameHeading;
+  String get sameHelp => _l.duplicatesSameHelp;
+  String sameAs(String name) => _l.duplicatesSameAs(name);
+  String get movesAsNew => _l.duplicatesMovesAsNew;
+  String whoIs(String name) => _l.duplicatesWhoIs(name);
+  String get someoneNew => _l.duplicatesSomeoneNew;
+  String get merge => _l.duplicatesMerge;
+  String get mergeTitle => _l.duplicatesMergeTitle;
+  String mergeBody({required String other, required String keep}) =>
+      _l.duplicatesMergeBody(other, keep);
+  String get merged => _l.duplicatesMerged;
+  String get notDuplicate => _l.duplicatesNotDuplicate;
+  String get clearTitle => _l.duplicatesClearTitle;
+  String get clearBody => _l.duplicatesClearBody;
+  String get cleared => _l.duplicatesCleared;
+  String get changed => _l.duplicatesChanged;
+  String get flagged => _l.duplicatesFlagged;
+  String get compare => _l.duplicatesCompare;
+  String get mergedInto => _l.duplicatesMergedInto;
+  String get cancel => _l.committeeCancel;
+  String get retry => _l.committeeRetry;
+  String get failed => _l.committeeFailed;
 }
