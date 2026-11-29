@@ -433,6 +433,12 @@ service cloud.firestore {
         allow read, write: if false;
       }
 
+      // Invites to another adult of a group (Spec #233 Req 43-46, #251):
+      // the server's alone; the link carries the invite's ID.
+      match /groupInvites/{inviteId} {
+        allow read, write: if false;
+      }
+
       // Who said no to photos or has not answered (Spec #233 Req 30, #247):
       // names, group names and age bands only, kept by the server.
       match /photoConsent/{docId} {

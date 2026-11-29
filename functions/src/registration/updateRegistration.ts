@@ -10,6 +10,7 @@ import {loadFormInputs, privateDetails, readForm} from "./submitRegistration";
 import {offerOnwardNow} from "./offers";
 import {acceptedAs, acceptedOf, requiredProblems, writeAcceptances} from "./waiverAcceptance";
 import {diffRegistration, FieldChange, PersonSnapshot, RegistrationSnapshot} from "./changeLog";
+import {linkedGroupIds} from "./myGroups";
 
 const db = () => getFirestore();
 
@@ -73,8 +74,7 @@ export const updateRegistration = onCall({timeoutSeconds: 60}, async (request) =
       if (settings.slug !== slug) throw new HttpsError("not-found", "We couldn't find this event.");
 
       // The caller's registration, as its contact or a linked adult.
-      const member = await tx.get(eventRef.collection("members").doc(uid));
-      const groupIds: string[] = Array.isArray(member.data()?.groupIds) ? member.data()!.groupIds.slice(0, 10) : [];
+      const groupIds = await linkedGroupIds(tx, eventRef, uid);
       const asContact = await tx.get(eventRef.collection("registrations").where("contactUid", "==", uid).limit(1));
       let regDoc = asContact.docs.find((d) => d.data().status !== "draft");
       if (!regDoc && groupIds.length > 0) {

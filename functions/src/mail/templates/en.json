@@ -43,5 +43,10 @@
     "subject": "Complete your registration for {{eventTitle}}",
     "text": "Hello,\n\nThe organizers of {{eventTitle}} have added {{groupName}}. Please check your details and complete your {{word.registration.one.lower}} here:\n\n{{link}}\n\nSign in with this email address to open it.\n\nCrewPoint",
     "push": "Complete your registration for {{eventTitle}}."
+  },
+  "groupInvite": {
+    "subject": "{{inviterName}} added you to their {{word.registration.one.lower}} for {{eventTitle}}",
+    "text": "Hello {{name}},\n\n{{inviterName}} has invited you to be a linked adult of {{groupName}} for {{eventTitle}}. Once linked, you can see and change your {{word.group.one.lower}}'s {{word.registration.one.lower}}.\n\nOpen your invite here:\n\n{{link}}\n\nSign in with this email address to accept. The invite works until {{until}}.\n\nCrewPoint",
+    "push": "{{inviterName}} invited you to {{groupName}} for {{eventTitle}}."
   }
 }

@@ -5,6 +5,7 @@ import {normaliseSlug} from "./settings";
 import {registrationOf} from "./registrationSettings";
 import {signUpChoices} from "./sessionChoices";
 import {readCompletion} from "./completion";
+import {linkedGroupIds} from "./myGroups";
 
 const db = () => getFirestore();
 
@@ -65,15 +66,14 @@ export const getRegistrationForm = onCall({timeoutSeconds: 30}, async (request) 
     const settings = registrationOf(event);
     if (settings.slug !== slug) throw new HttpsError("not-found", "We couldn't find this event.");
 
-    const [fieldSnap, sessionSnap, mine, member] = await Promise.all([
+    const [fieldSnap, sessionSnap, mine] = await Promise.all([
       ref.collection("fields").get(),
       ref.collection("sessions").get(),
       ref.collection("registrations").where("contactUid", "==", uid).limit(1).get(),
-      ref.collection("members").doc(uid).get(),
     ]);
     // Their registration, as its contact or a linked adult (#244).
     let registered = mine.docs.find((d) => !["draft", "cancelled"].includes(d.data().status));
-    const groupIds: string[] = Array.isArray(member.data()?.groupIds) ? member.data()!.groupIds.slice(0, 10) : [];
+    const groupIds = registered ? [] : await linkedGroupIds(null, ref, uid);
     if (!registered && groupIds.length > 0) {
       const asAdult = await ref.collection("registrations").where("groupId", "in", groupIds).limit(1).get();
       registered = asAdult.docs.find((d) => d.data().status !== "cancelled");
