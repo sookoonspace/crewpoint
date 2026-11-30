@@ -1114,4 +1114,289 @@ void main() {
       await h.finish(tester);
     });
   });
+
+  group('#251 linked adults', () {
+    const mine = 'registration.mine';
+    const asha = LinkedAdult(
+      uid: 'asha',
+      name: 'Asha Patel',
+      contact: true,
+      you: true,
+    );
+
+    /// The Patels' registration as Asha, the contact, sees it: Meera, an
+    /// adult with no account yet, may be invited.
+    MyRegistrationView asContact({
+      PersonInvite? invite,
+      List<LinkedAdult> adults = const [asha],
+    }) => MyRegistrationView(
+      title: 'Convention 2027',
+      timeZone: 'America/Chicago',
+      labels: form.labels,
+      registration: MyRegistration(
+        status: 'submitted',
+        groupName: 'Patel family',
+        adults: adults,
+        people: [
+          const MyPerson(id: 'p1', name: 'Asha Patel', linked: true),
+          MyPerson(
+            id: 'p3',
+            name: 'Meera Patel',
+            invitable: true,
+            invite: invite,
+          ),
+          const MyPerson(id: 'p2', name: 'Dev Patel', isChild: true),
+        ],
+      ),
+    );
+
+    Future<void> openMine(SignInHarness h, WidgetTester tester) async {
+      h.router.go('/e/$slug/registration');
+      await h.settle(tester);
+    }
+
+    testWidgets('L-05, N-02 (Req 43, 44): the contact invites Meera by '
+        'email; she accepts the link, changes the registration and sees '
+        'only her own group', (tester) async {
+      final (h, r) = await open(tester);
+      h.calls.myRegistrations[slug] = asContact();
+      await openMine(h, tester);
+      // Only the adult with no account may be invited; Dev is a child.
+      expect(find.byKey(const Key('$mine.invite.p3')), findsOneWidget);
+      expect(find.byKey(const Key('$mine.invite.p2')), findsNothing);
+      expect(find.byKey(const Key('$mine.adult.asha.contact')), findsOneWidget);
+      expect(find.text('Not invited yet'), findsOneWidget);
+      await r.tap(const Key('$mine.invite.p3.open'));
+      expect(find.text('Invite Meera Patel'), findsOneWidget);
+      await r.type(const Key('$mine.inviteSheet.email'), 'meera@example.com');
+      await r.tap(const Key('$mine.inviteSheet.send'));
+      final sent = h.calls.adultInvites.single;
+      expect(sent.participantId, 'p3');
+      expect(sent.email, 'meera@example.com');
+      expect(sent.phone, isNull);
+      expect(find.text('Invite sent to meera@example.com'), findsOneWidget);
+      // CrewPoint emails it; nothing is shared from the phone.
+      expect(h.shares.shared, isEmpty);
+
+      // Meera opens the emailed link, signed in with that email.
+      h.auth.setCurrentUser(
+        const AuthUser(
+          uid: 'meera',
+          email: 'meera@example.com',
+          emailVerified: true,
+        ),
+      );
+      h.calls.groupInvites['inv-1'] = 'Patel family';
+      h.calls.viewAfterAccept['inv-1'] = MyRegistrationView(
+        title: 'Convention 2027',
+        timeZone: 'America/Chicago',
+        labels: form.labels,
+        registration: const MyRegistration(
+          status: 'submitted',
+          groupName: 'Patel family',
+          isContact: false,
+          adults: [
+            LinkedAdult(uid: 'asha', name: 'Asha Patel', contact: true),
+            LinkedAdult(uid: 'meera', name: 'Meera Patel', you: true),
+          ],
+          people: [
+            MyPerson(id: 'p1', name: 'Asha Patel', linked: true),
+            MyPerson(id: 'p3', name: 'Meera Patel', linked: true),
+            MyPerson(id: 'p2', name: 'Dev Patel', isChild: true),
+          ],
+        ),
+      );
+      h.router.go('/e/$slug/registration?invite=inv-1');
+      await h.settle(tester);
+      expect(h.calls.acceptedInvites, ['inv-1']);
+      // The address drops the invite, so a reload doesn't accept again.
+      expect(h.location, '/e/$slug/registration');
+      expect(find.text("You're linked to Patel family"), findsOneWidget);
+      expect(find.text('Meera Patel (you)'), findsOneWidget);
+      // Only the contact changes who is linked.
+      expect(find.byKey(const Key('$mine.adult.asha.menu')), findsNothing);
+      // Her own group, and no one else's.
+      expect(find.text('Dev Patel'), findsOneWidget);
+      expect(find.textContaining('Shah'), findsNothing);
+
+      // She changes the registration, as the contact could.
+      h.calls.registrationForms[slug] = RegistrationFormSpec(
+        slug: slug,
+        title: 'Convention 2027',
+        timeZone: 'America/Chicago',
+        startDate: DateTime.utc(2027, 7, 16),
+        blocks: const {RegistrationBlock.people, RegistrationBlock.contact},
+        categories: form.categories,
+        registration: const ExistingRegistration(status: 'submitted'),
+        current: const RegistrationDraft(
+          submissionId: 'edit',
+          groupName: 'Patel family',
+          email: 'asha@example.com',
+          phone: '312 555 0100',
+          people: [
+            PersonEntry(id: 'p1', name: 'Asha Patel', birthDate: '1980-03-01'),
+            PersonEntry(id: 'p3', name: 'Meera Patel', birthDate: '1984-02-02'),
+            PersonEntry(id: 'p2', name: 'Dev Patel', birthDate: '2016-05-09'),
+          ],
+        ),
+      );
+      await r.tap(const Key('$mine.change'));
+      expect(h.location, register);
+      await r.next();
+      await r.next();
+      await r.submit();
+      final people = (h.calls.updates.single['people']! as List)
+          .cast<Map<String, Object?>>();
+      expect(people.map((p) => p['id']), ['p1', 'p3', 'p2']);
+      await h.finish(tester);
+    });
+
+    testWidgets('Req 43: a phone invite is shared from the inviter\'s own '
+        'phone, with the link', (tester) async {
+      final (h, r) = await open(tester);
+      h.calls.myRegistrations[slug] = asContact();
+      await openMine(h, tester);
+      await r.tap(const Key('$mine.invite.p3.open'));
+      await r.tap(const Key('$mine.inviteSheet.byPhone'));
+      // A number that can't be one is refused before anything is sent.
+      await r.type(const Key('$mine.inviteSheet.phone'), '12');
+      await r.tap(const Key('$mine.inviteSheet.send'));
+      expect(
+        find.text('Enter a mobile number, such as 312 555 0100.'),
+        findsOneWidget,
+      );
+      expect(h.calls.adultInvites, isEmpty);
+      await r.type(const Key('$mine.inviteSheet.phone'), '312 555 0101');
+      await r.tap(const Key('$mine.inviteSheet.send'));
+      // Read in the event's country (Chicago, so the US).
+      expect(h.calls.adultInvites.single.phone, '+13125550101');
+      final shared = h.shares.shared.single;
+      expect(
+        shared.text,
+        'Join our registration for Convention 2027: '
+        'https://crewpoint-dev.web.app/e/$slug/registration?invite=inv-1',
+      );
+      expect(find.text('Invite link made. It works for 14 days.'), findsOne);
+      await h.finish(tester);
+    });
+
+    testWidgets('Req 45: a waiting invite shows where it went and until '
+        'when, an expired one says so, and both can be resent', (tester) async {
+      final (h, r) = await open(tester);
+      h.calls.myRegistrations[slug] = asContact(
+        invite: PersonInvite(
+          method: 'phone',
+          sentTo: '+13125550101',
+          expiresAt: DateTime.utc(2026, 12, 13, 18),
+        ),
+      );
+      await openMine(h, tester);
+      expect(
+        find.text('Invited at +13125550101, until Dec 13, 2026'),
+        findsOneWidget,
+      );
+      await r.tap(const Key('$mine.invite.p3.open'));
+      // Resending starts from the earlier invite.
+      expect(find.byKey(const Key('$mine.inviteSheet.phone')), findsOneWidget);
+      expect(find.text('+13125550101'), findsWidgets);
+      await h.finish(tester);
+
+      final (h2, _) = await open(tester);
+      h2.calls.myRegistrations[slug] = asContact(
+        invite: const PersonInvite(
+          method: 'email',
+          sentTo: 'meera@example.com',
+          expired: true,
+        ),
+      );
+      await openMine(h2, tester);
+      expect(find.text('The invite has expired'), findsOneWidget);
+      expect(find.text('Resend'), findsOneWidget);
+      await h2.finish(tester);
+    });
+
+    testWidgets('Req 46: the contact hands the role over and removes an '
+        'adult, each asked first', (tester) async {
+      final (h, r) = await open(tester);
+      h.calls.myRegistrations[slug] = asContact(
+        adults: const [
+          asha,
+          LinkedAdult(uid: 'meera', name: 'Meera Patel'),
+        ],
+      );
+      await openMine(h, tester);
+      await r.tap(const Key('$mine.adult.meera.menu'));
+      await r.tap(const Key('$mine.adult.meera.makeContact'));
+      expect(find.text('Make Meera Patel the contact?'), findsOneWidget);
+      await r.tap(const Key('$mine.adult.cancel'));
+      expect(h.calls.newContacts, isEmpty);
+      await r.tap(const Key('$mine.adult.meera.menu'));
+      await r.tap(const Key('$mine.adult.meera.makeContact'));
+      await r.tap(const Key('$mine.adult.makeContactConfirm'));
+      expect(h.calls.newContacts, ['meera']);
+      expect(find.text('Meera Patel is now the contact'), findsOneWidget);
+
+      await r.tap(const Key('$mine.adult.meera.menu'));
+      await r.tap(const Key('$mine.adult.meera.remove'));
+      expect(find.text('Remove Meera Patel?'), findsOneWidget);
+      await r.tap(const Key('$mine.adult.removeConfirm'));
+      expect(h.calls.removedAdults, ['meera']);
+      expect(find.text('Meera Patel was removed'), findsOneWidget);
+      await h.finish(tester);
+    });
+
+    testWidgets('an invite opened with another account says so and offers '
+        'another account; a used one says so too', (tester) async {
+      final (h, r) = await open(tester);
+      h.calls.acceptRefusal = 'inviteWrongAccount';
+      h.router.go('/e/$slug/registration?invite=inv-9');
+      await h.settle(tester);
+      expect(
+        find.text(
+          'Sign in with the email or phone number this invite was sent to.',
+        ),
+        findsOneWidget,
+      );
+      await r.tap(const Key('registration.acceptInvite.anotherAccount'));
+      // Signed out, the gate offers sign-in, back to the same link.
+      expect(find.byKey(const Key('registration.gate.signIn')), findsOneWidget);
+      expect(h.location, '/e/$slug/registration?invite=inv-9');
+      await h.finish(tester);
+
+      final (h2, _) = await open(tester);
+      h2.calls.acceptRefusal = 'inviteUsed';
+      h2.router.go('/e/$slug/registration?invite=inv-9');
+      await h2.settle(tester);
+      expect(
+        find.text('This invite has already been used. Ask for a new one.'),
+        findsOneWidget,
+      );
+      await h2.finish(tester);
+    });
+
+    testWidgets('Req 71: the adults and the invite sheet fit a 320 px phone '
+        'at 200% text in dark mode, in Gujarati', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final (h, r) = await open(
+        tester,
+        size: const Size(320, 4000),
+        dark: true,
+        locale: const Locale('gu'),
+      );
+      h.calls.myRegistrations[slug] = asContact(
+        adults: const [
+          asha,
+          LinkedAdult(uid: 'meera', name: 'Meera Patel'),
+        ],
+      );
+      await openMine(h, tester);
+      expect(find.text('જોડાયેલ પુખ્તો'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await r.tap(const Key('$mine.invite.p3.open'));
+      expect(find.byKey(const Key('$mine.inviteSheet')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await h.finish(tester);
+    });
+  });
 }

@@ -1,8 +1,8 @@
 # Derod Gaam Convention 2027: Test Report (v4)
 
-**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Nov 27, 2026, at the end of Stage 1, on `main` at `946d54d` · **First run:** Nov 3, 2026
+**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Nov 27, 2026, at the end of Stage 1, on `main` at `36c2dfa` · **First run:** Nov 3, 2026
 
-**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 40 pass, 23 are partial, 1 fails, 53 are not built, 85 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
+**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 42 pass, 21 are partial, 1 fails, 53 are not built, 85 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
 
 **What Stage 1 changed for this event:**
 
@@ -51,7 +51,7 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | Section | PASS | PARTIAL | FAIL | NOT BUILT | PLATFORM | NOT RUN | BLOCKED | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | A: Event setup | 3 | 1 | · | 2 | · | · | · | 6 |
-| L: Login | 2 | 1 | · | · | 4 | · | · | 7 |
+| L: Login | 3 | · | · | · | 4 | · | · | 7 |
 | B: Registration | 8 | 7 | · | 1 | · | · | · | 16 |
 | C: Fees and payments | · | · | · | · | 20 | · | · | 20 |
 | D: Sponsorships | · | · | · | · | 16 | · | · | 16 |
@@ -70,8 +70,8 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | Z: Privacy | 4 | · | · | 2 | 1 | · | · | 7 |
 | O: Operations | 3 | · | · | 3 | · | 2 | · | 8 |
 | U: Accessibility | · | 3 | 1 | · | · | 1 | · | 5 |
-| N: Notifications | 2 | 7 | · | 9 | 14 | · | · | 32 |
-| **Total** | **40** | **23** | **1** | **53** | **85** | **3** | **1** | **206** |
+| N: Notifications | 3 | 6 | · | 9 | 14 | · | · | 32 |
+| **Total** | **42** | **21** | **1** | **53** | **85** | **3** | **1** | **206** |
 
 ### 2.1 Cost (S-08)
 
@@ -91,7 +91,7 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | L-02 | Apple sign-in creates an account. | PASS | Manual, recorded | Manual, in #94, on crewpoint-dev on Nov 17, 2026. Apple sign-in worked live on the iOS simulator (iPhone 16e, iOS 26.3), sharing the real email: Apple was added to the owner's existing account (which already used Google) rather than creating a second one, the email stayed verified, and the Owner role was kept. Creating a brand-new account is covered by unit tests, because the test account already existed. Linking by verified email works the same way for Apple and was checked live with Google (see L-01). | · | P0 |
 | L-03 | Phone one-time code login (Meera, F3). | PLATFORM | · | Platform requirement for Stage 2 (one-time code sign-in and RSVP links), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
 | L-04 | Email one-time code login (Savita, F4, web only). | PLATFORM | · | Platform requirement for Stage 2 (one-time code sign-in and RSVP links), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
-| L-05 | Family contact invites a family member; the invitee gets access to **that family only**. | PARTIAL | `L-05` tests (1 pass) | Server built in #251: the contact invites another adult of the family by email or phone; signing in with that email or phone links them to that family only (its records, membership and the family's access, never another family's), and the contact can remove them or hand over the contact role. The screens to invite, accept and manage linked adults come with #251's app part. | · | P0 |
+| L-05 | Family contact invites a family member; the invitee gets access to **that family only**. | PASS | `L-05` tests (1 pass) | Built in #251: the contact (or a linked adult) invites another adult of the family from my registration by email or phone; signing in with that email or phone links them to that family only (its records, membership and the family's access, never another family's), and the contact can remove them or hand over the contact role, each confirmed. | · | P0 |
 | L-06 | Same person signs in with Google, later with an email code using the same email → same… | PLATFORM | · | Platform requirement for Stage 2 (one-time code sign-in and RSVP links), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
 | L-07 | Web link registration works with no app installed; app login later shows the same family. | PLATFORM | · | Platform requirement for Stage 2 (one-time code sign-in and RSVP links), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
 | B-01 | Contact registers the whole family with every per-person field: name, date of… | PASS | `B-01` tests (1 pass) | Built in #242: the registration form asks each person's name and birth date, the event's own questions (diet, relation, T-shirt), kids activities to under-18s only by a condition, arrival and departure, and by-sign-up sessions, with the waterpark or the hotel as one either/or choice; submitRegistration keeps every answer. | · | P0 |
@@ -257,7 +257,7 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | U-05 | An older non-technical user (Savita, 74) can complete web registration and find her… | NOT RUN | · | Needs a real session with an older user, once the screens exist. | · | P2 |
 | N-00 | Safety | PASS | `N-00` tests (1 pass) | Push goes only through a mocked transport on the emulator. Email has no transport at all yet. | · | P0 |
 | N-01 | Registration confirmation | PASS | `N-01` tests (1 pass) | Built in #242: submitting queues the confirmation (registrationConfirmation, English or Gujarati) listing who registered with a link to my registration, sent through the outbox; real delivery is a manual check. | · | P0 |
-| N-02 | Family member invite | PARTIAL | `N-02` tests (1 pass) | Server built in #251: an email invite queues the family member invite email (the invitee's name, who invited them, the family and the link, valid 14 days) in the inviter's language. A phone invite returns the link for the contact to send from their own phone, since CrewPoint sends no SMS in 2A. Inviting from the app comes with #251's app part. | Stage 3 | P0 |
+| N-02 | Family member invite | PASS | `N-02` tests (1 pass) | Built in #251: an email invite from my registration queues the family member invite email (the invitee's name, who invited them, the family and the link, valid 14 days) in the inviter's language. A phone invite opens the share sheet with the link for the contact to send from their own phone, since CrewPoint sends no SMS in 2A. | · | P0 |
 | N-03 | Payment receipt | PLATFORM | · | Platform requirement for Stage 3 (email), now built into CrewPoint rather than a bought tool (L6). | Stage 3 | P0 |
 | N-04 | Unpaid fee reminder | PLATFORM | · | Platform requirement for Stage 3 (email), now built into CrewPoint rather than a bought tool (L6). | Stage 3 | P0 |
 | N-05 | Hotel not booked | PLATFORM | · | Platform requirement for Stage 3 (email), now built into CrewPoint rather than a bought tool (L6). | Stage 3 | P0 |

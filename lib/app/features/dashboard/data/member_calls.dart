@@ -283,6 +283,31 @@ abstract interface class MemberCalls {
   /// `failed-precondition` with `details.reason` `expired` or `noOffer`.
   Future<String> respondToOffer({required String slug, required bool accept});
 
+  /// Invites another adult of the caller's group to link their account
+  /// (#251), by [email] (emailed) or [phone] (the link comes back to share
+  /// from the caller's own phone). Throws `failed-precondition` or
+  /// `invalid-argument` with `details.reason`.
+  Future<GroupInviteSent> inviteGroupAdult({
+    required String slug,
+    required String participantId,
+    String? email,
+    String? phone,
+  });
+
+  /// Accepts an invite to a group (#251); returns the group's name.
+  /// Refusals carry `details.reason`: `inviteNotFound`, `inviteUsed`,
+  /// `inviteExpired`, `inviteWrongAccount`, `closed`.
+  Future<String> acceptGroupInvite({
+    required String slug,
+    required String inviteId,
+  });
+
+  /// The contact takes a linked adult off the group (#251).
+  Future<void> removeGroupAdult({required String slug, required String uid});
+
+  /// The contact hands the contact role to another linked adult (#251).
+  Future<void> handOverContact({required String slug, required String uid});
+
   /// The waitlist and places, for `registrations.manage` (#248).
   Future<WaitlistView> getWaitlist(String eventId);
 
@@ -747,6 +772,49 @@ class FirebaseMemberCalls implements MemberCalls {
           }))['status']
           as String? ??
       '';
+
+  @override
+  Future<GroupInviteSent> inviteGroupAdult({
+    required String slug,
+    required String participantId,
+    String? email,
+    String? phone,
+  }) async => GroupInviteSent.fromMap(
+    await _call('inviteGroupAdult', {
+      'slug': slug,
+      'participantId': participantId,
+      'email': ?email,
+      'phone': ?phone,
+    }),
+  );
+
+  @override
+  Future<String> acceptGroupInvite({
+    required String slug,
+    required String inviteId,
+  }) async =>
+      (await _call('acceptGroupInvite', {
+            'slug': slug,
+            'inviteId': inviteId,
+          }))['groupName']
+          as String? ??
+      '';
+
+  @override
+  Future<void> removeGroupAdult({
+    required String slug,
+    required String uid,
+  }) async {
+    await _call('removeGroupAdult', {'slug': slug, 'uid': uid});
+  }
+
+  @override
+  Future<void> handOverContact({
+    required String slug,
+    required String uid,
+  }) async {
+    await _call('handOverContact', {'slug': slug, 'uid': uid});
+  }
 
   @override
   Future<WaitlistView> getWaitlist(String eventId) async =>

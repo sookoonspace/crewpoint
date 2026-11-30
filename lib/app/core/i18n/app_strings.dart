@@ -5956,6 +5956,61 @@ class MyRegistrationStrings {
       _l.myRegistrationHomeWaitlisted(position);
   String get homePending => _l.myRegistrationHomePending;
   String get homeOffered => _l.myRegistrationHomeOffered;
+
+  // Linked adults (#251).
+  String get adultsHeading => _l.myRegistrationAdultsHeading;
+  String adultsHelp(String group) => _l.myRegistrationAdultsHelp(group);
+  String get contactTag => _l.myRegistrationContactTag;
+  String you(String name) => _l.myRegistrationYou(name);
+  String adultOptions(String name) => _l.myRegistrationAdultOptions(name);
+  String get makeContact => _l.myRegistrationMakeContact;
+  String get removeAdult => _l.myRegistrationRemoveAdult;
+  String get inviteHeading => _l.myRegistrationInviteHeading;
+  String inviteHelp(String group) => _l.myRegistrationInviteHelp(group);
+  String get notInvited => _l.myRegistrationNotInvited;
+  String invitedTo(String to, String until) =>
+      _l.myRegistrationInvitedTo(to, until);
+  String get inviteExpiredLine => _l.myRegistrationInviteExpiredLine;
+  String get invite => _l.myRegistrationInvite;
+  String get resend => _l.myRegistrationResend;
+  String inviteTitle(String name) => _l.myRegistrationInviteTitle(name);
+  String get byEmail => _l.myRegistrationByEmail;
+  String get byPhone => _l.myRegistrationByPhone;
+  String get inviteEmail => _l.myRegistrationInviteEmail;
+  String get invitePhone => _l.myRegistrationInvitePhone;
+  String get inviteEmailHelp => _l.myRegistrationInviteEmailHelp;
+  String get invitePhoneHelp => _l.myRegistrationInvitePhoneHelp;
+  String get sendInvite => _l.myRegistrationSendInvite;
+  String get shareInvite => _l.myRegistrationShareInvite;
+  String inviteSent(String to) => _l.myRegistrationInviteSent(to);
+  String get inviteShared => _l.myRegistrationInviteShared;
+  String inviteShareText(String title, String link) =>
+      _l.myRegistrationInviteShareText(title, link);
+  String get inviteFailed => _l.myRegistrationInviteFailed;
+  String get invalidEmail => _l.myRegistrationInvalidEmail;
+  String get invalidPhone => _l.myRegistrationInvalidPhone;
+  String get alreadyLinked => _l.myRegistrationAlreadyLinked;
+  String get notAdult => _l.myRegistrationNotAdult;
+  String get changeClosed => _l.myRegistrationChangeClosed;
+  String makeContactTitle(String name) =>
+      _l.myRegistrationMakeContactTitle(name);
+  String get makeContactBody => _l.myRegistrationMakeContactBody;
+  String contactChanged(String name) => _l.myRegistrationContactChanged(name);
+  String removeTitle(String name) => _l.myRegistrationRemoveTitle(name);
+  String get removeBody => _l.myRegistrationRemoveBody;
+  String adultRemoved(String name) => _l.myRegistrationAdultRemoved(name);
+  String get adultActionFailed => _l.myRegistrationAdultActionFailed;
+  String get cancelAction => _l.myRegistrationCancelAction;
+  String get accepting => _l.myRegistrationAccepting;
+  String inviteAccepted(String group) => _l.myRegistrationInviteAccepted(group);
+  String get inviteNotFound => _l.myRegistrationInviteNotFound;
+  String get inviteUsed => _l.myRegistrationInviteUsed;
+  String get inviteExpired => _l.myRegistrationInviteExpired;
+  String get inviteWrongAccount => _l.myRegistrationInviteWrongAccount;
+  String get inviteClosed => _l.myRegistrationInviteClosed;
+  String get acceptInviteFailed => _l.myRegistrationAcceptInviteFailed;
+  String get useAnotherAccount => _l.myRegistrationUseAnotherAccount;
+  String get openEvent => _l.myRegistrationOpenEvent;
 }
 
 /// Photo consent (Spec #233 Req 30; #247), translated (ARB).
@@ -6111,6 +6166,10 @@ class CommitteeStrings {
   String get logMerged => _l.committeeLogMerged;
   String get logMergedInto => _l.committeeLogMergedInto;
   String get logNotDuplicate => _l.committeeLogNotDuplicate;
+  String get logAdultInvited => _l.committeeLogAdultInvited;
+  String get logAdultLinked => _l.committeeLogAdultLinked;
+  String get logAdultRemoved => _l.committeeLogAdultRemoved;
+  String get logContactChanged => _l.committeeLogContactChanged;
 
   /// A registration status's name, for tags and filters.
   String status(String status) => switch (status) {
@@ -6139,6 +6198,10 @@ class CommitteeStrings {
     'merged' => logMerged,
     'mergedInto' => logMergedInto,
     'notDuplicate' => logNotDuplicate,
+    'adultInvited' => logAdultInvited,
+    'adultLinked' => logAdultLinked,
+    'adultRemoved' => logAdultRemoved,
+    'contactChanged' => logContactChanged,
     _ => action,
   };
 }

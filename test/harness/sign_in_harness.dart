@@ -22,6 +22,7 @@ import 'fake_connectivity.dart';
 import 'fake_member_calls.dart';
 import 'memory_draft_store.dart';
 import 'fake_qr.dart';
+import 'fake_share_sheet.dart';
 
 /// The real router over fake auth, calls and device storage, for the light
 /// sign-in (#241). [auth] backs both the auth state and the sign-in calls.
@@ -38,6 +39,9 @@ class SignInHarness {
 
   /// Drafts on the device, kept across a reload (#243).
   final drafts = MemoryDraftStore();
+
+  /// What was shared from the device (#251).
+  final shares = FakeShareSheet();
   bool onboarded;
   late SharedPreferences prefs;
   late GoRouter router;
@@ -57,7 +61,7 @@ class SignInHarness {
       state: PublicEventState.open,
       slug: 'shah-wedding',
       title: 'Shah wedding',
-    );    // Its registration form (#242), so signing in lands on it.
+    ); // Its registration form (#242), so signing in lands on it.
     calls.registrationForms[slug] = const RegistrationFormSpec(
       slug: slug,
       title: 'Convention 2027',
@@ -104,6 +108,7 @@ class SignInHarness {
           qrRendererProvider.overrideWithValue(FakeQrRenderer()),
           connectivityProvider.overrideWithValue(connectivity),
           draftStoreProvider.overrideWithValue(drafts),
+          shareSheetProvider.overrideWithValue(shares),
           ...overrides,
         ],
         child: MaterialApp.router(

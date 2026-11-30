@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:crewpoint_app/app/core/design/components/components.dart';
 import 'package:crewpoint_app/app/core/design/tokens/cp_colors.dart';
 import 'package:crewpoint_app/app/core/design/tokens/cp_icons.dart';
@@ -347,9 +346,9 @@ class _EventDetails extends ConsumerWidget {
                     key: const Key('events.page.share'),
                     label: strings.share,
                     icon: CpIcons.actionShare,
-                    onPressed: () => SharePlus.instance.share(
-                      ShareParams(text: '${event.title}\n$link'),
-                    ),
+                    onPressed: () => ref
+                        .read(shareSheetProvider)
+                        .share(text: '${event.title}\n$link'),
                   ),
                 ],
               ),
