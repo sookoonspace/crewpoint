@@ -5764,6 +5764,7 @@ class EventPageStrings {
   String get registerSoon => _l.eventPageRegisterSoon;
   String get registerSoonHelp => _l.eventPageRegisterSoonHelp;
   String get backToEvent => _l.eventPageBackToEvent;
+  String get seeMyRegistration => _l.eventPageSeeMyRegistration;
 }
 
 /// Light sign-in for registering and email sign-in links (#241),
@@ -5917,6 +5918,7 @@ class MyRegistrationStrings {
   final AppLocalizations _l;
 
   String get title => _l.myRegistrationTitle;
+  String get hubSubtitle => _l.myRegistrationHubSubtitle;
   String get submitted => _l.myRegistrationSubmitted;
   String get pending => _l.myRegistrationPending;
   String waitlisted(int position) => _l.myRegistrationWaitlisted(position);
