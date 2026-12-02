@@ -47,6 +47,7 @@ abstract class AppStrings {
   RegisterFormStrings get registerForm;
   MyRegistrationStrings get myRegistration;
   PhotoConsentStrings get photoConsent;
+  NewVersionStrings get newVersion;
   WaitlistStrings get waitlist;
   CommitteeStrings get committee;
   DuplicatesStrings get duplicates;
@@ -822,6 +823,9 @@ class _LocalizedStrings extends _EnglishStrings {
   PhotoConsentStrings get photoConsent => PhotoConsentStrings(_l);
 
   @override
+  NewVersionStrings get newVersion => NewVersionStrings(_l);
+
+  @override
   WaitlistStrings get waitlist => WaitlistStrings(_l);
 
   @override
@@ -948,6 +952,10 @@ class _EnglishStrings extends AppStrings {
   @override
   PhotoConsentStrings get photoConsent =>
       PhotoConsentStrings(lookupAppLocalizations(const Locale('en')));
+
+  @override
+  NewVersionStrings get newVersion =>
+      NewVersionStrings(lookupAppLocalizations(const Locale('en')));
 
   @override
   WaitlistStrings get waitlist =>
@@ -6013,6 +6021,17 @@ class MyRegistrationStrings {
   String get acceptInviteFailed => _l.myRegistrationAcceptInviteFailed;
   String get useAnotherAccount => _l.myRegistrationUseAnotherAccount;
   String get openEvent => _l.myRegistrationOpenEvent;
+}
+
+/// The web app's new version banner, translated (ARB).
+class NewVersionStrings {
+  const NewVersionStrings(this._l);
+
+  final AppLocalizations _l;
+
+  String get ready => _l.newVersionReady;
+  String get reload => _l.newVersionReload;
+  String get later => _l.newVersionLater;
 }
 
 /// Photo consent (Spec #233 Req 30; #247), translated (ARB).

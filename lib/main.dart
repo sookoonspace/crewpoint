@@ -17,6 +17,7 @@ import 'package:crewpoint_app/app/core/i18n/app_language_rebuilder.dart';
 import 'package:crewpoint_app/app/core/i18n/script_fonts.dart';
 import 'package:crewpoint_app/l10n/gen/app_localizations.dart';
 import 'package:crewpoint_app/app/core/widgets/app_update_gate.dart';
+import 'package:crewpoint_app/app/core/widgets/new_version_banner.dart';
 import 'package:crewpoint_app/app/core/format/event_time.dart';
 import 'package:crewpoint_app/app/core/labels/label_resolver.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/role.dart';
@@ -471,7 +472,9 @@ class _MyAppState extends ConsumerState<MyApp> {
       // The update gate sits above the router so it never rebuilds it.
       builder: (context, child) => AppLanguageRebuilder(
         locale: language.locale,
-        child: AppUpdateGate(child: child ?? const SizedBox.shrink()),
+        child: AppUpdateGate(
+          child: NewVersionBanner(child: child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }

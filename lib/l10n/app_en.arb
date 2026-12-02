@@ -928,6 +928,18 @@
   "@eventPageRegisterSoonHelp": {
     "description": "Help on the register route."
   },
+  "newVersionReady": "A new version of CrewPoint is ready.",
+  "@newVersionReady": {
+    "description": "Banner on the web app when a newer build has been deployed since the page loaded."
+  },
+  "newVersionReload": "Reload",
+  "@newVersionReload": {
+    "description": "Reloads the page to get the new version."
+  },
+  "newVersionLater": "Later",
+  "@newVersionLater": {
+    "description": "Hides the new version banner until the page is reloaded."
+  },
   "eventPageSeeMyRegistration": "See my registration",
   "@eventPageSeeMyRegistration": {
     "description": "On the public event page, for someone signed in who has already registered: opens their registration instead of Register."
