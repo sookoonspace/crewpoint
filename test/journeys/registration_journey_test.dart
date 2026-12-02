@@ -2,6 +2,7 @@ import 'package:crewpoint_app/app/features/registration/domain/public_event.dart
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/core/services/i_auth_service.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/custom_field.dart';
@@ -1151,6 +1152,34 @@ void main() {
       await h.settle(tester);
       expect(h.location, '/e/$slug');
       expect(find.byKey(const Key('events.page.title')), findsOneWidget);
+    });
+
+    testWidgets('Back to the event opens the event in the app once they '
+        'are a member, else the public page', (tester) async {
+      final (h, r) = await signInOnPage(tester, withStatus('waitlisted'));
+      // Waiting: not a member yet, so the public page.
+      h.router.go('/e/$slug/registration');
+      await h.settle(tester);
+      await r.tap(const Key('registration.mine.back'));
+      expect(h.location, '/e/$slug');
+      // The offer accepted: the event is now one of theirs.
+      h.myEvents.add(
+        const EventModel(
+          id: 'e1',
+          title: 'Convention 2027',
+          creatorId: 'owner',
+          settings: {
+            'registration': {'slug': slug},
+          },
+        ),
+      );
+      h.router.go('/e/$slug/registration');
+      await h.settle(tester);
+      await r.tap(const Key('registration.mine.back'));
+      expect(h.location, '/dashboard/event/e1');
+      // Close the app here, so what the event's screen tears down runs now.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 100));
     });
 
     testWidgets('with no registration it still offers Register', (

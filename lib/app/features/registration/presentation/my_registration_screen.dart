@@ -12,6 +12,7 @@ import 'package:crewpoint_app/app/core/format/event_time.dart';
 import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
+import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/registration/application/my_waiting_provider.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/widgets/group_adults.dart';
@@ -40,6 +41,39 @@ final myRegistrationStatusProvider = FutureProvider.autoDispose
       retry: (_, _) => null,
     );
 
+/// Where "the event" is for the caller: its screen in the app once they
+/// are a member (a confirmed registration, or an accepted offer), else its
+/// public page. Reads "My events", which home keeps live, waiting a moment
+/// for it when the page was opened straight from a link.
+Future<String> eventHomeFor(WidgetRef ref, String slug) async {
+  final key = slug.toLowerCase();
+  List<EventModel> mine;
+  try {
+    mine =
+        ref.read(dashboardEventsProvider).value ??
+        await ref
+            .read(dashboardEventsProvider.future)
+            .timeout(const Duration(seconds: 3));
+  } on Object catch (e, st) {
+    log('my events not loaded for Back to the event', error: e, stackTrace: st);
+    mine = const [];
+  }
+  for (final e in mine) {
+    final registration = e.settings['registration'];
+    final eventSlug = registration is Map ? registration['slug'] : null;
+    if (eventSlug is String && eventSlug.toLowerCase() == key) {
+      return '/dashboard/event/${e.id}';
+    }
+  }
+  return '/e/$slug';
+}
+
+/// Goes to [eventHomeFor], if [context] is still shown by then.
+Future<void> goToEvent(BuildContext context, WidgetRef ref, String slug) async {
+  final to = await eventHomeFor(ref, slug);
+  if (context.mounted) context.go(to);
+}
+
 /// `/e/:eventSlug/registration` (Spec #233 Req 9, 19, 35; #242), behind
 /// the sign-in gate: the registration's status with an icon and colour,
 /// when it was sent, the waitlist number, who is in it, and the
@@ -57,15 +91,18 @@ class MyRegistrationScreen extends ConsumerWidget {
     final cp = context.cp;
     final key = slug.toLowerCase();
     final view = ref.watch(myRegistrationProvider(key));
+    // Kept listening, so Back to the event knows whether it is one of
+    // mine (a provider nobody listens to is paused).
+    ref.listen(dashboardEventsProvider, (_, _) {});
     Widget frame(String title, List<Widget> children) => Scaffold(
       backgroundColor: cp.colors.background,
       appBar: CpTopBar(
         title: title,
         leadingTooltip: MaterialLocalizations.of(context).backButtonTooltip,
-        // Back to where it was opened from (the event's screen), else the
-        // public event page.
+        // Back to where it was opened from, else the event (in the app for
+        // a member, else its public page).
         onLeading: () =>
-            context.canPop() ? context.pop() : context.go('/e/$slug'),
+            context.canPop() ? context.pop() : goToEvent(context, ref, slug),
       ),
       body: ListView(
         key: const Key('$_k.body'),
@@ -178,7 +215,7 @@ class MyRegistrationScreen extends ConsumerWidget {
           CpButton.secondary(
             key: const Key('$_k.back'),
             label: s.backToEvent,
-            onPressed: () => context.go('/e/$slug'),
+            onPressed: () => goToEvent(context, ref, slug),
           ),
         ]);
       },

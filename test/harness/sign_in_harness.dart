@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:crewpoint_app/app/core/design/theme/cp_theme.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
+import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/core/router/app_router.dart';
 import 'package:crewpoint_app/app/core/services/i_auth_service.dart';
 import 'package:crewpoint_app/app/core/theme/theme_mode_provider.dart';
@@ -42,6 +43,9 @@ class SignInHarness {
 
   /// What was shared from the device (#251).
   final shares = FakeShareSheet();
+
+  /// "My events": events the signed-in person is a member of.
+  final myEvents = <EventModel>[];
   bool onboarded;
   late SharedPreferences prefs;
   late GoRouter router;
@@ -109,6 +113,7 @@ class SignInHarness {
           connectivityProvider.overrideWithValue(connectivity),
           draftStoreProvider.overrideWithValue(drafts),
           shareSheetProvider.overrideWithValue(shares),
+          dashboardEventsProvider.overrideWith((ref) => Stream.value(myEvents)),
           ...overrides,
         ],
         child: MaterialApp.router(
