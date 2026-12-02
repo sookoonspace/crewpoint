@@ -53,6 +53,9 @@ import 'package:crewpoint_app/app/core/services/cover_cache_native.dart'
 import 'package:crewpoint_app/app/core/services/file_export_service_native.dart'
     if (dart.library.html) 'package:crewpoint_app/app/core/services/file_export_service_web.dart';
 import 'package:crewpoint_app/app/core/services/i_auth_service.dart';
+import 'package:crewpoint_app/app/core/services/latest_build.dart';
+import 'package:crewpoint_app/app/core/services/latest_build_native.dart'
+    if (dart.library.html) 'package:crewpoint_app/app/core/services/latest_build_web.dart';
 import 'package:crewpoint_app/app/core/services/page_reloader.dart';
 import 'package:crewpoint_app/app/core/services/page_reloader_native.dart'
     if (dart.library.html) 'package:crewpoint_app/app/core/services/page_reloader_web.dart';
@@ -765,6 +768,11 @@ final fileExporterProvider = Provider<IFileExporter>(
 /// phone. Tests override it with `FakeShareSheet`.
 final shareSheetProvider = Provider<IShareSheet>(
   (_) => const SharePlusShareSheet(),
+);
+
+/// The build Hosting serves now, on web (`/build.json`); null natively.
+final latestBuildSourceProvider = Provider<ILatestBuildSource>(
+  (_) => createLatestBuildSource(),
 );
 
 /// Reloads the page on web, to fetch a newer build. Does nothing natively.
