@@ -1115,6 +1115,77 @@ void main() {
     });
   });
 
+  group('reaching my registration (Spec #233 Req 9)', () {
+    const asha = AuthUser(uid: 'asha', email: 'asha@example.com');
+    MyRegistrationView withStatus(String status) => MyRegistrationView(
+      title: 'Convention 2027',
+      timeZone: 'America/Chicago',
+      labels: form.labels,
+      registration: MyRegistration(status: status, groupName: 'Patel family'),
+    );
+
+    /// The event page, signed out, then signing in with [registration].
+    Future<(SignInHarness, RegistrationRobot)> signInOnPage(
+      WidgetTester tester,
+      MyRegistrationView? registration,
+    ) async {
+      final (h, r) = await open(tester, signedInAs: null);
+      if (registration != null) h.calls.myRegistrations[slug] = registration;
+      h.auth.setCurrentUser(asha);
+      await h.settle(tester);
+      expect(h.location, '/e/$slug');
+      return (h, r);
+    }
+
+    testWidgets('signed in and registered, the event page offers See my '
+        'registration instead of Register, and Back returns to it', (
+      tester,
+    ) async {
+      final (h, r) = await signInOnPage(tester, withStatus('submitted'));
+      expect(find.byKey(const Key('events.page.register')), findsNothing);
+      expect(find.text('See my registration'), findsOneWidget);
+      await r.tap(const Key('events.page.myRegistration'));
+      // Pushed on top of the event page.
+      expect(find.text('Change my registration'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await h.settle(tester);
+      expect(h.location, '/e/$slug');
+      expect(find.byKey(const Key('events.page.title')), findsOneWidget);
+    });
+
+    testWidgets('with no registration it still offers Register', (
+      tester,
+    ) async {
+      // The harness's default: nothing registered.
+      await signInOnPage(tester, null);
+      expect(find.byKey(const Key('events.page.register')), findsOneWidget);
+      expect(find.byKey(const Key('events.page.myRegistration')), findsNothing);
+    });
+
+    testWidgets('with a cancelled registration it still offers Register', (
+      tester,
+    ) async {
+      await signInOnPage(tester, withStatus('cancelled'));
+      expect(find.byKey(const Key('events.page.register')), findsOneWidget);
+      expect(find.byKey(const Key('events.page.myRegistration')), findsNothing);
+    });
+
+    testWidgets('submitting refreshes the page underneath, so it offers See '
+        'my registration', (tester) async {
+      final (h, r) = await open(tester);
+      // Signed in on the page, then the form (open's default); now sent.
+      h.calls.myRegistrations[slug] = withStatus('submitted');
+      await fillForm(r);
+      await r.submit();
+      h.router.go('/e/$slug');
+      await h.settle(tester);
+      expect(
+        find.byKey(const Key('events.page.myRegistration')),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('#251 linked adults', () {
     const mine = 'registration.mine';
     const asha = LinkedAdult(

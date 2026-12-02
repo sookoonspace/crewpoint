@@ -27,6 +27,19 @@ final myRegistrationProvider = FutureProvider.autoDispose
       retry: (_, _) => null,
     );
 
+/// Just the status of the caller's registration for the public event page
+/// (Spec #233 Req 9), null with none. Kept apart from
+/// [myRegistrationProvider], so the page underneath never holds that one
+/// alive; refresh both together.
+final myRegistrationStatusProvider = FutureProvider.autoDispose
+    .family<String?, String>(
+      (ref, slug) async =>
+          (await ref.watch(memberCallsProvider).getMyRegistration(slug))
+              .registration
+              ?.status,
+      retry: (_, _) => null,
+    );
+
 /// `/e/:eventSlug/registration` (Spec #233 Req 9, 19, 35; #242), behind
 /// the sign-in gate: the registration's status with an icon and colour,
 /// when it was sent, the waitlist number, who is in it, and the
@@ -49,7 +62,10 @@ class MyRegistrationScreen extends ConsumerWidget {
       appBar: CpTopBar(
         title: title,
         leadingTooltip: MaterialLocalizations.of(context).backButtonTooltip,
-        onLeading: () => context.go('/e/$slug'),
+        // Back to where it was opened from (the event's screen), else the
+        // public event page.
+        onLeading: () =>
+            context.canPop() ? context.pop() : context.go('/e/$slug'),
       ),
       body: ListView(
         key: const Key('$_k.body'),
@@ -281,6 +297,7 @@ class _MissingWaiversState extends ConsumerState<_MissingWaivers> {
           );
       messenger.showSnackBar(SnackBar(content: Text(s.waiversAccepted)));
       ref.invalidate(myRegistrationProvider(widget.slug.toLowerCase()));
+      ref.invalidate(myRegistrationStatusProvider(widget.slug.toLowerCase()));
     } on Object catch (e, st) {
       log('acceptWaivers failed', error: e, stackTrace: st);
       messenger.showSnackBar(SnackBar(content: Text(s.acceptFailed)));
@@ -417,6 +434,7 @@ class _OfferCardState extends ConsumerState<_OfferCard> {
     }
     ref
       ..invalidate(myRegistrationProvider(widget.slug.toLowerCase()))
+      ..invalidate(myRegistrationStatusProvider(widget.slug.toLowerCase()))
       // Accepted, it becomes one of my events; either way it leaves the
       // home section of registrations not confirmed yet (#292).
       ..invalidate(myWaitingRegistrationsProvider);

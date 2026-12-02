@@ -21,6 +21,7 @@ import 'package:crewpoint_app/app/features/participants/domain/models/custom_fie
 import 'package:crewpoint_app/app/features/participants/presentation/widgets/answer_input.dart';
 import 'package:crewpoint_app/app/features/registration/application/event_page_provider.dart';
 import 'package:crewpoint_app/app/features/registration/application/my_waiting_provider.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/my_registration_screen.dart';
 import 'package:crewpoint_app/app/features/registration/application/registration_form_provider.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
@@ -80,7 +81,9 @@ class RegistrationFormScreen extends ConsumerWidget {
             icon: CpIcons.registrationClosed,
             title: page.closed,
             // How to reach the organizer (Req 35, B-13).
-            message: switch (ref.watch(eventPageProvider(key.slug)).value
+            message: switch (ref
+                .watch(eventPageProvider(key.slug))
+                .value
                 ?.contactLine) {
               final line? =>
                 Localizations.localeOf(context).languageCode == 'gu' &&
@@ -310,7 +313,12 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
         setState(() => _saveState = _SaveState.saved);
       }
     } catch (e, st) {
-      log('saveRegistrationDraft failed', error: e, stackTrace: st, name: 'reg');
+      log(
+        'saveRegistrationDraft failed',
+        error: e,
+        stackTrace: st,
+        name: 'reg',
+      );
       if (mounted) setState(() => _saveState = _SaveState.offline);
     } finally {
       _saving = false;
@@ -374,18 +382,22 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
             .updateRegistration(_spec.toSubmitMap(_draft));
         if (!mounted) return;
         setState(() => _saved = true);
+        ref.invalidate(myRegistrationProvider(widget.slug.toLowerCase()));
+        ref.invalidate(myRegistrationStatusProvider(widget.slug.toLowerCase()));
         return;
       }
-      final result = await ref
-          .read(memberCallsProvider)
-          .submitRegistration({
-            ..._spec.toSubmitMap(_draft),
-            'completeRegistrationId': ?widget.complete,
-          });
+      final result = await ref.read(memberCallsProvider).submitRegistration({
+        ..._spec.toSubmitMap(_draft),
+        'completeRegistrationId': ?widget.complete,
+      });
       if (!mounted) return;
       setState(() => _result = result);
-      // Home lists a group waiting for a place (#292).
-      ref.invalidate(myWaitingRegistrationsProvider);
+      // Home lists a group waiting for a place (#292), and the event page
+      // now offers See my registration.
+      ref
+        ..invalidate(myWaitingRegistrationsProvider)
+        ..invalidate(myRegistrationProvider(widget.slug.toLowerCase()))
+        ..invalidate(myRegistrationStatusProvider(widget.slug.toLowerCase()));
       await ref.read(draftStoreProvider).clear(_draftKey);
     } catch (e, st) {
       log('registration save failed', error: e, stackTrace: st, name: 'reg');
@@ -395,10 +407,12 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
           : null;
       // No room, or closed: the server's words (Req 32a, 35).
       setState(
-        () => _error = switch (reason) {
-          'noRoom' || 'closed' => (e as FirebaseFunctionsException).message,
-          _ => null,
-        } ?? s.submitFailed,
+        () => _error =
+            switch (reason) {
+              'noRoom' || 'closed' => (e as FirebaseFunctionsException).message,
+              _ => null,
+            } ??
+            s.submitFailed,
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -675,7 +689,8 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
                   WaiverPersonRow(
                     index: i,
                     name: _personName(context, i),
-                    isChild: _spec.categoryOf(_draft.people[i])?.isChild ?? false,
+                    isChild:
+                        _spec.categoryOf(_draft.people[i])?.isChild ?? false,
                     accepted: _draft.people[i].acceptWaivers.contains(
                       a.waiver.id,
                     ),
@@ -725,8 +740,7 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
                     key: const Key('$_k.consent.email'),
                     title: s.consentEmail,
                     value: _draft.consentEmail,
-                    onChanged: (v) =>
-                        _edit((d) => d.copyWith(consentEmail: v)),
+                    onChanged: (v) => _edit((d) => d.copyWith(consentEmail: v)),
                   ),
                   CpSwitchRow(
                     key: const Key('$_k.consent.sms'),
@@ -915,7 +929,9 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
             if (people[i].optOuts.isNotEmpty)
               (
                 '${_personName(context, i)}: ${s.notAttending}',
-                [for (final id in people[i].optOuts) titles[id] ?? id].join(', '),
+                [
+                  for (final id in people[i].optOuts) titles[id] ?? id,
+                ].join(', '),
               ),
           ],
         ];
@@ -1543,10 +1559,7 @@ class _SaveIndicator extends StatelessWidget {
         children: [
           Icon(icon, size: cp.sizes.iconSm, color: color),
           Expanded(
-            child: Text(
-              text,
-              style: cp.type.bodySmall.copyWith(color: color),
-            ),
+            child: Text(text, style: cp.type.bodySmall.copyWith(color: color)),
           ),
         ],
       ),

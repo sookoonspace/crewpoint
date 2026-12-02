@@ -18,6 +18,7 @@ import 'package:crewpoint_app/app/core/widgets/language_switch.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/registration/application/event_page_provider.dart';
 import 'package:crewpoint_app/app/features/registration/domain/public_event.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/my_registration_screen.dart';
 import 'package:crewpoint_app/app/features/schedule/domain/models/schedule.dart';
 
 /// The event's public link, as printed on flyers and in its QR code.
@@ -164,6 +165,14 @@ class _EventDetails extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final language = Localizations.localeOf(context).languageCode;
     final link = eventPageLink(event.slug);
+    // Only asked once signed in; a failure leaves Register as it was.
+    final signedIn = ref.watch(currentUserIdProvider) != null;
+    final myStatus = signedIn
+        ? ref
+              .watch(myRegistrationStatusProvider(event.slug.toLowerCase()))
+              .value
+        : null;
+    final registered = myStatus != null && myStatus != 'cancelled';
     final dates = _dates(event, locale);
     final deadline = event.deadline == null
         ? null
@@ -229,7 +238,16 @@ class _EventDetails extends ConsumerWidget {
             ),
           ],
         ),
-        if (event.canRegister)
+        // Someone signed in who already registered opens their
+        // registration instead (Spec #233 Req 9).
+        if (registered)
+          CpButton(
+            key: const Key('events.page.myRegistration'),
+            label: strings.seeMyRegistration,
+            expand: true,
+            onPressed: () => context.push('/e/${event.slug}/registration'),
+          )
+        else if (event.canRegister)
           CpButton(
             key: const Key('events.page.register'),
             label: strings.register(words.one('registration')),

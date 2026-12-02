@@ -61,6 +61,7 @@ class _AcceptGroupInviteScreenState
       if (!mounted) return;
       ref
         ..invalidate(myRegistrationProvider(widget.slug.toLowerCase()))
+        ..invalidate(myRegistrationStatusProvider(widget.slug.toLowerCase()))
         ..invalidate(myWaitingRegistrationsProvider);
       messenger
         ..removeCurrentSnackBar()

@@ -928,6 +928,10 @@
   "@eventPageRegisterSoonHelp": {
     "description": "Help on the register route."
   },
+  "eventPageSeeMyRegistration": "See my registration",
+  "@eventPageSeeMyRegistration": {
+    "description": "On the public event page, for someone signed in who has already registered: opens their registration instead of Register."
+  },
   "eventPageBackToEvent": "Back to the event",
   "@eventPageBackToEvent": {
     "description": "Returns to the event page."
@@ -1322,6 +1326,10 @@
   "registerFormYou": "You",
   "@registerFormYou": {
     "description": "Review heading for a group of one."
+  },
+  "myRegistrationHubSubtitle": "See or change who is coming",
+  "@myRegistrationHubSubtitle": {
+    "description": "Subtitle of the My registration entry on the event's screen."
   },
   "myRegistrationTitle": "My registration",
   "@myRegistrationTitle": {

@@ -150,6 +150,7 @@ abstract final class CpIcons {
   // Registration settings (#239): the settings entry, moving a section or
   // question up and down, and who a question is shown to.
   static const IconData registration = LucideIcons.clipboardList;
+  static const IconData myRegistration = LucideIcons.clipboardCheck;
   static const IconData moveUp = LucideIcons.arrowUp;
   static const IconData moveDown = LucideIcons.arrowDown;
   static const IconData shownTo = LucideIcons.eye;

@@ -540,6 +540,8 @@ class _ModuleHub extends ConsumerWidget {
     final cp = context.cp;
     final strings = context.strings.dashboard;
     final me = ref.watch(currentUserIdProvider) ?? '';
+    final registration = event.settings['registration'];
+    final slug = registration is Map ? registration['slug'] as String? : null;
     Widget entry(String module, IconData icon, String label, String subtitle) =>
         _HubTile(
           key: Key('events.hub.$module'),
@@ -620,6 +622,18 @@ class _ModuleHub extends ConsumerWidget {
           CpIcons.camera,
           context.strings.photoConsent.title,
           context.strings.photoConsent.hubSubtitle,
+        ),
+      // Someone whose registration made them a member reaches it here, as
+      // its contact or a linked adult (Spec #233 Req 9, 43). It lives on
+      // the event's public link, so it needs the link name.
+      if (slug != null &&
+          ref.watch(myMemberProvider(event.id)).value?.registered == true)
+        _HubTile(
+          key: const Key('events.hub.myRegistration'),
+          icon: CpIcons.myRegistration,
+          label: context.strings.myRegistration.title,
+          subtitle: context.strings.myRegistration.hubSubtitle,
+          onTap: () => context.push('/e/$slug/registration'),
         ),
       if (event.isModuleOn('tasks'))
         entry(
