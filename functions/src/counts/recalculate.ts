@@ -78,6 +78,7 @@ export async function recalculateEvent(db: Firestore, eventId: string, now: Date
       invitedTo: p.invitedTo ?? [],
       answers: {...(p.fields ?? {}), ...(peoplePrivate.get(d.id) ?? {})},
       registrationStatus: p.registrationStatus ?? null,
+      rsvp: typeof p.rsvp === "string" ? p.rsvp : null,
     };
   });
   const groups: CountGroup[] = groupSnap.docs.map((d) => ({

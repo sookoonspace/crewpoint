@@ -5,6 +5,7 @@ import 'package:crewpoint_app/app/features/registration/domain/public_event.dart
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
+import 'package:crewpoint_app/app/features/registration/domain/rsvp.dart';
 import 'package:crewpoint_app/app/features/registration/domain/committee.dart';
 import 'package:crewpoint_app/app/features/registration/domain/duplicates.dart';
 import 'package:crewpoint_app/app/features/registration/domain/waitlist.dart';
@@ -378,6 +379,32 @@ abstract interface class MemberCalls {
     required String registrationId,
     required OfferAction action,
     int? hours,
+  });
+
+  /// What a personal link shows (#252), for anyone with it, signed in or
+  /// not. Throws `not-found` with `details.reason` `invalid` for a missing,
+  /// wrong or turned-off link, and `resource-exhausted` (`rateLimited`).
+  Future<RsvpView> getRsvp(String token);
+
+  /// Saves a party's answers from its personal link: [answers] is
+  /// [RsvpDraft.toSaveMap]. Refusals carry `details.reason`: `invalid`,
+  /// `rateLimited`, `notOpen`, `closed`, or `invalid` with `problems`.
+  Future<RsvpSaved> saveRsvp(Map<String, Object?> answers);
+
+  /// A group's personal link, for `registrations.manage` (#252).
+  Future<RsvpLinkState> getRsvpLink({
+    required String eventId,
+    required String groupId,
+  });
+
+  /// Makes, replaces or turns off a group's personal link, or sets its
+  /// extra guests (null for the event's number). Refusals carry
+  /// `details.reason`: `noPeople`, `registered`, `noLink`.
+  Future<RsvpLinkState> manageRsvpLink({
+    required String eventId,
+    required String groupId,
+    required RsvpLinkAction action,
+    int? extraGuests,
   });
 }
 
@@ -929,4 +956,38 @@ class FirebaseMemberCalls implements MemberCalls {
     'action': action.name,
     'hours': ?hours,
   });
+
+  @override
+  Future<RsvpView> getRsvp(String token) async =>
+      RsvpView.fromMap(await _call('getRsvp', {'token': token}));
+
+  @override
+  Future<RsvpSaved> saveRsvp(Map<String, Object?> answers) async {
+    final data = await _call('saveRsvp', answers);
+    int n(String key) => (data[key] as num?)?.toInt() ?? 0;
+    return (yes: n('yes'), maybe: n('maybe'), no: n('no'));
+  }
+
+  @override
+  Future<RsvpLinkState> getRsvpLink({
+    required String eventId,
+    required String groupId,
+  }) async => RsvpLinkState.fromMap(
+    await _call('getRsvpLink', {'eventId': eventId, 'groupId': groupId}),
+  );
+
+  @override
+  Future<RsvpLinkState> manageRsvpLink({
+    required String eventId,
+    required String groupId,
+    required RsvpLinkAction action,
+    int? extraGuests,
+  }) async => RsvpLinkState.fromMap(
+    await _call('manageRsvpLink', {
+      'eventId': eventId,
+      'groupId': groupId,
+      'action': action.name,
+      if (action == RsvpLinkAction.setExtraGuests) 'extraGuests': extraGuests,
+    }),
+  );
 }

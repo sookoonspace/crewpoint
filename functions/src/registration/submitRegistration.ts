@@ -62,7 +62,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** Whether [value] is a valid answer to [field]; empty is checked apart. */
-function validAnswer(field: FieldDef, value: unknown): boolean {
+export function validAnswer(field: FieldDef, value: unknown): boolean {
   switch (field.type) {
   case "text": return typeof value === "string" && value.length <= 2000;
   case "number": return typeof value === "number" && Number.isFinite(value);
@@ -75,7 +75,7 @@ function validAnswer(field: FieldDef, value: unknown): boolean {
   }
 }
 
-const isEmpty = (v: unknown) =>
+export const isEmpty = (v: unknown) =>
   v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
 
 /** The event's first day as `YYYY-MM-DD`, for ages (Stage 1 categories). */

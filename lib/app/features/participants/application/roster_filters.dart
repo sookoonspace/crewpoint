@@ -16,6 +16,7 @@ class RosterFilters {
     this.missingWaiver = false,
     this.registrationStatus,
     this.possibleDuplicate = false,
+    this.notAnswered = false,
   });
 
   final String search;
@@ -35,6 +36,10 @@ class RosterFilters {
   /// other filters.
   final bool possibleDuplicate;
 
+  /// Only people on a personal link who have not answered (#252); it
+  /// replaces the other filters.
+  final bool notAnswered;
+
   bool get any =>
       search.isNotEmpty ||
       group != null ||
@@ -42,7 +47,8 @@ class RosterFilters {
       answer != null ||
       missingWaiver ||
       registrationStatus != null ||
-      possibleDuplicate;
+      possibleDuplicate ||
+      notAnswered;
 }
 
 class RosterFiltersController extends Notifier<RosterFilters> {
@@ -97,6 +103,11 @@ class RosterFiltersController extends Notifier<RosterFilters> {
   /// Only possible duplicates, or back to everyone (#250).
   void setPossibleDuplicate(bool on) =>
       state = RosterFilters(search: state.search, possibleDuplicate: on);
+
+  /// Only people on a personal link who have not answered, or back to
+  /// everyone (#252).
+  void setNotAnswered(bool on) =>
+      state = RosterFilters(search: state.search, notAnswered: on);
 
   /// Back to everyone.
   void clear() => state = RosterFilters(search: state.search);

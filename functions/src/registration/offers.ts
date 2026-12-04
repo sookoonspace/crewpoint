@@ -355,7 +355,9 @@ export async function recountTally(firestore: Firestore, eventId: string, now = 
       tx.get(eventRef.collection("registrations").where("status", "==", "waitlisted")),
     ]);
     if (!tally.exists) return false;
-    const placesUsed = counted.docs.filter((d) => d.data().status !== "cancelled").length;
+    // On a personal link only Yes takes a place (#252).
+    const placesUsed = counted.docs.filter((d) => d.data().status !== "cancelled" &&
+      (d.data().rsvp === undefined || d.data().rsvp === "yes")).length;
     const waitingIds = new Set(waiting.docs.map((d) => d.id));
     const offers = offersOf(tally.data());
     const kept = offers.filter((o) => waitingIds.has(o.registrationId));

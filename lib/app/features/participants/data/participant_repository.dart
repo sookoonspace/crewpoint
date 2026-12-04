@@ -17,6 +17,7 @@ class RosterQuery {
     this.missingWaiver = false,
     this.registrationStatus,
     this.possibleDuplicate = false,
+    this.notAnswered = false,
   });
 
   final String search;
@@ -44,6 +45,10 @@ class RosterQuery {
   /// one index (`possibleDuplicate`, `sortName`).
   final bool possibleDuplicate;
 
+  /// Only people on a personal link who have not answered (#252). On its
+  /// own, with one index (`rsvp`, `sortName`).
+  final bool notAnswered;
+
   @override
   bool operator ==(Object other) =>
       other is RosterQuery &&
@@ -54,6 +59,7 @@ class RosterQuery {
       other.missingWaiver == missingWaiver &&
       other.registrationStatus == registrationStatus &&
       other.possibleDuplicate == possibleDuplicate &&
+      other.notAnswered == notAnswered &&
       _sameList(other.groupIds, groupIds);
 
   @override
@@ -65,6 +71,7 @@ class RosterQuery {
     missingWaiver,
     registrationStatus,
     possibleDuplicate,
+    notAnswered,
     Object.hashAll(groupIds ?? const []),
   );
 
@@ -121,6 +128,7 @@ class ParticipantRepository {
     if (q.possibleDuplicate) {
       query = query.where('possibleDuplicate', isEqualTo: true);
     }
+    if (q.notAnswered) query = query.where('rsvp', isEqualTo: 'notAnswered');
     if (q.registrationStatus case final status?) {
       query = query.where('registrationStatus', isEqualTo: status);
     }

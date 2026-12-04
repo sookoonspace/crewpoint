@@ -113,6 +113,7 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
     missingWaiver: ownGroups == null && f.missingWaiver,
     registrationStatus: ownGroups == null ? f.registrationStatus : null,
     possibleDuplicate: ownGroups == null && f.possibleDuplicate,
+    notAnswered: ownGroups == null && f.notAnswered,
   );
 
   /// Picks a registration status to list (#249). Drafts have no people.
@@ -536,6 +537,7 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                   answer == null &&
                   !filters.missingWaiver &&
                   !filters.possibleDuplicate &&
+                  !filters.notAnswered &&
                   filters.registrationStatus == null,
               onTap: _filtersController.clear,
             ),
@@ -636,6 +638,15 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                 onTap: () => _filtersController.setPossibleDuplicate(
                   !filters.possibleDuplicate,
                 ),
+              ),
+            // People on a personal link who have not answered (#252, Req 65).
+            if (event.can(me, 'registrations.manage'))
+              CpFilterChip(
+                key: const Key('people.roster.notAnswered'),
+                label: context.strings.rsvp.notAnsweredFilter,
+                selected: filters.notAnswered,
+                onTap: () =>
+                    _filtersController.setNotAnswered(!filters.notAnswered),
               ),
           ],
         ),
