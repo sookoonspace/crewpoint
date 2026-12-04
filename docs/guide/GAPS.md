@@ -108,6 +108,7 @@ Scenario prefixes: `CRK` = cricket, `CON` = convention, `WED` = wedding, `ANY` =
 **Severity for v1 release:** Blocker for wedding-organizer use case specifically.
 **Suggested fit:** v2 (decision pending — is wedding even a v1 target vertical?).
 **Workaround for testers:** Track manually in a checklist on a single "Guest RSVPs" task. Note how painful this is in the debrief.
+**Status:** Built in #252 (Stage 2A). Each invited group gets a personal link (`/r/:token`, no account): Yes, No or Maybe per guest with the event's questions (such as a meal), extra guests up to the group's allowance, Maybe counted apart, and People's "Not answered" filter. Sending links in bulk and reminders come with #253.
 
 ### GAP-WED-14 — No guest dietary / preference metadata
 **Surfaced in:** Wedding Ramp-up §R-3 (`Vend` wants per-guest meal-choice + allergy info).

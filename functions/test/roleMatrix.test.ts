@@ -136,6 +136,7 @@ async function seed(
     await setDoc(doc(db, `${E}/duplicateKeys/k1`), {entries: [{registrationId: 'r1', participantId: 'registered'}]});
     await setDoc(doc(db, `${E}/duplicatePairs/r1__r2`), {registrationIds: ['r1', 'r2'], status: 'open'});
     await setDoc(doc(db, `${E}/groupInvites/i1`), {registrationId: 'r1', participantId: 'registered', status: 'pending'});
+    await setDoc(doc(db, `${E}/registrationLinks/h1`), {groupId: 'g1', active: true, tokenHash: 'h1'});
     // #246: waivers, their versions and a person's acceptances.
     await setDoc(doc(db, `${E}/waivers/w1`), {title: {en: 'Waiver'}, version: 1, appliesTo: {kind: 'everyone'}});
     await setDoc(doc(db, `${E}/waivers/w1/versions/1`), {text: {en: 'Text'}});
@@ -341,6 +342,13 @@ describe.each(ROLES)('%s', (role) => {
     await assertFails(getDoc(doc(as(role), `${E}/groupInvites/i1`)));
     await assertFails(setDoc(doc(as(role), `${E}/groupInvites/i2`), {registrationId: 'r1', status: 'pending'}));
     await assertFails(updateDoc(doc(as(role), `${E}/groupInvites/i1`), {status: 'accepted'}));
+  });
+
+  test('personal links: the server\'s alone, and RSVP answers are locked (Spec #233 Req 13, #252)', async () => {
+    await assertFails(getDoc(doc(as(role), `${E}/registrationLinks/h1`)));
+    await assertFails(setDoc(doc(as(role), `${E}/registrationLinks/h2`), {groupId: 'g1', active: true}));
+    await assertFails(updateDoc(doc(as(role), `${E}/registrationLinks/h1`), {active: false}));
+    await assertFails(updateDoc(doc(as(role), `${E}/participants/registered`), {rsvp: 'yes'}));
   });
 
   test('photo consent: read only with photoConsent.read, written by nobody (Spec #233 Req 30, #247)', async () => {

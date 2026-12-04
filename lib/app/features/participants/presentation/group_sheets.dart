@@ -17,6 +17,7 @@ import 'package:crewpoint_app/app/core/design/components/components.dart';
 import 'package:crewpoint_app/app/core/design/tokens/cp_icons.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/group_draft.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/participant.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/widgets/rsvp_link_sheet.dart';
 
 /// A new group's ID, picked once so a retry saves the same group.
 String newGroupId() => newRecordId();
@@ -536,6 +537,23 @@ class _GroupSheetState extends ConsumerState<GroupSheet> {
                               group: _group,
                               seeRegistration: true,
                             ),
+                          ),
+                  ),
+                // A personal RSVP link for the group (#252).
+                if (widget.event.can(
+                  ref.watch(currentUserIdProvider) ?? '',
+                  'registrations.manage',
+                ))
+                  CpButton.secondary(
+                    key: const Key('people.group.rsvpLink'),
+                    icon: CpIcons.joinEvent,
+                    label: context.strings.rsvp.linkTitle,
+                    onPressed: _busy
+                        ? null
+                        : () => RsvpLinkSheet.show(
+                            context,
+                            eventId: widget.event.id,
+                            groupId: _group.id,
                           ),
                   ),
                 CpButton.secondary(

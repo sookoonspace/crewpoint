@@ -100,6 +100,7 @@ class EventStats {
     this.sessions = const {},
     this.notConfirmed = const NotConfirmed(),
     this.photoConsent,
+    this.rsvp,
   });
 
   factory EventStats.fromFirestore(Map<String, dynamic> data) {
@@ -124,6 +125,15 @@ class EventStats {
         ),
         _ => null,
       },
+      rsvp: switch (data['rsvp']) {
+        final Map<Object?, Object?> r => (
+          yes: (r['yes'] as num?)?.toInt() ?? 0,
+          maybe: (r['maybe'] as num?)?.toInt() ?? 0,
+          no: (r['no'] as num?)?.toInt() ?? 0,
+          notAnswered: (r['notAnswered'] as num?)?.toInt() ?? 0,
+        ),
+        _ => null,
+      },
     );
   }
 
@@ -140,4 +150,8 @@ class EventStats {
   /// Photo and video consent totals (#247), once the server keeps the
   /// list; null before.
   final ({int yes, int no, int unanswered})? photoConsent;
+
+  /// Answers on personal links (#252, Req 48), when anyone is on one; only
+  /// Yes is in the other counts.
+  final ({int yes, int maybe, int no, int notAnswered})? rsvp;
 }

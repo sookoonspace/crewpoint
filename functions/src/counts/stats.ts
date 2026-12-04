@@ -5,13 +5,15 @@
  * and `recalculateCounts` load the data and call [computeStats].
  *
  * Only confirmed people count (Spec #233 Req 4a): active, and either added
- * by an organizer (no registration) or in a `submitted` registration. A
+ * by an organizer (no registration) or in a `submitted` registration, and
+ * on a personal link only when they said Yes (#252). A
  * session counts those [attends] says attend. People in draft, pending and
  * waitlisted registrations are counted apart, in groups and people, in
  * `notConfirmed`; cancelled ones count nowhere. Unanswered fields and
  * people with no category count under `_none`.
  */
 import {attends, AttendancePerson, AttendanceSession} from "../schedule/attendance";
+import {rsvpCounts, RsvpCounts} from "../registration/rsvp";
 
 export const NONE = "_none";
 
@@ -28,6 +30,8 @@ export interface CountPerson extends AttendancePerson {
   answers: Record<string, unknown>;
   /** Their registration's status, mirrored by the server; none if added by hand. */
   registrationStatus?: string | null;
+  /** Their answer on a personal link (#252), or `notAnswered`; none otherwise. */
+  rsvp?: string | null;
 }
 
 export interface CountGroup {
@@ -43,20 +47,39 @@ export interface Tally {
   byField: Record<string, Record<string, number>>;
 }
 
-/** Registrations not yet confirmed (Req 4a). */
-export type NotConfirmedStatus = "draft" | "pending" | "waitlisted";
-const NOT_CONFIRMED: readonly NotConfirmedStatus[] = ["draft", "pending", "waitlisted"];
+/**
+ * Not yet confirmed (Req 4a): registrations in these statuses, and people on
+ * a personal link who said Maybe or have not answered (#252).
+ */
+export type NotConfirmedStatus = "draft" | "pending" | "waitlisted" | "maybe" | "notAnswered";
+const NOT_CONFIRMED: readonly NotConfirmedStatus[] = ["draft", "pending", "waitlisted", "maybe", "notAnswered"];
 
 export interface EventStats {
   event: Tally & {groups: number};
   sessions: Record<string, Tally>;
   notConfirmed: Record<NotConfirmedStatus, {groups: number; people: number}>;
+  /** Answers on personal links (#252), when anyone is on one. */
+  rsvp?: RsvpCounts;
 }
 
-/** Whether [p] counts: active, and added by hand or submitted. */
-export function isConfirmed(p: {status?: string | null; registrationStatus?: string | null}): boolean {
+/**
+ * Whether [p] counts: active, added by hand or submitted, and on a
+ * personal link only when they said Yes (#252).
+ */
+export function isConfirmed(p: {
+  status?: string | null; registrationStatus?: string | null; rsvp?: string | null;
+}): boolean {
   return p.status !== "cancelled" &&
-    (p.registrationStatus === undefined || p.registrationStatus === null || p.registrationStatus === "submitted");
+    (p.registrationStatus === undefined || p.registrationStatus === null || p.registrationStatus === "submitted") &&
+    (p.rsvp === undefined || p.rsvp === null || p.rsvp === "yes");
+}
+
+/** Which not-yet-confirmed list [p] is on, if any. */
+function waitingAs(p: CountPerson): NotConfirmedStatus | null {
+  if (p.status === "cancelled") return null;
+  if (p.rsvp === "maybe" || p.rsvp === "notAnswered") return p.rsvp;
+  const status = p.registrationStatus;
+  return status === "draft" || status === "pending" || status === "waitlisted" ? status : null;
 }
 
 const COUNTED = new Set(["singleChoice", "multiChoice", "yesNo"]);
@@ -118,10 +141,14 @@ export function computeStats({policy, sessions, people, groups, fields}: {
   }
 
   const notConfirmed = Object.fromEntries(NOT_CONFIRMED.map((status) => {
-    const waiting = people.filter((p) => p.status !== "cancelled" && p.registrationStatus === status);
+    const waiting = people.filter((p) => waitingAs(p) === status);
     const waitingGroups = new Set(waiting.map((p) => p.groupId ?? `person:${p.id}`));
     return [status, {groups: waitingGroups.size, people: waiting.length}];
   })) as EventStats["notConfirmed"];
 
-  return {event: {...event, groups: withGroups.size}, sessions: bySession, notConfirmed};
+  const onLinks = people.some((p) => typeof p.rsvp === "string");
+  return {
+    event: {...event, groups: withGroups.size}, sessions: bySession, notConfirmed,
+    ...(onLinks ? {rsvp: rsvpCounts(people)} : {}),
+  };
 }

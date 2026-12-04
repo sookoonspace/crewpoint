@@ -35,6 +35,7 @@ import 'package:crewpoint_app/app/features/dashboard/presentation/edit_event_scr
 import 'package:crewpoint_app/app/features/dashboard/presentation/event_settings_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/event_page_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/registration_sign_in_gate.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/rsvp_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/registration_form_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/accept_group_invite_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/my_registration_screen.dart';
@@ -213,6 +214,11 @@ GoRouter createRouter({
           link: '${AppFlavor.current.legalBaseUrl}${state.uri}',
           to: state.uri.queryParameters['to'],
         ),
+      ),
+      GoRoute(
+        path: '${AppRoutes.rsvp}/:token',
+        builder: (_, state) =>
+            RsvpScreen(token: state.pathParameters['token'] ?? ''),
       ),
       GoRoute(
         path: '${AppRoutes.eventPage}/:eventSlug',

@@ -439,6 +439,12 @@ service cloud.firestore {
         allow read, write: if false;
       }
 
+      // Personal RSVP links (Spec #233 Req 13, 13a, #252): by the hash of
+      // their token, the server's alone; guests reach them through callables.
+      match /registrationLinks/{tokenHash} {
+        allow read, write: if false;
+      }
+
       // Who said no to photos or has not answered (Spec #233 Req 30, #247):
       // names, group names and age bands only, kept by the server.
       match /photoConsent/{docId} {
@@ -642,7 +648,7 @@ service cloud.firestore {
                                    'arrivalAt', 'departureAt', 'optOuts', 'signUps', 'invitedTo',
                                    'registrationId', 'registrationStatus',
                                    'waiverVersions', 'missingWaivers', 'waiversMissing',
-                                   'possibleDuplicate'])
+                                   'possibleDuplicate', 'rsvp', 'guestOf'])
             && (d.get('categoryId', null) == null || d.categoryId is string)
             && attendanceIsValid(d)
             && answersAreValid(d)
@@ -670,7 +676,9 @@ service cloud.firestore {
           && !('waiverVersions' in request.resource.data)
           && !('missingWaivers' in request.resource.data)
           && !('waiversMissing' in request.resource.data)
-          && !('possibleDuplicate' in request.resource.data);
+          && !('possibleDuplicate' in request.resource.data)
+          && !('rsvp' in request.resource.data)
+          && !('guestOf' in request.resource.data);
 
         // Both the group it was in and the one it goes to must be editable,
         // so a linked adult cannot move someone out of their group.
@@ -690,7 +698,9 @@ service cloud.firestore {
           && fieldUnchanged('waiverVersions')
           && fieldUnchanged('missingWaivers')
           && fieldUnchanged('waiversMissing')
-          && fieldUnchanged('possibleDuplicate');
+          && fieldUnchanged('possibleDuplicate')
+          && fieldUnchanged('rsvp')
+          && fieldUnchanged('guestOf');
 
         // Someone in a registration holds a place, so only
         // `registrations.manage` removes them here (#242); families change

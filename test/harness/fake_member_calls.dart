@@ -8,6 +8,7 @@ import 'package:crewpoint_app/app/features/registration/domain/public_event.dart
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
+import 'package:crewpoint_app/app/features/registration/domain/rsvp.dart';
 import 'package:crewpoint_app/app/features/registration/domain/committee.dart';
 import 'package:crewpoint_app/app/features/registration/domain/duplicates.dart';
 import 'package:crewpoint_app/app/features/registration/domain/waitlist.dart';
@@ -1187,5 +1188,109 @@ class FakeMemberCalls implements MemberCalls {
     duplicatePairs.removeWhere(
       (p) => p.pairId == duplicatePairId(keepId, mergeId),
     );
+  }
+
+  /// Personal links by token (#252); any other token is no longer valid.
+  final rsvpViews = <String, RsvpView>{};
+
+  /// What [saveRsvp] was sent, in order.
+  final rsvpSaves = <Map<String, Object?>>[];
+
+  /// A refusal [saveRsvp] throws next, as `details.reason`, then clears.
+  String? rsvpRefusal;
+
+  FirebaseFunctionsException _invalidLink() => FirebaseFunctionsException(
+    code: 'not-found',
+    message: 'This invitation is no longer valid.',
+    details: const {'reason': 'invalid'},
+  );
+
+  @override
+  Future<RsvpView> getRsvp(String token) async {
+    calls.add('getRsvp');
+    _maybeFail();
+    return rsvpViews[token] ?? (throw _invalidLink());
+  }
+
+  @override
+  Future<RsvpSaved> saveRsvp(Map<String, Object?> answers) async {
+    calls.add('saveRsvp');
+    _maybeFail();
+    if (!rsvpViews.containsKey(answers['token'])) throw _invalidLink();
+    final refusal = rsvpRefusal;
+    if (refusal != null) {
+      rsvpRefusal = null;
+      throw FirebaseFunctionsException(
+        code: refusal == 'rateLimited'
+            ? 'resource-exhausted'
+            : 'failed-precondition',
+        message: 'Refused.',
+        details: {'reason': refusal},
+      );
+    }
+    rsvpSaves.add(answers);
+    final given = (answers['answers'] as Map?)?.values.toList() ?? const [];
+    final extras = (answers['extras'] as List?)?.length ?? 0;
+    return (
+      yes: given.where((a) => a == 'yes').length + extras,
+      maybe: given.where((a) => a == 'maybe').length,
+      no: given.where((a) => a == 'no').length,
+    );
+  }
+
+  /// Groups' personal links, by `eventId/groupId` (#252).
+  final rsvpLinks = <String, RsvpLinkState>{};
+
+  /// What [manageRsvpLink] was asked, as `action:groupId[:extraGuests]`.
+  final rsvpLinkActions = <String>[];
+
+  @override
+  Future<RsvpLinkState> getRsvpLink({
+    required String eventId,
+    required String groupId,
+  }) async {
+    calls.add('getRsvpLink:$groupId');
+    _maybeFail();
+    return rsvpLinks['$eventId/$groupId'] ?? const RsvpLinkState();
+  }
+
+  @override
+  Future<RsvpLinkState> manageRsvpLink({
+    required String eventId,
+    required String groupId,
+    required RsvpLinkAction action,
+    int? extraGuests,
+  }) async {
+    calls.add('manageRsvpLink:${action.name}:$groupId');
+    _maybeFail();
+    rsvpLinkActions.add(
+      '${action.name}:$groupId'
+      '${action == RsvpLinkAction.setExtraGuests ? ':$extraGuests' : ''}',
+    );
+    final key = '$eventId/$groupId';
+    final current = rsvpLinks[key] ?? const RsvpLinkState();
+    final number = rsvpLinkActions.length;
+    final next = switch (action) {
+      RsvpLinkAction.create when current.active => current,
+      RsvpLinkAction.create || RsvpLinkAction.replace => RsvpLinkState(
+        active: true,
+        link: 'https://crewpoint-dev.web.app/r/token$number',
+        createdAt: DateTime.utc(2026, 12, 4),
+        extraGuests: current.extraGuests,
+        defaultExtraGuests: current.defaultExtraGuests,
+      ),
+      RsvpLinkAction.turnOff => RsvpLinkState(
+        defaultExtraGuests: current.defaultExtraGuests,
+      ),
+      RsvpLinkAction.setExtraGuests => RsvpLinkState(
+        active: current.active,
+        link: current.link,
+        createdAt: current.createdAt,
+        extraGuests: extraGuests,
+        defaultExtraGuests: current.defaultExtraGuests,
+      ),
+    };
+    rsvpLinks[key] = next;
+    return next;
   }
 }

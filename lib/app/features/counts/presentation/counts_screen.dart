@@ -461,6 +461,42 @@ class _CountsScreenState extends ConsumerState<CountsScreen> {
             ],
           ),
         ),
+        // Answers on personal links (#252, Req 48): Maybe apart.
+        if (stats.rsvp case final rsvp?) ...[
+          CpSectionHeader(
+            title: context.strings.rsvp.countsHeading,
+            trailingText: context.strings.rsvp.coming(rsvp.yes, rsvp.maybe),
+          ),
+          CpStatGrid(
+            key: const Key('counts.rsvp'),
+            children: [
+              CpStatCard(
+                key: const Key('counts.rsvp.yes'),
+                icon: CpIcons.statusDone,
+                label: context.strings.rsvp.yes,
+                value: '${rsvp.yes}',
+              ),
+              CpStatCard(
+                key: const Key('counts.rsvp.maybe'),
+                icon: CpIcons.statusInfo,
+                label: context.strings.rsvp.maybe,
+                value: '${rsvp.maybe}',
+              ),
+              CpStatCard(
+                key: const Key('counts.rsvp.no'),
+                icon: CpIcons.blocked,
+                label: context.strings.rsvp.no,
+                value: '${rsvp.no}',
+              ),
+              CpStatCard(
+                key: const Key('counts.rsvp.notAnswered'),
+                icon: CpIcons.circleOutlined,
+                label: context.strings.rsvp.notAnswered,
+                value: '${rsvp.notAnswered}',
+              ),
+            ],
+          ),
+        ],
         if (stats.photoConsent case final photo?) ...[
           CpSectionHeader(title: context.strings.photoConsent.countsHeading),
           CpStatGrid(

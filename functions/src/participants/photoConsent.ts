@@ -94,7 +94,7 @@ export async function refreshPhotoConsent(db: Firestore, eventId: string, partic
   await listRef.set({people, updatedAt: FieldValue.serverTimestamp()}, {merge: true});
 }
 
-const LISTED = ["name", "groupId", "categoryId", "status", "registrationStatus"];
+const LISTED = ["name", "groupId", "categoryId", "status", "registrationStatus", "rsvp"];
 const changed = (before: Data | undefined, after: Data | undefined, keys: string[]) =>
   !before || !after || keys.some((k) => JSON.stringify(before[k] ?? null) !== JSON.stringify(after[k] ?? null));
 

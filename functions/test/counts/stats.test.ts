@@ -101,7 +101,34 @@ describe('computeStats', () => {
       draft: {groups: 1, people: 1},
       pending: {groups: 1, people: 2},
       waitlisted: {groups: 1, people: 1},
+      maybe: {groups: 0, people: 0},
+      notAnswered: {groups: 0, people: 0},
     });
+  });
+
+  test('on a personal link only Yes counts; Maybe and not answered wait, No counts nowhere (#252)', () => {
+    const meal = {id: 'm1', startAt: '2027-01-01T18:00:00Z'};
+    const s = computeStats({
+      policy: 'everyone', sessions: [meal], fields: [diet], groups: [],
+      people: [
+        person('yes', {registrationStatus: 'submitted', rsvp: 'yes', answers: {diet: 'Veg'}}),
+        person('plus', {registrationStatus: 'submitted', rsvp: 'yes'}),
+        person('maybe', {registrationStatus: 'submitted', rsvp: 'maybe', answers: {diet: 'Veg'}}),
+        person('no', {registrationStatus: 'submitted', rsvp: 'no'}),
+        person('quiet', {rsvp: 'notAnswered', groupId: 'g2'}),
+      ],
+    });
+    expect(s.event.total).toBe(2);
+    expect(s.event.byField.diet).toEqual({Veg: 1, _none: 1});
+    expect(s.sessions.m1.total).toBe(2);
+    expect(s.notConfirmed.maybe).toEqual({groups: 1, people: 1});
+    expect(s.notConfirmed.notAnswered).toEqual({groups: 1, people: 1});
+    expect(s.rsvp).toEqual({yes: 2, maybe: 1, no: 1, notAnswered: 1});
+  });
+
+  test('an event with no personal links has no RSVP totals', () => {
+    const s = computeStats({policy: null, sessions: [], people: [person('a')], groups: [], fields: []});
+    expect(s.rsvp).toBeUndefined();
   });
 
   test('an empty event counts nothing', () => {

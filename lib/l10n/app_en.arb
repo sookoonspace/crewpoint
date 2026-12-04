@@ -2837,7 +2837,7 @@
   "@myRegistrationCancelAction": {
     "description": "Dialog cancel."
   },
-  "myRegistrationAccepting": "Accepting the invite\u2026",
+  "myRegistrationAccepting": "Accepting the invite…",
   "@myRegistrationAccepting": {
     "description": "Loading label."
   },
@@ -2897,5 +2897,295 @@
   "committeeLogContactChanged": "Contact changed",
   "@committeeLogContactChanged": {
     "description": "Log entry."
+  },
+  "rsvpLoading": "Loading your invitation…",
+  "@rsvpLoading": {
+    "description": "Loading state."
+  },
+  "rsvpInvalid": "This invitation is no longer valid",
+  "@rsvpInvalid": {
+    "description": "A missing, wrong or turned-off link."
+  },
+  "rsvpInvalidHelp": "Ask whoever sent it for a new link.",
+  "@rsvpInvalidHelp": {
+    "description": "Under the invalid title."
+  },
+  "rsvpRateLimited": "Please try again in a few minutes.",
+  "@rsvpRateLimited": {
+    "description": "Too many opens or saves."
+  },
+  "rsvpNotOpen": "This invitation isn't open yet",
+  "@rsvpNotOpen": {
+    "description": "A draft event."
+  },
+  "rsvpNotOpenHelp": "Please come back once the organizer opens it.",
+  "@rsvpNotOpenHelp": {
+    "description": "Under the not-open title."
+  },
+  "rsvpFailed": "We couldn't load your invitation",
+  "@rsvpFailed": {
+    "description": "Load error title."
+  },
+  "rsvpFailedHelp": "Check your connection and try again.",
+  "@rsvpFailedHelp": {
+    "description": "Load error message."
+  },
+  "rsvpRetry": "Try again",
+  "@rsvpRetry": {
+    "description": "Retry button."
+  },
+  "rsvpHeading": "Invitation for {name}",
+  "@rsvpHeading": {
+    "description": "Above the guests; name is the party's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpIntroUntil": "Answer for each guest. You can change your answers until {deadline}.",
+  "@rsvpIntroUntil": {
+    "description": "Intro with the deadline.",
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpIntro": "Answer for each guest. You can change your answers later.",
+  "@rsvpIntro": {
+    "description": "Intro without a deadline."
+  },
+  "rsvpClosed": "Answers can no longer be changed.",
+  "@rsvpClosed": {
+    "description": "Past the deadline or ended."
+  },
+  "rsvpYes": "Yes",
+  "@rsvpYes": {
+    "description": "Answer."
+  },
+  "rsvpNo": "No",
+  "@rsvpNo": {
+    "description": "Answer."
+  },
+  "rsvpMaybe": "Maybe",
+  "@rsvpMaybe": {
+    "description": "Answer."
+  },
+  "rsvpWillCome": "Will {name} come?",
+  "@rsvpWillCome": {
+    "description": "Screen-reader label for a guest's answers.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpNotAnswered": "Not answered",
+  "@rsvpNotAnswered": {
+    "description": "A guest with no answer yet."
+  },
+  "rsvpExtrasHeading": "Extra guests",
+  "@rsvpExtrasHeading": {
+    "description": "Section heading."
+  },
+  "rsvpExtrasAllowed": "You may bring {count, plural, =1{1 extra guest} other{{count} extra guests}}.",
+  "@rsvpExtrasAllowed": {
+    "description": "How many extras the party may bring.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rsvpExtrasNeedYes": "Answer Yes for someone first to add their guest.",
+  "@rsvpExtrasNeedYes": {
+    "description": "Nobody is coming yet."
+  },
+  "rsvpAddExtra": "Add a guest",
+  "@rsvpAddExtra": {
+    "description": "Button."
+  },
+  "rsvpWhoseGuest": "Whose guest?",
+  "@rsvpWhoseGuest": {
+    "description": "Sheet title when adding an extra guest."
+  },
+  "rsvpExtraName": "Guest's name",
+  "@rsvpExtraName": {
+    "description": "Field label."
+  },
+  "rsvpExtraNameHelp": "Leave blank if you don't know it yet.",
+  "@rsvpExtraNameHelp": {
+    "description": "Field help."
+  },
+  "rsvpGuestOf": "Guest of {name}",
+  "@rsvpGuestOf": {
+    "description": "An extra guest with no name yet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpRemoveExtra": "Remove guest",
+  "@rsvpRemoveExtra": {
+    "description": "Button."
+  },
+  "rsvpTooManyExtras": "Up to {count, plural, =1{1 extra guest} other{{count} extra guests}}.",
+  "@rsvpTooManyExtras": {
+    "description": "Too many extras.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rsvpGroupQuestions": "Questions for everyone",
+  "@rsvpGroupQuestions": {
+    "description": "Heading for the party's own questions."
+  },
+  "rsvpSave": "Save answers",
+  "@rsvpSave": {
+    "description": "Save button."
+  },
+  "rsvpSaved": "Thanks! Your answers are saved.",
+  "@rsvpSaved": {
+    "description": "After saving."
+  },
+  "rsvpComing": "{yes} coming, {maybe} maybe",
+  "@rsvpComing": {
+    "description": "Totals; Spec #233 Req 48.",
+    "placeholders": {
+      "yes": {
+        "type": "int"
+      },
+      "maybe": {
+        "type": "int"
+      }
+    }
+  },
+  "rsvpProblems": "{count, plural, =1{1 answer needs checking.} other{{count} answers need checking.}}",
+  "@rsvpProblems": {
+    "description": "Problems count at the top.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rsvpSaveFailed": "We couldn't save your answers. Check your connection and try again.",
+  "@rsvpSaveFailed": {
+    "description": "Save error."
+  },
+  "rsvpLinkTitle": "Personal link",
+  "@rsvpLinkTitle": {
+    "description": "Group sheet row and sheet title."
+  },
+  "rsvpLinkNone": "No link yet",
+  "@rsvpLinkNone": {
+    "description": "No active link."
+  },
+  "rsvpLinkActive": "Guests answer from their own link",
+  "@rsvpLinkActive": {
+    "description": "Active link subtitle."
+  },
+  "rsvpLinkHelp": "Anyone with this link can answer for this group's guests, with no account. Send it only to them.",
+  "@rsvpLinkHelp": {
+    "description": "Sheet explanation."
+  },
+  "rsvpLinkCreate": "Create link",
+  "@rsvpLinkCreate": {
+    "description": "Button."
+  },
+  "rsvpLinkCopy": "Copy link",
+  "@rsvpLinkCopy": {
+    "description": "Button."
+  },
+  "rsvpLinkCopied": "Link copied",
+  "@rsvpLinkCopied": {
+    "description": "Snack bar."
+  },
+  "rsvpLinkReplace": "Replace link",
+  "@rsvpLinkReplace": {
+    "description": "Button."
+  },
+  "rsvpLinkReplaceTitle": "Replace this link?",
+  "@rsvpLinkReplaceTitle": {
+    "description": "Confirm title."
+  },
+  "rsvpLinkReplaceBody": "The old link stops working at once. Send the new one to the guests.",
+  "@rsvpLinkReplaceBody": {
+    "description": "Confirm body."
+  },
+  "rsvpLinkTurnOff": "Turn off",
+  "@rsvpLinkTurnOff": {
+    "description": "Button."
+  },
+  "rsvpLinkTurnOffTitle": "Turn off this link?",
+  "@rsvpLinkTurnOffTitle": {
+    "description": "Confirm title."
+  },
+  "rsvpLinkTurnOffBody": "Guests can no longer answer with it. You can create a new link later.",
+  "@rsvpLinkTurnOffBody": {
+    "description": "Confirm body."
+  },
+  "rsvpLinkCancel": "Cancel",
+  "@rsvpLinkCancel": {
+    "description": "Dialog cancel."
+  },
+  "rsvpLinkNotOpened": "Not opened yet",
+  "@rsvpLinkNotOpened": {
+    "description": "Delivery state."
+  },
+  "rsvpLinkOpened": "Opened {date}",
+  "@rsvpLinkOpened": {
+    "description": "Delivery state.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpLinkAnswered": "Answered {date}",
+  "@rsvpLinkAnswered": {
+    "description": "Delivery state.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpLinkExtraGuests": "Extra guests",
+  "@rsvpLinkExtraGuests": {
+    "description": "Row label."
+  },
+  "rsvpLinkEventNumber": "Event's number ({count})",
+  "@rsvpLinkEventNumber": {
+    "description": "Extra guests follow the event.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rsvpLinkNoPeople": "Add people to the group first.",
+  "@rsvpLinkNoPeople": {
+    "description": "Refusal noPeople."
+  },
+  "rsvpLinkRegistered": "This group registered through the form, so it doesn't need a link.",
+  "@rsvpLinkRegistered": {
+    "description": "Refusal registered."
+  },
+  "rsvpLinkFailed": "That didn't work. Check your connection and try again.",
+  "@rsvpLinkFailed": {
+    "description": "Action error."
+  },
+  "rsvpNotAnsweredFilter": "Not answered",
+  "@rsvpNotAnsweredFilter": {
+    "description": "People filter chip."
+  },
+  "rsvpCountsHeading": "Answers",
+  "@rsvpCountsHeading": {
+    "description": "Counts section heading."
   }
 }

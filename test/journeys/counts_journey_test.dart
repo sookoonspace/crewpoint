@@ -171,10 +171,40 @@ void main() {
     });
     await robot.settle();
     expect(find.text('Photos and videos'), findsOneWidget);
-    for (final (key, value) in [('yes', '40'), ('no', '3'), ('unanswered', '7')]) {
+    for (final (key, value) in [
+      ('yes', '40'),
+      ('no', '3'),
+      ('unanswered', '7'),
+    ]) {
       expect(
         find.descendant(
           of: find.byKey(Key('counts.photoConsent.$key')),
+          matching: find.text(value),
+        ),
+        findsOneWidget,
+      );
+    }
+    await robot.finish();
+  });
+
+  testWidgets('#252 Req 48: answers on personal links show Maybe apart, '
+      'once anyone is on a link', (tester) async {
+    final robot = await open(tester);
+    expect(find.byKey(const Key('counts.rsvp')), findsNothing);
+    await harness.firestore.doc('$e/stats/current').update({
+      'rsvp': {'yes': 42, 'maybe': 6, 'no': 3, 'notAnswered': 9},
+    });
+    await robot.settle();
+    expect(find.text('42 coming, 6 maybe'), findsOneWidget);
+    for (final (key, value) in [
+      ('yes', '42'),
+      ('maybe', '6'),
+      ('no', '3'),
+      ('notAnswered', '9'),
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byKey(Key('counts.rsvp.$key')),
           matching: find.text(value),
         ),
         findsOneWidget,

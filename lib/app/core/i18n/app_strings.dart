@@ -49,6 +49,7 @@ abstract class AppStrings {
   PhotoConsentStrings get photoConsent;
   NewVersionStrings get newVersion;
   WaitlistStrings get waitlist;
+  RsvpStrings get rsvp;
   CommitteeStrings get committee;
   DuplicatesStrings get duplicates;
   MemberPickerStrings get memberPicker;
@@ -829,6 +830,9 @@ class _LocalizedStrings extends _EnglishStrings {
   WaitlistStrings get waitlist => WaitlistStrings(_l);
 
   @override
+  RsvpStrings get rsvp => RsvpStrings(_l);
+
+  @override
   CommitteeStrings get committee => CommitteeStrings(_l);
 
   @override
@@ -960,6 +964,10 @@ class _EnglishStrings extends AppStrings {
   @override
   WaitlistStrings get waitlist =>
       WaitlistStrings(lookupAppLocalizations(const Locale('en')));
+
+  @override
+  RsvpStrings get rsvp =>
+      RsvpStrings(lookupAppLocalizations(const Locale('en')));
 
   @override
   CommitteeStrings get committee =>
@@ -6270,4 +6278,71 @@ class DuplicatesStrings {
   String get cancel => _l.committeeCancel;
   String get retry => _l.committeeRetry;
   String get failed => _l.committeeFailed;
+}
+
+/// Personal RSVP links (Spec #233 Req 13, 47-49; #252): the guest's page
+/// and the committee's link sheet, translated (ARB).
+class RsvpStrings {
+  const RsvpStrings(this._l);
+
+  final AppLocalizations _l;
+
+  String get loading => _l.rsvpLoading;
+  String get invalid => _l.rsvpInvalid;
+  String get invalidHelp => _l.rsvpInvalidHelp;
+  String get rateLimited => _l.rsvpRateLimited;
+  String get notOpen => _l.rsvpNotOpen;
+  String get notOpenHelp => _l.rsvpNotOpenHelp;
+  String get failed => _l.rsvpFailed;
+  String get failedHelp => _l.rsvpFailedHelp;
+  String get retry => _l.rsvpRetry;
+  String heading(String name) => _l.rsvpHeading(name);
+  String introUntil(String deadline) => _l.rsvpIntroUntil(deadline);
+  String get intro => _l.rsvpIntro;
+  String get closed => _l.rsvpClosed;
+  String get yes => _l.rsvpYes;
+  String get no => _l.rsvpNo;
+  String get maybe => _l.rsvpMaybe;
+  String willCome(String name) => _l.rsvpWillCome(name);
+  String get notAnswered => _l.rsvpNotAnswered;
+  String get extrasHeading => _l.rsvpExtrasHeading;
+  String extrasAllowed(int count) => _l.rsvpExtrasAllowed(count);
+  String get extrasNeedYes => _l.rsvpExtrasNeedYes;
+  String get addExtra => _l.rsvpAddExtra;
+  String get whoseGuest => _l.rsvpWhoseGuest;
+  String get extraName => _l.rsvpExtraName;
+  String get extraNameHelp => _l.rsvpExtraNameHelp;
+  String guestOf(String name) => _l.rsvpGuestOf(name);
+  String get removeExtra => _l.rsvpRemoveExtra;
+  String tooManyExtras(int count) => _l.rsvpTooManyExtras(count);
+  String get groupQuestions => _l.rsvpGroupQuestions;
+  String get save => _l.rsvpSave;
+  String get saved => _l.rsvpSaved;
+  String coming(int yes, int maybe) => _l.rsvpComing(yes, maybe);
+  String problems(int count) => _l.rsvpProblems(count);
+  String get saveFailed => _l.rsvpSaveFailed;
+  String get linkTitle => _l.rsvpLinkTitle;
+  String get linkNone => _l.rsvpLinkNone;
+  String get linkActive => _l.rsvpLinkActive;
+  String get linkHelp => _l.rsvpLinkHelp;
+  String get linkCreate => _l.rsvpLinkCreate;
+  String get linkCopy => _l.rsvpLinkCopy;
+  String get linkCopied => _l.rsvpLinkCopied;
+  String get linkReplace => _l.rsvpLinkReplace;
+  String get linkReplaceTitle => _l.rsvpLinkReplaceTitle;
+  String get linkReplaceBody => _l.rsvpLinkReplaceBody;
+  String get linkTurnOff => _l.rsvpLinkTurnOff;
+  String get linkTurnOffTitle => _l.rsvpLinkTurnOffTitle;
+  String get linkTurnOffBody => _l.rsvpLinkTurnOffBody;
+  String get linkCancel => _l.rsvpLinkCancel;
+  String get linkNotOpened => _l.rsvpLinkNotOpened;
+  String linkOpened(String date) => _l.rsvpLinkOpened(date);
+  String linkAnswered(String date) => _l.rsvpLinkAnswered(date);
+  String get linkExtraGuests => _l.rsvpLinkExtraGuests;
+  String linkEventNumber(int count) => _l.rsvpLinkEventNumber(count);
+  String get linkNoPeople => _l.rsvpLinkNoPeople;
+  String get linkRegistered => _l.rsvpLinkRegistered;
+  String get linkFailed => _l.rsvpLinkFailed;
+  String get notAnsweredFilter => _l.rsvpNotAnsweredFilter;
+  String get countsHeading => _l.rsvpCountsHeading;
 }
