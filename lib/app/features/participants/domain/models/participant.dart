@@ -25,6 +25,8 @@ class ParticipantModel {
     this.signUps = const [],
     this.invitedTo = const [],
     this.registrationStatus,
+    this.rsvp,
+    this.guestOf,
   });
 
   factory ParticipantModel.fromFirestore(
@@ -50,6 +52,8 @@ class ParticipantModel {
     signUps: _ids(data['signUps']),
     invitedTo: _ids(data['invitedTo']),
     registrationStatus: data['registrationStatus'] as String?,
+    rsvp: data['rsvp'] as String?,
+    guestOf: data['guestOf'] as String?,
   );
 
   final String id;
@@ -94,6 +98,14 @@ class ParticipantModel {
   /// Their registration's status, mirrored by the server (Spec #233 Req
   /// 4a); null for someone added by hand or by import. Never written here.
   final String? registrationStatus;
+
+  /// Their answer on a personal link (#252): `yes`, `no`, `maybe` or
+  /// `notAnswered`; null when they are on no link. Set only by the server.
+  final String? rsvp;
+
+  /// The invited guest who brought them, for an extra guest on a personal
+  /// link (#252). Set only by the server.
+  final String? guestOf;
 
   /// This person for working out attendance, with their group's invitations.
   Attendee attendee([List<String> groupInvitedTo = const []]) => Attendee(
@@ -145,6 +157,8 @@ class ParticipantModel {
     signUps: signUps ?? this.signUps,
     invitedTo: invitedTo ?? this.invitedTo,
     registrationStatus: registrationStatus,
+    rsvp: rsvp,
+    guestOf: guestOf,
   );
 
   @override
@@ -165,7 +179,10 @@ class ParticipantModel {
       other.departureAt == departureAt &&
       listEquals(other.optOuts, optOuts) &&
       listEquals(other.signUps, signUps) &&
-      listEquals(other.invitedTo, invitedTo);
+      listEquals(other.invitedTo, invitedTo) &&
+      other.registrationStatus == registrationStatus &&
+      other.rsvp == rsvp &&
+      other.guestOf == guestOf;
 
   @override
   int get hashCode => Object.hash(

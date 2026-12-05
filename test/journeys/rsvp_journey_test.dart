@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:crewpoint_app/app/core/design/components/components.dart';
 import 'package:crewpoint_app/app/features/registration/domain/rsvp.dart';
 
 import '../harness/sign_in_harness.dart';
@@ -70,6 +71,16 @@ void main() {
     await h.pump(tester, '/r/$token', dark: dark, locale: locale);
     return (h, RsvpRobot(tester, h));
   }
+
+  testWidgets('every card has room inside its border', (tester) async {
+    final (_, r) = await open(tester);
+    await r.answer('anil', 'yes');
+    await r.addExtra();
+    for (final key in ['$k.header', '$k.guest.anil', '$k.extra.0']) {
+      final card = tester.widget<CpCard>(find.byKey(Key(key)));
+      expect(card.padding, isNotNull, reason: key);
+    }
+  });
 
   testWidgets('WE-01 PA-02: Yes, Maybe, a plus-one and a declined guest, '
       'with no account', (tester) async {

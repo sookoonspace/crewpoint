@@ -2985,6 +2985,12 @@
   "@rsvpNotAnswered": {
     "description": "A guest with no answer yet."
   },
+  "rsvpRosterYes": "Coming",
+  "@rsvpRosterYes": {"description": "People list: this person answered Yes on their personal link."},
+  "rsvpRosterNo": "Not coming",
+  "@rsvpRosterNo": {"description": "People list: this person answered No on their personal link."},
+  "rsvpRosterMaybe": "Maybe coming",
+  "@rsvpRosterMaybe": {"description": "People list: this person answered Maybe on their personal link."},
   "rsvpExtrasHeading": "Extra guests",
   "@rsvpExtrasHeading": {
     "description": "Section heading."

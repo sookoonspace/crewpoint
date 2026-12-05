@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/widgets/registration_status.dart';
 
 import '../harness/roles_harness.dart';
 import '../robots/roles_robot.dart';
@@ -29,19 +30,29 @@ void main() {
       'sortName': 'shahs',
       'adultUids': <String>[],
     });
-    Future<void> person(String id, String name, String? rsvp) =>
-        harness.firestore.doc('$e/participants/$id').set({
-          'name': name,
-          'sortName': name.toLowerCase(),
-          'groupId': 'g1',
-          'isChild': false,
-          'status': 'active',
-          'createdBy': 'owner',
-          'rsvp': ?rsvp,
-        });
+    Future<void> person(
+      String id,
+      String name,
+      String? rsvp, {
+      String? guestOf,
+    }) => harness.firestore.doc('$e/participants/$id').set({
+      'name': name,
+      'sortName': name.toLowerCase(),
+      'groupId': 'g1',
+      'isChild': false,
+      'status': 'active',
+      'createdBy': 'owner',
+      'rsvp': ?rsvp,
+      'guestOf': ?guestOf,
+      if (rsvp != null && rsvp != 'notAnswered')
+        'registrationStatus': 'submitted',
+    });
     await person('p1', 'Anil Shah', 'yes');
     await person('p2', 'Mira Shah', 'notAnswered');
     await person('p3', 'Gil Guest', null);
+    await person('p4', 'Dev Shah', 'no');
+    await person('p5', 'Tara Shah', 'maybe');
+    await person('p6', 'Ravi Patel', 'yes', guestOf: 'p1');
     await tester.pumpWidget(harness.buildApp());
     final robot = RolesRobot(tester);
     await robot.settle();
@@ -57,6 +68,23 @@ void main() {
     expect(find.byKey(const Key('people.tile.p3')), findsNothing);
     await robot.tap(const Key('people.roster.notAnswered'));
     expect(find.byKey(const Key('people.tile.p3')), findsOneWidget);
+    await robot.finish();
+  });
+
+  testWidgets('People shows each answer on a link, never "Submitted" for '
+      'No or Maybe', (tester) async {
+    final robot = await open(tester);
+    expect(find.text('Shahs · Coming'), findsOneWidget);
+    expect(find.text('Shahs · Not coming'), findsOneWidget);
+    expect(find.text('Shahs · Maybe coming'), findsOneWidget);
+    expect(find.text('Shahs · Not answered'), findsOneWidget);
+    expect(find.text('Shahs · Guest of Anil Shah · Coming'), findsOneWidget);
+    expect(find.textContaining('Submitted'), findsNothing);
+    // The answer shows with an icon and colour too (Req 71).
+    final icons = tester
+        .widgetList<RsvpAnswerIcon>(find.byType(RsvpAnswerIcon))
+        .map((i) => i.answer);
+    expect(icons, containsAll(['yes', 'no', 'maybe', 'notAnswered']));
     await robot.finish();
   });
 

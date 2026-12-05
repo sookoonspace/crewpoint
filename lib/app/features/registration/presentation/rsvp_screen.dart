@@ -252,6 +252,7 @@ class _RsvpScreenState extends ConsumerState<RsvpScreen> {
     return frame(
       [
         CpCard(
+          padding: EdgeInsets.all(cp.space.lg),
           key: const Key('$_k.header'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,6 +278,7 @@ class _RsvpScreenState extends ConsumerState<RsvpScreen> {
         ),
         if (saved != null)
           CpCard(
+            padding: EdgeInsets.all(cp.space.lg),
             key: const Key('$_k.saved'),
             child: Row(
               spacing: cp.space.sm,
@@ -353,6 +355,7 @@ class _RsvpScreenState extends ConsumerState<RsvpScreen> {
         if (view.groupFields.isNotEmpty) ...[
           CpSectionHeader(title: strings.groupQuestions),
           CpCard(
+            padding: EdgeInsets.all(cp.space.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: cp.space.md,
@@ -435,6 +438,7 @@ class _GuestCard extends StatelessWidget {
       null => strings.notAnswered,
     };
     return CpCard(
+      padding: EdgeInsets.all(cp.space.lg),
       key: Key('$_k.guest.${guest.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -539,6 +543,7 @@ class _ExtraCardState extends State<_ExtraCard> {
     final extra = widget.draft.extras[i];
     final host = widget.view.guest(extra.guestOf)?.name ?? '';
     return CpCard(
+      padding: EdgeInsets.all(cp.space.lg),
       key: Key('$_k.extra.$i'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
