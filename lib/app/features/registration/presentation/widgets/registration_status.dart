@@ -49,3 +49,29 @@ class RegistrationStatusTag extends StatelessWidget {
     );
   }
 }
+
+/// A person's answer on a personal link (#252) with its icon and colour,
+/// so No and Maybe never look like a confirmed registration (Req 71).
+class RsvpAnswerIcon extends StatelessWidget {
+  const RsvpAnswerIcon({super.key, required this.answer});
+
+  /// `yes`, `no`, `maybe` or `notAnswered`.
+  final String answer;
+
+  @override
+  Widget build(BuildContext context) {
+    final cp = context.cp;
+    final (icon, color) = switch (answer) {
+      'yes' => (CpIcons.statusDone, cp.colors.done),
+      'maybe' => (CpIcons.statusDoing, cp.colors.due),
+      'no' => (CpIcons.blocked, cp.colors.overdue),
+      _ => (CpIcons.statusTodo, cp.colors.textMuted),
+    };
+    return Icon(
+      icon,
+      size: cp.sizes.iconMd,
+      color: color,
+      semanticLabel: context.strings.rsvp.rosterAnswer(answer),
+    );
+  }
+}

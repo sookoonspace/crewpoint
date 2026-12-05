@@ -6305,6 +6305,14 @@ class RsvpStrings {
   String get maybe => _l.rsvpMaybe;
   String willCome(String name) => _l.rsvpWillCome(name);
   String get notAnswered => _l.rsvpNotAnswered;
+
+  /// A person's answer on the People list (#252).
+  String rosterAnswer(String answer) => switch (answer) {
+    'yes' => _l.rsvpRosterYes,
+    'no' => _l.rsvpRosterNo,
+    'maybe' => _l.rsvpRosterMaybe,
+    _ => _l.rsvpNotAnswered,
+  };
   String get extrasHeading => _l.rsvpExtrasHeading;
   String extrasAllowed(int count) => _l.rsvpExtrasAllowed(count);
   String get extrasNeedYes => _l.rsvpExtrasNeedYes;
