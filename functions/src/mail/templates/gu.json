@@ -48,5 +48,17 @@
     "subject": "{{inviterName}} એ તમને {{eventTitle}} માટેની {{word.registration.one.lower}}માં ઉમેર્યા છે",
     "text": "નમસ્તે {{name}},\n\n{{inviterName}} એ તમને {{eventTitle}} માટે {{groupName}} ના જોડાયેલ પુખ્ત બનવા આમંત્રણ આપ્યું છે. જોડાયા પછી, તમે તમારા {{word.group.one.lower}}ની {{word.registration.one.lower}} જોઈ અને બદલી શકશો.\n\nતમારું આમંત્રણ અહીં ખોલો:\n\n{{link}}\n\nસ્વીકારવા માટે આ ઇમેઇલ સરનામાથી સાઇન ઇન કરો. આમંત્રણ {{until}} સુધી ચાલશે.\n\nCrewPoint",
     "push": "{{inviterName}} એ તમને {{eventTitle}} માટે {{groupName}} માં આમંત્રણ આપ્યું છે."
+  },
+  "rsvpInvitation": {
+    "subject": "તમને આમંત્રણ છે: {{eventTitle}}",
+    "text": "નમસ્તે,\n\n{{date}} ના રોજ {{eventTitle}} માટે તમને આમંત્રણ છે.\n\nકોણ આવશે તે અમને જણાવો. તમે દરેક મહેમાન માટે હા, ના અથવા કદાચ જવાબ આપી શકો છો, ખાતાની જરૂર નથી:\n\n{{link}}\n\nકૃપા કરીને {{closes}} જવાબ આપો. ત્યાં સુધી તમે જવાબ બદલી શકો છો.\n\nCrewPoint",
+    "push": "{{date}} ના રોજ {{eventTitle}} માટે તમને આમંત્રણ છે.",
+    "button": "આમંત્રણનો જવાબ આપો"
+  },
+  "rsvpReminder": {
+    "subject": "યાદ અપાવીએ છીએ: {{eventTitle}} માટે જવાબ આપો",
+    "text": "નમસ્તે,\n\n{{date}} ના રોજ {{eventTitle}} માટે અમને હજી તમારો જવાબ મળ્યો નથી.\n\nકોણ આવશે તે અમને જણાવો, ખાતાની જરૂર નથી:\n\n{{link}}\n\nકૃપા કરીને {{closes}} જવાબ આપો.\n\nCrewPoint",
+    "push": "{{date}} ના રોજ {{eventTitle}} માટે જવાબ આપો.",
+    "button": "આમંત્રણનો જવાબ આપો"
   }
 }

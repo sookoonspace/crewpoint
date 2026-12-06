@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:crewpoint_app/l10n/gen/app_localizations.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/custom_field.dart';
+import 'package:crewpoint_app/app/features/registration/domain/rsvp.dart'
+    show RsvpDelivery, RsvpSendResult;
 
 /// User-facing string surface for CrewPoint.
 ///
@@ -6115,7 +6117,10 @@ class CommitteeStrings {
   String get statusWaitlisted => _l.committeeStatusWaitlisted;
   String get statusCancelled => _l.committeeStatusCancelled;
   String get statusDraft => _l.committeeStatusDraft;
-  String countOf(int count, String word) => _l.committeeCountOf(count, word);
+
+  /// "1 guest party", "3 guest parties": [one] or [other] by [count].
+  String countOf(int count, {required String one, required String other}) =>
+      _l.committeeCountOf(count, (count == 1 ? one : other).toLowerCase());
   String get byStatusHeading => _l.committeeByStatusHeading;
   String get notConfirmedHeading => _l.committeeNotConfirmedHeading;
   String get placesHeading => _l.committeePlacesHeading;
@@ -6335,6 +6340,50 @@ class RsvpStrings {
   String get linkNone => _l.rsvpLinkNone;
   String get linkActive => _l.rsvpLinkActive;
   String linkHelp(String group) => _l.rsvpLinkHelp(group);
+  String delivery(RsvpDelivery state) => switch (state) {
+    RsvpDelivery.notSent => _l.rsvpDeliveryNotSent,
+    RsvpDelivery.sent => _l.rsvpDeliverySent,
+    RsvpDelivery.opened => _l.rsvpDeliveryOpened,
+    RsvpDelivery.answered => _l.rsvpDeliveryAnswered,
+  };
+  String get linkShare => _l.rsvpLinkShare;
+  String linkShareText(String title, String link) =>
+      _l.rsvpLinkShareText(title, link);
+  String get linkShowQr => _l.rsvpLinkShowQr;
+  String linkQrLabel(String link) => _l.rsvpLinkQrLabel(link);
+  String get linkEmail => _l.rsvpLinkEmail;
+  String get linkEmailed => _l.rsvpLinkEmailed;
+  String linkNoEmail(String group) => _l.rsvpLinkNoEmail(group);
+  String get linkNoSms => _l.rsvpLinkNoSms;
+  String get linksTitle => _l.rsvpLinksTitle;
+  String get linksAll => _l.rsvpLinksAll;
+  String get linksSeeAll => _l.rsvpLinksSeeAll;
+  String linksWithout(int count) => _l.rsvpLinksWithout(count);
+  String linksCreateAll(String groups) => _l.rsvpLinksCreateAll(groups);
+  String linksCreated(int count) => _l.rsvpLinksCreated(count);
+  String get linksEmailAll => _l.rsvpLinksEmailAll;
+  String get linksEmailAllTitle => _l.rsvpLinksEmailAllTitle;
+  String linksEmailAllBody(String group) => _l.rsvpLinksEmailAllBody(group);
+  String get linksRemind => _l.rsvpLinksRemind;
+  String get linksRemindTitle => _l.rsvpLinksRemindTitle;
+  String linksRemindBody(String group) => _l.rsvpLinksRemindBody(group);
+  String get linksSend => _l.rsvpLinksSend;
+
+  /// "Sent to 3. 1 has no email address."
+  String linksSent(RsvpSendResult r) => [
+    _l.rsvpLinksSent(r.sent),
+    if (r.noEmail > 0) _l.rsvpLinksNoEmails(r.noEmail),
+  ].join(' ');
+  String get linksExport => _l.rsvpLinksExport;
+  String get linksExported => _l.rsvpLinksExported;
+  String get linksEmpty => _l.rsvpLinksEmpty;
+  String get linksNoneInState => _l.rsvpLinksNoneInState;
+  String get linksNoContact => _l.rsvpLinksNoContact;
+  String get csvContact => _l.rsvpCsvContact;
+  String get csvEmail => _l.rsvpCsvEmail;
+  String get csvPhone => _l.rsvpCsvPhone;
+  String get csvLink => _l.rsvpCsvLink;
+  String get csvStatus => _l.rsvpCsvStatus;
   String get linkCreate => _l.rsvpLinkCreate;
   String get linkCopy => _l.rsvpLinkCopy;
   String get linkCopied => _l.rsvpLinkCopied;

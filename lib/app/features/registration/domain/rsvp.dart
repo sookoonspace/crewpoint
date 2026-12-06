@@ -402,6 +402,7 @@ class RsvpLinkState {
     this.active = false,
     this.link,
     this.createdAt,
+    this.sentAt,
     this.openedAt,
     this.answeredAt,
     this.extraGuests,
@@ -416,6 +417,7 @@ class RsvpLinkState {
       active: data['active'] == true,
       link: data['link'] as String?,
       createdAt: time(data['createdAt']),
+      sentAt: time(data['sentAt']),
       openedAt: time(data['openedAt']),
       answeredAt: time(data['answeredAt']),
       extraGuests: (data['extraGuests'] as num?)?.toInt(),
@@ -428,8 +430,17 @@ class RsvpLinkState {
   /// The link to send, while [active].
   final String? link;
   final DateTime? createdAt;
+
+  /// When an invitation or reminder was first emailed (#253).
+  final DateTime? sentAt;
   final DateTime? openedAt;
   final DateTime? answeredAt;
+
+  RsvpDelivery get delivery => RsvpDelivery.of(
+    sentAt: sentAt,
+    openedAt: openedAt,
+    answeredAt: answeredAt,
+  );
 
   /// This group's own number of extra guests; null means the event's.
   final int? extraGuests;
@@ -437,3 +448,95 @@ class RsvpLinkState {
 
   int get allowedExtraGuests => extraGuests ?? defaultExtraGuests;
 }
+
+/// How far a personal link has got (Spec #233 Req 13b; #253).
+enum RsvpDelivery {
+  notSent,
+  sent,
+  opened,
+  answered;
+
+  /// Answered beats Opened beats Sent beats Not sent, as `deliveryState`
+  /// in `functions/src/registration/rsvp.ts`.
+  static RsvpDelivery of({
+    Object? sentAt,
+    Object? openedAt,
+    Object? answeredAt,
+  }) => answeredAt != null
+      ? answered
+      : openedAt != null
+      ? opened
+      : sentAt != null
+      ? sent
+      : notSent;
+
+  static RsvpDelivery parse(Object? raw) =>
+      values.firstWhere((v) => v.name == raw, orElse: () => notSent);
+}
+
+/// One group's personal link in the committee's list (`listRsvpLinks`).
+class RsvpLinkRow {
+  const RsvpLinkRow({
+    required this.groupId,
+    required this.groupName,
+    required this.link,
+    this.delivery = RsvpDelivery.notSent,
+    this.contactName = '',
+    this.hasEmail = false,
+    this.email,
+    this.phone,
+  });
+
+  factory RsvpLinkRow.fromMap(Map<String, Object?> data) => RsvpLinkRow(
+    groupId: data['groupId'] as String? ?? '',
+    groupName: data['groupName'] as String? ?? '',
+    link: data['link'] as String? ?? '',
+    delivery: RsvpDelivery.parse(data['state']),
+    contactName: data['contactName'] as String? ?? '',
+    hasEmail: data['hasEmail'] == true,
+    email: data['email'] as String?,
+    phone: data['phone'] as String?,
+  );
+
+  final String groupId;
+  final String groupName;
+  final String link;
+  final RsvpDelivery delivery;
+
+  /// The first invited person with an email or phone; empty when none.
+  final String contactName;
+  final bool hasEmail;
+
+  /// Only for someone who may read private details.
+  final String? email;
+  final String? phone;
+}
+
+/// Every group with a personal link, and how many could still have one.
+class RsvpLinkList {
+  const RsvpLinkList({this.groups = const [], this.withoutLink = 0});
+
+  factory RsvpLinkList.fromMap(Map<String, Object?> data) => RsvpLinkList(
+    groups: [
+      for (final g in data['groups'] as List? ?? const [])
+        RsvpLinkRow.fromMap(Map<String, Object?>.from(g as Map)),
+    ],
+    withoutLink: (data['withoutLink'] as num?)?.toInt() ?? 0,
+  );
+
+  final List<RsvpLinkRow> groups;
+  final int withoutLink;
+
+  int count(RsvpDelivery state) =>
+      groups.where((g) => g.delivery == state).length;
+
+  List<RsvpLinkRow> only(RsvpDelivery? state) => state == null
+      ? groups
+      : [
+          for (final g in groups)
+            if (g.delivery == state) g,
+        ];
+}
+
+/// How many groups an email went to, and how many had no address.
+typedef RsvpSendResult = ({int sent, int noEmail});

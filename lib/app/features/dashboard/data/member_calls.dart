@@ -406,6 +406,25 @@ abstract interface class MemberCalls {
     required RsvpLinkAction action,
     int? extraGuests,
   });
+
+  /// "Create links for all invited groups" (#253): a link for every group
+  /// with people that has none and did not register through the form.
+  Future<({int created, int kept})> createRsvpLinks(String eventId);
+
+  /// Every group with a personal link, its delivery state and contact
+  /// (emails and phones only with `participants.readPrivate`).
+  Future<RsvpLinkList> listRsvpLinks(String eventId);
+
+  /// Emails the invitation to [groupId] (again, if sent before), or with
+  /// none to every group with an email not yet sent one. Refusals for one
+  /// group carry `details.reason`: `noLink`, `noEmail`.
+  Future<RsvpSendResult> sendRsvpInvitations(
+    String eventId, {
+    String? groupId,
+  });
+
+  /// "Remind those who haven't answered" (Req 50).
+  Future<RsvpSendResult> remindRsvp(String eventId);
 }
 
 class FirebaseMemberCalls implements MemberCalls {
@@ -990,4 +1009,37 @@ class FirebaseMemberCalls implements MemberCalls {
       if (action == RsvpLinkAction.setExtraGuests) 'extraGuests': extraGuests,
     }),
   );
+
+  static RsvpSendResult _sendResult(Map<String, dynamic> data) => (
+    sent: (data['sent'] as num?)?.toInt() ?? 0,
+    noEmail: (data['noEmail'] as num?)?.toInt() ?? 0,
+  );
+
+  @override
+  Future<({int created, int kept})> createRsvpLinks(String eventId) async {
+    final data = await _call('createRsvpLinks', {'eventId': eventId});
+    return (
+      created: (data['created'] as num?)?.toInt() ?? 0,
+      kept: (data['kept'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  @override
+  Future<RsvpLinkList> listRsvpLinks(String eventId) async =>
+      RsvpLinkList.fromMap(await _call('listRsvpLinks', {'eventId': eventId}));
+
+  @override
+  Future<RsvpSendResult> sendRsvpInvitations(
+    String eventId, {
+    String? groupId,
+  }) async => _sendResult(
+    await _call('sendRsvpInvitations', {
+      'eventId': eventId,
+      'groupId': ?groupId,
+    }),
+  );
+
+  @override
+  Future<RsvpSendResult> remindRsvp(String eventId) async =>
+      _sendResult(await _call('remindRsvp', {'eventId': eventId}));
 }

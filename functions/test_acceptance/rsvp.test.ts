@@ -2,7 +2,8 @@
  * Personal RSVP links acceptance (#252; Spec #233 Req 13, 47-49). Test
  * names start with the scenario ID from `ai_specs/event-platform-plan.md`
  * and `docs/guide/GAPS.md`. The committee makes a party's link with
- * `manageRsvpLink`; guests answer through `saveRsvp` with no account;
+ * `manageRsvpLink` (or `createRsvpLinks` for all), guests answer through
+ * `saveRsvp` with no account, `remindRsvp` chases the rest (#253), and
  * counts come from `recalculateEvent`.
  */
 import {Timestamp} from 'firebase-admin/firestore';
@@ -14,6 +15,7 @@ const ftest = require('firebase-functions-test')();
 getAdminApp();
 const {getRsvp, saveRsvp, manageRsvpLink} = require('../src/registration/rsvpLinks');
 const {recalculateEvent} = require('../src/counts/recalculate');
+const {createRsvpLinks, remindRsvp} = require('../src/registration/rsvpDelivery');
 /* eslint-enable @typescript-eslint/no-var-requires */
 
 const E = 'asha-ravi';
@@ -129,4 +131,16 @@ test('WE-05 guests are grouped by side, with counts', async () => {
   expect(stats.event.byField.side).toEqual({Bride: 2, Groom: 1});
   const brideSide = await db().collection(`events/${E}/groups`).where('filterTags', 'array-contains', 'side=Bride').get();
   expect(brideSide.docs.map((d) => d.id)).toEqual(['shah']);
+});
+
+test('WE-02 "Remind those who haven\'t answered" emails only the parties with no answer', async () => {
+  await db().doc(`events/${E}/participants/shah-0/private/details`).set({email: 'anil@example.com'});
+  await db().doc(`events/${E}/participants/rao-0/private/details`).set({email: 'gita@example.com'});
+  const owner = {auth: {uid: 'owner'}, data: {eventId: E}};
+  expect(await ftest.wrap(createRsvpLinks)(owner)).toEqual({created: 2, kept: 0});
+  // The Shahs answer; the Raos don't.
+  await save(await linkFor('shah'), {answers: {'shah-0': 'no', 'shah-1': 'no', 'shah-2': 'no'}});
+  expect(await ftest.wrap(remindRsvp)(owner)).toEqual({sent: 1, noEmail: 0});
+  const mail = (await db().collection('mailOutbox').get()).docs.map((d) => d.data());
+  expect(mail.map((m) => [m.to, m.template])).toEqual([['gita@example.com', 'rsvpReminder']]);
 });

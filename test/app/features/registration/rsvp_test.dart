@@ -141,4 +141,51 @@ void main() {
     ]);
     expect(map['groupAnswers'], {'side': 'Bride'});
   });
+
+  group('#253 delivery', () {
+    test('Answered beats Opened beats Sent beats Not sent, as the server', () {
+      expect(RsvpDelivery.of(), RsvpDelivery.notSent);
+      expect(RsvpDelivery.of(sentAt: 1), RsvpDelivery.sent);
+      expect(RsvpDelivery.of(sentAt: 1, openedAt: 2), RsvpDelivery.opened);
+      expect(RsvpDelivery.of(openedAt: 2), RsvpDelivery.opened);
+      expect(
+        RsvpDelivery.of(sentAt: 1, openedAt: 2, answeredAt: 3),
+        RsvpDelivery.answered,
+      );
+      expect(RsvpDelivery.parse('opened'), RsvpDelivery.opened);
+      expect(RsvpDelivery.parse('nonsense'), RsvpDelivery.notSent);
+    });
+
+    test('a link state knows when it was sent', () {
+      final state = RsvpLinkState.fromMap({
+        'active': true,
+        'sentAt': DateTime.utc(2026, 12, 5).millisecondsSinceEpoch,
+      });
+      expect(state.delivery, RsvpDelivery.sent);
+    });
+
+    test('the list reads each group and counts by state', () {
+      final list = RsvpLinkList.fromMap({
+        'groups': [
+          {
+            'groupId': 'g1',
+            'groupName': 'Shah',
+            'link': 'https://x/r/a',
+            'state': 'answered',
+            'contactName': 'Anil Shah',
+            'hasEmail': true,
+            'email': 'a@example.com',
+          },
+          {'groupId': 'g2', 'groupName': 'Rao', 'link': 'https://x/r/b'},
+        ],
+        'withoutLink': 3,
+      });
+      expect(list.withoutLink, 3);
+      expect(list.count(RsvpDelivery.answered), 1);
+      expect(list.count(RsvpDelivery.notSent), 1);
+      expect(list.only(RsvpDelivery.answered).single.email, 'a@example.com');
+      expect(list.only(null), hasLength(2));
+      expect(list.groups.last.hasEmail, isFalse);
+    });
+  });
 }

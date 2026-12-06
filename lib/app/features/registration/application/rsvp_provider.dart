@@ -17,3 +17,11 @@ final rsvpLinkProvider = FutureProvider.autoDispose
           .getRsvpLink(eventId: key.eventId, groupId: key.groupId),
       retry: (_, _) => null,
     );
+
+/// Every group's personal link with its delivery state (#253), for
+/// `registrations.manage`; refreshed by invalidating it after a change.
+final rsvpLinkListProvider = FutureProvider.autoDispose
+    .family<RsvpLinkList, String>(
+      (ref, eventId) => ref.watch(memberCallsProvider).listRsvpLinks(eventId),
+      retry: (_, _) => null,
+    );

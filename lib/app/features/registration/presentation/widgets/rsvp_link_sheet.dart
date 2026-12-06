@@ -1,15 +1,19 @@
+import 'dart:developer';
+
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:crewpoint_app/app/core/design/components/components.dart';
+import 'package:crewpoint_app/app/core/design/tokens/cp_colors.dart';
 import 'package:crewpoint_app/app/core/design/tokens/cp_icons.dart';
 import 'package:crewpoint_app/app/core/design/tokens/tokens.dart';
 import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/features/registration/application/rsvp_provider.dart';
 import 'package:crewpoint_app/app/features/registration/domain/rsvp.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/widgets/registration_status.dart';
 
 const _k = 'rsvp.link';
 
@@ -23,6 +27,7 @@ class RsvpLinkSheet extends ConsumerStatefulWidget {
     required this.eventId,
     required this.groupId,
     required this.groupWord,
+    this.eventTitle = '',
   });
 
   final String eventId;
@@ -31,16 +36,24 @@ class RsvpLinkSheet extends ConsumerStatefulWidget {
   /// The event's word for a group (`event.words.one('group')`).
   final String groupWord;
 
+  /// For the text shared with the link.
+  final String eventTitle;
+
   static Future<void> show(
     BuildContext context, {
     required String eventId,
     required String groupId,
     required String groupWord,
+    String eventTitle = '',
   }) => showCpSheet<void>(
     context: context,
     title: context.strings.rsvp.linkTitle,
-    builder: (_) =>
-        RsvpLinkSheet(eventId: eventId, groupId: groupId, groupWord: groupWord),
+    builder: (_) => RsvpLinkSheet(
+      eventId: eventId,
+      groupId: groupId,
+      groupWord: groupWord,
+      eventTitle: eventTitle,
+    ),
   );
 
   @override
@@ -50,6 +63,8 @@ class RsvpLinkSheet extends ConsumerStatefulWidget {
 class _RsvpLinkSheetState extends ConsumerState<RsvpLinkSheet> {
   RsvpLinkState? _state;
   bool _busy = false;
+  bool _emailing = false;
+  bool _showQr = false;
 
   ({String eventId, String groupId}) get _key =>
       (eventId: widget.eventId, groupId: widget.groupId);
@@ -125,6 +140,39 @@ class _RsvpLinkSheetState extends ConsumerState<RsvpLinkSheet> {
       messenger.showSnackBar(SnackBar(content: Text(strings.linkFailed)));
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Emails the invitation to this group (#253), again if sent before.
+  Future<void> _email() async {
+    final strings = context.strings.rsvp;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    setState(() => _emailing = true);
+    try {
+      await ref
+          .read(memberCallsProvider)
+          .sendRsvpInvitations(widget.eventId, groupId: widget.groupId);
+      ref.invalidate(rsvpLinkProvider(_key));
+      final next = await ref.read(rsvpLinkProvider(_key).future);
+      if (mounted) setState(() => _state = next);
+      messenger.showSnackBar(SnackBar(content: Text(strings.linkEmailed)));
+    } on FirebaseFunctionsException catch (e) {
+      final details = e.details;
+      final reason = details is Map ? details['reason'] : null;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            reason == 'noEmail'
+                ? strings.linkNoEmail(widget.groupWord.toLowerCase())
+                : strings.linkFailed,
+          ),
+        ),
+      );
+    } catch (e, st) {
+      log('sendRsvpInvitations failed', error: e, stackTrace: st);
+      messenger.showSnackBar(SnackBar(content: Text(strings.linkFailed)));
+    } finally {
+      if (mounted) setState(() => _emailing = false);
     }
   }
 
@@ -229,18 +277,10 @@ class _RsvpLinkSheetState extends ConsumerState<RsvpLinkSheet> {
                 Row(
                   spacing: cp.space.xs,
                   children: [
-                    Icon(
-                      state.answeredAt != null
-                          ? CpIcons.statusDone
-                          : CpIcons.circleOutlined,
-                      size: cp.sizes.iconSm,
-                      color: state.answeredAt != null
-                          ? cp.colors.done
-                          : cp.colors.textMuted,
-                    ),
+                    RsvpDeliveryIcon(state: state.delivery),
                     Expanded(
                       child: Text(
-                        delivery,
+                        '${strings.delivery(state.delivery)} · $delivery',
                         key: const Key('$_k.delivery'),
                         style: cp.type.bodySmall,
                       ),
@@ -266,6 +306,30 @@ class _RsvpLinkSheetState extends ConsumerState<RsvpLinkSheet> {
                 },
               ),
               CpButton.secondary(
+                key: const Key('$_k.share'),
+                label: strings.linkShare,
+                icon: CpIcons.actionShare,
+                onPressed: () => ref
+                    .read(shareSheetProvider)
+                    .share(
+                      text: strings.linkShareText(widget.eventTitle, link),
+                      subject: widget.eventTitle,
+                    ),
+              ),
+              CpButton.secondary(
+                key: const Key('$_k.qr'),
+                label: strings.linkShowQr,
+                icon: CpIcons.inviteQr,
+                onPressed: () => setState(() => _showQr = !_showQr),
+              ),
+              CpButton.secondary(
+                key: const Key('$_k.email'),
+                label: strings.linkEmail,
+                icon: CpIcons.authEmailField,
+                busy: _emailing,
+                onPressed: _emailing || _busy ? null : _email,
+              ),
+              CpButton.secondary(
                 key: const Key('$_k.replace'),
                 label: strings.linkReplace,
                 icon: CpIcons.actionRetry,
@@ -278,6 +342,30 @@ class _RsvpLinkSheetState extends ConsumerState<RsvpLinkSheet> {
                 onPressed: _busy ? null : () => _act(RsvpLinkAction.turnOff),
               ),
             ],
+          ),
+          if (_showQr)
+            Center(
+              child: Container(
+                key: const Key('$_k.qrCode'),
+                padding: EdgeInsets.all(cp.space.md),
+                decoration: BoxDecoration(
+                  color: CpFixedColors.qrPaper,
+                  borderRadius: cp.radii.lg,
+                ),
+                child: ref
+                    .watch(qrRendererProvider)
+                    .render(
+                      link,
+                      size: cp.sizes.qrCode,
+                      foreground: CpFixedColors.qrInk,
+                      background: CpFixedColors.qrPaper,
+                      semanticLabel: strings.linkQrLabel(link),
+                    ),
+              ),
+            ),
+          Text(
+            strings.linkNoSms,
+            style: cp.type.bodySmall.copyWith(color: cp.colors.textMuted),
           ),
           CpRowGroup(
             children: [

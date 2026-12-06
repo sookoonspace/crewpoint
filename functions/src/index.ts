@@ -72,4 +72,5 @@ export {sendCompletionLink} from "./registration/completion";
 export {getDuplicates, clearDuplicate, mergeRegistrations} from "./registration/duplicateFlags";
 export {inviteGroupAdult, acceptGroupInvite, removeGroupAdult, handOverContact} from "./registration/groupAdults";
 export {getRsvp, saveRsvp, getRsvpLink, manageRsvpLink} from "./registration/rsvpLinks";
+export {createRsvpLinks, listRsvpLinks, sendRsvpInvitations, remindRsvp} from "./registration/rsvpDelivery";
 export {sendSignInLink} from "./account/signInLink";

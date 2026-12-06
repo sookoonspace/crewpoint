@@ -8,8 +8,10 @@ import {resolveLabel} from "../notifications/labels";
  * `subject`, a plain `text` body and a short `push` line sent alongside.
  * Placeholders are `{{name}}` for values the sender passes, and
  * `{{word.<concept>.<one|other>}}` (with `.lower`) for the event's own words.
+ * An optional `button` labels the link: in the HTML body a paragraph that is
+ * only `{{link}}` becomes a button to it, while the text keeps the address.
  */
-type Template = {subject: string; text: string; push: string};
+type Template = {subject: string; text: string; push: string; button?: string};
 const TEMPLATES: Record<string, Record<string, Template>> = {en, gu};
 
 export type MailLanguage = "en" | "gu";
@@ -85,9 +87,16 @@ export function renderEmail(args: {
     Object.entries(values).map(([k, v]) => [k, escapeHtml(v)]));
   const subject = fill(chosen.subject, values);
   const text = fill(chosen.text, values);
-  const htmlBody = fill(escapeHtml(chosen.text), escaped)
+  const link = values.link;
+  const button = chosen.button && link && /^https:\/\//.test(link) ?
+    `<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 24px;` +
+      "background:#1f6feb;color:#ffffff;border-radius:8px;text-decoration:none;font-weight:600;\">" +
+      `${escapeHtml(fill(chosen.button, values))}</a></p>` :
+    null;
+  const htmlBody = chosen.text
     .split("\n\n")
-    .map((para) => `<p>${para.replace(/\n/g, "<br>")}</p>`)
+    .map((para) => button && para.trim() === "{{link}}" ? button :
+      `<p>${fill(escapeHtml(para), escaped).replace(/\n/g, "<br>")}</p>`)
     .join("\n");
   const html = `<!doctype html><html lang="${language}"><head><meta charset="utf-8">` +
     `<title>${escapeHtml(subject)}</title></head>` +

@@ -2986,11 +2986,17 @@
     "description": "A guest with no answer yet."
   },
   "rsvpRosterYes": "Coming",
-  "@rsvpRosterYes": {"description": "People list: this person answered Yes on their personal link."},
+  "@rsvpRosterYes": {
+    "description": "People list: this person answered Yes on their personal link."
+  },
   "rsvpRosterNo": "Not coming",
-  "@rsvpRosterNo": {"description": "People list: this person answered No on their personal link."},
+  "@rsvpRosterNo": {
+    "description": "People list: this person answered No on their personal link."
+  },
   "rsvpRosterMaybe": "Maybe coming",
-  "@rsvpRosterMaybe": {"description": "People list: this person answered Maybe on their personal link."},
+  "@rsvpRosterMaybe": {
+    "description": "People list: this person answered Maybe on their personal link."
+  },
   "rsvpExtrasHeading": "Extra guests",
   "@rsvpExtrasHeading": {
     "description": "Section heading."
@@ -3227,5 +3233,206 @@
   "rsvpCountsHeading": "Answers",
   "@rsvpCountsHeading": {
     "description": "Counts section heading."
+  },
+  "rsvpDeliveryNotSent": "Not sent",
+  "@rsvpDeliveryNotSent": {
+    "description": "Personal link not emailed yet."
+  },
+  "rsvpDeliverySent": "Sent",
+  "@rsvpDeliverySent": {
+    "description": "Personal link emailed, not opened yet."
+  },
+  "rsvpDeliveryOpened": "Opened",
+  "@rsvpDeliveryOpened": {
+    "description": "Personal link opened, not answered yet."
+  },
+  "rsvpDeliveryAnswered": "Answered",
+  "@rsvpDeliveryAnswered": {
+    "description": "Personal link answered."
+  },
+  "rsvpLinkShare": "Share",
+  "@rsvpLinkShare": {
+    "description": "Button: opens the share sheet with the link."
+  },
+  "rsvpLinkShareText": "You're invited to {title}. Please let us know who's coming: {link}",
+  "@rsvpLinkShareText": {
+    "description": "Text shared with the personal link.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpLinkShowQr": "QR code",
+  "@rsvpLinkShowQr": {
+    "description": "Button: shows or hides the QR code."
+  },
+  "rsvpLinkQrLabel": "QR code for {link}",
+  "@rsvpLinkQrLabel": {
+    "description": "Screen reader label of the QR code.",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpLinkEmail": "Email invitation",
+  "@rsvpLinkEmail": {
+    "description": "Button: emails the invitation to this group."
+  },
+  "rsvpLinkEmailed": "Invitation emailed.",
+  "@rsvpLinkEmailed": {
+    "description": "After emailing one group."
+  },
+  "rsvpLinkNoEmail": "No one in this {group} has an email address. Add one to a person, or share the link instead.",
+  "@rsvpLinkNoEmail": {
+    "description": "One group has no email; group is the event's word, lower case.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpLinkNoSms": "CrewPoint doesn't send texts. To text the link, use Share.",
+  "@rsvpLinkNoSms": {
+    "description": "Note under the link actions."
+  },
+  "rsvpLinksTitle": "Personal links",
+  "@rsvpLinksTitle": {
+    "description": "Screen title and summary heading."
+  },
+  "rsvpLinksAll": "All",
+  "@rsvpLinksAll": {
+    "description": "Filter chip: every state."
+  },
+  "rsvpLinksSeeAll": "See all links",
+  "@rsvpLinksSeeAll": {
+    "description": "Summary row opening the list."
+  },
+  "rsvpLinksWithout": "{count, plural, =1{1 without a link yet} other{{count} without a link yet}}",
+  "@rsvpLinksWithout": {
+    "description": "How many groups have no link yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rsvpLinksCreateAll": "Create links for all invited {groups}",
+  "@rsvpLinksCreateAll": {
+    "description": "Button; groups is the event's plural word, lower case.",
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpLinksCreated": "{count, plural, =0{No new links needed.} =1{1 link made.} other{{count} links made.}}",
+  "@rsvpLinksCreated": {
+    "description": "After creating links for all.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rsvpLinksEmailAll": "Email invitations",
+  "@rsvpLinksEmailAll": {
+    "description": "Button: emails every group not yet sent one."
+  },
+  "rsvpLinksEmailAllTitle": "Email the invitations?",
+  "@rsvpLinksEmailAllTitle": {
+    "description": "Confirmation title."
+  },
+  "rsvpLinksEmailAllBody": "Each {group} with an email address that hasn't been sent the invitation gets it now, with its personal link.",
+  "@rsvpLinksEmailAllBody": {
+    "description": "Confirmation body; group is the event's word, lower case.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpLinksRemind": "Remind those who haven't answered",
+  "@rsvpLinksRemind": {
+    "description": "Button: emails every unanswered group."
+  },
+  "rsvpLinksRemindTitle": "Send reminders?",
+  "@rsvpLinksRemindTitle": {
+    "description": "Confirmation title."
+  },
+  "rsvpLinksRemindBody": "Each {group} with an email address that hasn't answered yet gets a reminder with its personal link.",
+  "@rsvpLinksRemindBody": {
+    "description": "Confirmation body; group is the event's word, lower case.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpLinksSend": "Send",
+  "@rsvpLinksSend": {
+    "description": "Confirms sending."
+  },
+  "rsvpLinksSent": "{count, plural, =0{No emails sent.} =1{Sent to 1.} other{Sent to {count}.}}",
+  "@rsvpLinksSent": {
+    "description": "After sending; count is groups.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rsvpLinksNoEmails": "{count, plural, =1{1 has no email address.} other{{count} have no email address.}}",
+  "@rsvpLinksNoEmails": {
+    "description": "Groups skipped for having no email.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rsvpLinksExport": "Export CSV",
+  "@rsvpLinksExport": {
+    "description": "Button: exports names, contacts and links."
+  },
+  "rsvpLinksExported": "Links exported.",
+  "@rsvpLinksExported": {
+    "description": "After exporting."
+  },
+  "rsvpLinksEmpty": "No personal links yet.",
+  "@rsvpLinksEmpty": {
+    "description": "Empty list."
+  },
+  "rsvpLinksNoneInState": "None here.",
+  "@rsvpLinksNoneInState": {
+    "description": "Empty filtered list."
+  },
+  "rsvpLinksNoContact": "No email or phone",
+  "@rsvpLinksNoContact": {
+    "description": "Row subtitle when the group has no contact."
+  },
+  "rsvpCsvContact": "Contact",
+  "@rsvpCsvContact": {
+    "description": "CSV column."
+  },
+  "rsvpCsvEmail": "Email",
+  "@rsvpCsvEmail": {
+    "description": "CSV column."
+  },
+  "rsvpCsvPhone": "Phone",
+  "@rsvpCsvPhone": {
+    "description": "CSV column."
+  },
+  "rsvpCsvLink": "Link",
+  "@rsvpCsvLink": {
+    "description": "CSV column."
+  },
+  "rsvpCsvStatus": "Status",
+  "@rsvpCsvStatus": {
+    "description": "CSV column."
   }
 }
