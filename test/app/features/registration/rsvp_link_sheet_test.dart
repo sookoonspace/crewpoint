@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:crewpoint_app/app/core/design/theme/cp_theme.dart';
+import 'package:crewpoint_app/app/core/design/tokens/cp_icons.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/features/registration/domain/rsvp.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/widgets/rsvp_link_sheet.dart';
@@ -34,7 +35,11 @@ void main() {
           themeMode: dark ? ThemeMode.dark : ThemeMode.light,
           home: const Scaffold(
             body: SingleChildScrollView(
-              child: RsvpLinkSheet(eventId: 'e1', groupId: 'g1'),
+              child: RsvpLinkSheet(
+                eventId: 'e1',
+                groupId: 'g1',
+                groupWord: 'Guest party',
+              ),
             ),
           ),
         ),
@@ -64,6 +69,8 @@ void main() {
       },
     );
     final calls = await pump(tester);
+    // The event's own word for a group.
+    expect(find.textContaining("this guest party's guests"), findsOneWidget);
     expect(find.byKey(const Key('$k.none')), findsOneWidget);
     await tap(tester, '$k.create');
     expect(calls.rsvpLinkActions, ['create:g1']);
@@ -109,6 +116,14 @@ void main() {
     );
     expect(find.text("Event's number (1)"), findsOneWidget);
     await tap(tester, '$k.extraGuests');
+    // Numbers are choices, not pages: a tick on the chosen one, no arrows.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('$k.extraGuests.2')),
+        matching: find.byIcon(CpIcons.chevronRight),
+      ),
+      findsNothing,
+    );
     await tap(tester, '$k.extraGuests.2');
     expect(calls.rsvpLinkActions, ['setExtraGuests:g1:2']);
     await tap(tester, '$k.extraGuests');

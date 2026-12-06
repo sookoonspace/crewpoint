@@ -22,19 +22,25 @@ class RsvpLinkSheet extends ConsumerStatefulWidget {
     super.key,
     required this.eventId,
     required this.groupId,
+    required this.groupWord,
   });
 
   final String eventId;
   final String groupId;
 
+  /// The event's word for a group (`event.words.one('group')`).
+  final String groupWord;
+
   static Future<void> show(
     BuildContext context, {
     required String eventId,
     required String groupId,
+    required String groupWord,
   }) => showCpSheet<void>(
     context: context,
     title: context.strings.rsvp.linkTitle,
-    builder: (_) => RsvpLinkSheet(eventId: eventId, groupId: groupId),
+    builder: (_) =>
+        RsvpLinkSheet(eventId: eventId, groupId: groupId, groupWord: groupWord),
   );
 
   @override
@@ -135,7 +141,7 @@ class _RsvpLinkSheetState extends ConsumerState<RsvpLinkSheet> {
             selected: state.extraGuests == null,
             trailing: state.extraGuests == null
                 ? const Icon(CpIcons.check)
-                : null,
+                : const SizedBox.shrink(),
             onTap: () => Navigator.of(sheet).pop(-1),
           ),
           for (var n = 0; n <= 20; n++)
@@ -145,7 +151,7 @@ class _RsvpLinkSheetState extends ConsumerState<RsvpLinkSheet> {
               selected: state.extraGuests == n,
               trailing: state.extraGuests == n
                   ? const Icon(CpIcons.check)
-                  : null,
+                  : const SizedBox.shrink(),
               onTap: () => Navigator.of(sheet).pop(n),
             ),
         ],
@@ -191,7 +197,10 @@ class _RsvpLinkSheetState extends ConsumerState<RsvpLinkSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: cp.space.md,
       children: [
-        Text(strings.linkHelp, style: cp.type.bodyMedium),
+        Text(
+          strings.linkHelp(widget.groupWord.toLowerCase()),
+          style: cp.type.bodyMedium,
+        ),
         if (!state.active || link == null) ...[
           Text(
             strings.linkNone,

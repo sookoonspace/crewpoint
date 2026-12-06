@@ -65,6 +65,22 @@ void main() {
     },
   );
 
+  testWidgets('Publish and invite on the Draft created note publishes while '
+      'setup is open', (tester) async {
+    await open(tester);
+    await robot.tapCreateFab();
+    await robot.chooseTemplate('convention');
+    await robot.enterTitle('Reunion 2027');
+    await robot.tapSubmit();
+    await robot.settle();
+    expect(find.byKey(const Key('setup.list')), findsOneWidget);
+    await tester.tap(find.text('Publish and invite'));
+    await robot.settle();
+    final events = await harness.firestore.collection('events').get();
+    expect(events.docs.single.data()['status'], 'published');
+    await finish(tester);
+  });
+
   testWidgets('Party goes straight back, with no setup', (tester) async {
     await open(tester);
     await robot.tapCreateFab();

@@ -98,6 +98,9 @@ class CpSizes extends ThemeExtension<CpSizes> {
   /// The sign-in column's width.
   double get signInColumn => CpScale.signIn480;
 
+  /// The widest a dialog grows, so it never stretches across a laptop.
+  double get dialogMax => CpScale.signIn480;
+
   /// The laptop sidebar's width.
   double get sidebar => CpScale.sidebar;
 

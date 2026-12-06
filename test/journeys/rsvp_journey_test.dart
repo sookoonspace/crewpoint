@@ -146,7 +146,17 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('$k.extra.0')), findsOneWidget);
+    // It asks first; keeping the answer keeps the guest.
     await r.answer('anil', 'no');
+    expect(find.text("Remove Anil's guests?"), findsOneWidget);
+    expect(
+      find.text("Anil's extra guest is removed if Anil isn't coming."),
+      findsOneWidget,
+    );
+    await r.tap(const Key('$k.dropExtras.keep'));
+    expect(find.byKey(const Key('$k.extra.0')), findsOneWidget);
+    await r.answer('anil', 'no');
+    await r.tap(const Key('$k.dropExtras.confirm'));
     expect(find.byKey(const Key('$k.extra.0')), findsNothing);
     await r.save();
     expect(h.calls.rsvpSaves.single['answers'], {'anil': 'no', 'mira': 'no'});
