@@ -40,6 +40,7 @@ async function seed(over: object = {}) {
   }
   await db().doc(`events/${E}/fields/meal`).set({
     label: 'Meal', type: 'singleChoice', options: ['Veg', 'Chicken'], scope: 'participant',
+    gu: {label: 'ભોજન', options: ['', 'ચિકન']},
     visibility: 'standard', required: true, order: 0,
   });
   await db().doc(`events/${E}/fields/side`).set({
@@ -107,6 +108,7 @@ describe('opening a link (Req 13a)', () => {
     expect(view.guests.map((g: {name: string}) => g.name)).toEqual(['Dev', 'Anil', 'Mira', 'Tara']);
     expect(view.extraGuests).toBe(1);
     expect(view.fields.map((f: {id: string}) => f.id)).toEqual(['meal', 'side']);
+    expect(view.fields[0].gu).toEqual({label: 'ભોજન', options: ['', 'ચિકન']});
     expect(JSON.stringify(view)).not.toContain(E);
     const link = (await db().collection(`events/${E}/registrationLinks`).get()).docs[0].data();
     expect(link.openedAt).toBeDefined();

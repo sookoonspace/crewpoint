@@ -69,6 +69,18 @@ describe('templateFromEvent', () => {
     expect(Object.keys(t)).not.toContain('venues');
     expect(JSON.stringify(t)).not.toContain('memberIds');
   });
+
+  test('keeps a question\'s Gujarati (Spec #233 Req 58)', () => {
+    const field = {id: 'meal', label: 'Meal', type: 'singleChoice', options: ['Veg', 'Fish'],
+      required: false, scope: 'participant', visibility: 'standard', order: 0};
+    const t = templateFromEvent({
+      id: 't1', name: 'x', event: {settings: {}},
+      fields: [{...field, gu: {label: 'ભોજન', options: ['શાકાહારી']}}, {...field, id: 'plain'}],
+      roles: {},
+    });
+    expect(t.fields[0].gu).toEqual({label: 'ભોજન', options: ['શાકાહારી']});
+    expect(Object.keys(t.fields[1])).not.toContain('gu');
+  });
 });
 
 describe('saveAsTemplate', () => {

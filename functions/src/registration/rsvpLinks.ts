@@ -1,5 +1,6 @@
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {createHash, createHmac, randomBytes} from "crypto";
+import {fieldGujarati} from "./fieldText";
 import {FieldValue, getFirestore, Timestamp} from "firebase-admin/firestore";
 import {withStructuredLogs, requireString} from "../utils/logging";
 import {allowRequest, callerAddress} from "../utils/rateLimit";
@@ -199,6 +200,7 @@ export const getRsvp = onCall({timeoutSeconds: 20, enforceAppCheck}, async (requ
         id: f.id, label: f.label, type: f.type, options: f.options, required: f.required,
         scope: f.scope === "group" ? "group" : "participant",
         visibility: f.visibility === "private" ? "private" : "standard",
+        gu: fieldGujarati(f.gu),
       })),
       conditions: settings.conditions,
       categories: Array.isArray(event.settings?.categories) ? event.settings.categories : [],

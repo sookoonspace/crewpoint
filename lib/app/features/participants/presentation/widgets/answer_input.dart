@@ -21,6 +21,7 @@ class AnswerInput extends StatefulWidget {
     required this.onChanged,
     required this.keyPrefix,
     this.showError = false,
+    this.language = 'en',
   });
 
   final CustomField field;
@@ -30,6 +31,12 @@ class AnswerInput extends StatefulWidget {
 
   /// Shows what is wrong with [value], once a save has been tried.
   final bool showError;
+
+  /// The language to ask in: translated screens pass
+  /// `context.languageCode`, so the organizer's Gujarati question and
+  /// choices show with Gujarati words around them (Spec #233 Req 57, 58).
+  /// Answers keep the English choice whatever the language.
+  final String language;
 
   @override
   State<AnswerInput> createState() => _AnswerInputState();
@@ -75,25 +82,27 @@ class _AnswerInputState extends State<AnswerInput> {
     return raw;
   }
 
+  AnswerStrings _strings(BuildContext context) => widget.language == 'gu'
+      ? context.strings.answers
+      : AppStrings.fallbackEnglish.answers;
+
   String? _error(BuildContext context) {
     if (!widget.showError) return null;
-    final strings = context.strings.groupEntry;
-    final fields = context.strings.fields;
-    final typed = _typed;
+    final strings = _strings(context);
     return switch (checkAnswer(widget.field, widget.value)) {
       null => null,
       AnswerProblem.required =>
-        typed ? strings.enterAnswer : strings.chooseAnswer,
-      AnswerProblem.tooLong => fields.answerTooLong,
-      AnswerProblem.wrongType ||
-      AnswerProblem.notAnOption => fields.answerWrong,
+        _typed ? strings.enterAnswer : strings.chooseAnswer,
+      AnswerProblem.tooLong => strings.tooLong,
+      AnswerProblem.wrongType || AnswerProblem.notAnOption => strings.wrong,
     };
   }
 
   @override
   Widget build(BuildContext context) {
     final field = widget.field;
-    final strings = context.strings.groupEntry;
+    final strings = _strings(context);
+    final label = field.labelIn(widget.language);
     final key = '${widget.keyPrefix}.answer.${field.id}';
     final error = _error(context);
     final labelIcon = field.isPrivate ? CpIcons.lock : null;
@@ -102,7 +111,7 @@ class _AnswerInputState extends State<AnswerInput> {
       case FieldType.text:
       case FieldType.number:
         return CpTextField(
-          label: field.label,
+          label: label,
           fieldKey: Key(key),
           controller: _text,
           required: field.required,
@@ -120,7 +129,7 @@ class _AnswerInputState extends State<AnswerInput> {
         final date = value is String ? DateTime.tryParse(value) : null;
         return CpDateField(
           key: Key(key),
-          label: field.label,
+          label: label,
           value: date,
           required: field.required,
           requiredLabel: strings.required,
@@ -136,7 +145,7 @@ class _AnswerInputState extends State<AnswerInput> {
         );
       case FieldType.yesNo:
         return CpField(
-          label: field.label,
+          label: label,
           required: field.required,
           requiredLabel: strings.required,
           labelIcon: labelIcon,
@@ -149,7 +158,7 @@ class _AnswerInputState extends State<AnswerInput> {
               ),
               child: CpSegmented<bool>(
                 key: Key(key),
-                semanticLabel: field.label,
+                semanticLabel: label,
                 choices: [
                   CpChoice(true, strings.yes, key: Key('$key.yes')),
                   CpChoice(false, strings.no, key: Key('$key.no')),
@@ -169,14 +178,19 @@ class _AnswerInputState extends State<AnswerInput> {
         };
         return CpChoiceChips<String>(
           key: Key(key),
-          label: field.label,
+          label: label,
           multiple: multiple,
           required: field.required,
           requiredLabel: strings.required,
           labelIcon: labelIcon,
           error: error,
           choices: [
-            for (final o in field.options) CpChoice(o, o, key: Key('$key.$o')),
+            for (final o in field.options)
+              CpChoice(
+                o,
+                field.optionIn(o, widget.language),
+                key: Key('$key.$o'),
+              ),
           ],
           selected: chosen,
           onChanged: (next) => widget.onChanged(

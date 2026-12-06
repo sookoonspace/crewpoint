@@ -27,6 +27,7 @@ void main() {
     Size size = const Size(375, 2400),
     Map<String, Object?>? registration,
     Locale? locale,
+    List<String> languages = const ['en'],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -44,6 +45,7 @@ void main() {
     await event.update({
       'templateId': 'convention',
       'timeZone': 'America/Chicago',
+      'languages': languages,
       'settings': {
         'categories': [
           {'id': 'child', 'name': 'Child', 'maxAge': 17, 'isChild': true},
@@ -373,6 +375,51 @@ void main() {
       (await saved()).contactLine?.en,
       'Questions? Call Nilesh at 312-555-0123',
     );
+    await robot.finish();
+  });
+
+  testWidgets('Spec #233 Req 58: with Gujarati offered, section names and '
+      'notes are typed in Gujarati too, and an empty one is left out', (
+    tester,
+  ) async {
+    final robot = await open(
+      tester,
+      languages: const ['gu', 'en'],
+      registration: {
+        'mode': 'open',
+        'sections': [
+          {
+            'id': 's1',
+            'name': {'en': 'About you', 'gu': 'તમારા વિશે'},
+            'fieldIds': ['diet'],
+          },
+        ],
+        'afterNote': {'en': 'See you there', 'gu': 'ત્યાં મળીશું'},
+      },
+    );
+    expect(find.text('તમારા વિશે'), findsOneWidget);
+    await robot.typeInto(const Key('$k.included'), 'Lunch');
+    await robot.typeInto(const Key('$k.included.gu'), 'બપોરનું ભોજન');
+    await robot.typeInto(const Key('$k.section.s1.name.gu'), 'તમારી માહિતી');
+    await robot.typeInto(const Key('$k.afterNote.gu'), '');
+    await robot.tap(const Key('$k.save'));
+    await robot.finishTransition();
+    final s = await saved();
+    expect(s.included, const LocalText('Lunch', gu: 'બપોરનું ભોજન'));
+    expect(
+      s.sections.single.name,
+      const LocalText('About you', gu: 'તમારી માહિતી'),
+    );
+    expect(s.afterNote, const LocalText('See you there'));
+    await robot.finish();
+  });
+
+  testWidgets('without Gujarati offered there are no Gujarati boxes', (
+    tester,
+  ) async {
+    final robot = await open(tester);
+    expect(find.byKey(const Key('$k.included.gu')), findsNothing);
+    expect(find.byKey(const Key('$k.afterNote.gu')), findsNothing);
     await robot.finish();
   });
 

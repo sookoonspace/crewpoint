@@ -85,6 +85,17 @@ describe('field definitions', () => {
     await assertFails(write({options: 'Fish'}));
     await assertFails(write({secret: true}));
   });
+
+  test('Spec #233 Req 58: the question and its choices in Gujarati', async () => {
+    const write = (gu: unknown) =>
+      setDoc(doc(as('owner'), `${E}/fields/meal`), {...definition(), gu});
+    await assertSucceeds(write({label: 'ભોજન', options: ['શાકાહારી', '']}));
+    await assertSucceeds(write({label: 'ભોજન'}));
+    await assertFails(write('ભોજન'));
+    await assertFails(write({label: 'x'.repeat(81)}));
+    await assertFails(write({label: 'ભોજન', note: 'x'}));
+    await assertFails(write({options: 'શાકાહારી'}));
+  });
 });
 
 describe('answers', () => {

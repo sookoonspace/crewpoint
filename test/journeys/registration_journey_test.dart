@@ -268,6 +268,67 @@ void main() {
     await h.finish(tester);
   });
 
+  testWidgets('Spec #233 Req 57, 58: in Gujarati the organizer\'s Gujarati '
+      'section, question and choices show, with Gujarati words around them', (
+    tester,
+  ) async {
+    final gujarati = RegistrationFormSpec(
+      slug: slug,
+      title: 'Convention 2027',
+      timeZone: 'America/Chicago',
+      startDate: DateTime.utc(2027, 7, 16),
+      dateOnly: true,
+      blocks: const {RegistrationBlock.people, RegistrationBlock.contact},
+      sections: const [
+        RegistrationSection(
+          id: 'food',
+          name: LocalText('Food', gu: 'ભોજન વિશે'),
+          fieldIds: ['diet', 'note'],
+        ),
+      ],
+      fields: const [
+        CustomField(
+          id: 'diet',
+          label: 'Diet',
+          labelGu: 'ભોજન',
+          type: FieldType.singleChoice,
+          options: ['Veg', 'Jain'],
+          optionsGu: ['', 'જૈન'],
+          required: true,
+        ),
+        // No Gujarati typed: the English shows.
+        CustomField(id: 'note', label: 'Anything else?', type: FieldType.text),
+      ],
+    );
+    final (h, r) = await open(
+      tester,
+      spec: gujarati,
+      locale: const Locale('gu'),
+    );
+    await r.name(0, 'Asha Patel');
+    await r.next();
+    expect(find.text('ભોજન વિશે'), findsWidgets);
+    expect(find.textContaining('ભોજન', findRichText: true), findsWidgets);
+    expect(find.textContaining('Diet', findRichText: true), findsNothing);
+    expect(find.text('જૈન'), findsOneWidget);
+    expect(find.text('Veg'), findsOneWidget);
+    expect(find.text('Jain'), findsNothing);
+    expect(
+      find.textContaining('Anything else?', findRichText: true),
+      findsOneWidget,
+    );
+    // Screen readers hear "required" in Gujarati.
+    expect(find.bySemanticsLabel(RegExp('જરૂરી')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('required')), findsNothing);
+    await r.choose(0, 'diet', 'Jain');
+    await r.next();
+    await r.next();
+    // The review shows the Gujarati question and choice.
+    expect(find.textContaining('ભોજન'), findsWidgets);
+    expect(find.text('જૈન'), findsOneWidget);
+    await h.finish(tester);
+  });
+
   for (final locale in [null, const Locale('gu')]) {
     testWidgets('Req 71: every step fits a 320 px phone at 200% text in dark '
         'mode (${locale?.languageCode ?? 'en'})', (tester) async {

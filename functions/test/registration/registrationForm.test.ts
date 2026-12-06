@@ -39,7 +39,8 @@ async function seed(registration: object = {}, status = 'published') {
   await db().doc(`eventSlugs/${SLUG}`).set({eventId: E});
   const field = {options: [], required: false, scope: 'participant', visibility: 'standard'};
   await db().doc(`events/${E}/fields/diet`).set(
-    {...field, label: 'Diet', type: 'singleChoice', options: ['Veg', 'Jain'], required: true, order: 0});
+    {...field, label: 'Diet', type: 'singleChoice', options: ['Veg', 'Jain'], required: true, order: 0,
+      gu: {label: 'ભોજન', options: ['શાકાહારી']}});
   await db().doc(`events/${E}/fields/hotel`).set({...field, label: 'Hotel', type: 'text', scope: 'group', order: 1});
   await db().doc(`events/${E}/fields/secret`).set({...field, label: 'Not on the form', type: 'text', order: 2});
   await db().doc(`events/${E}/sessions/park`).set({
@@ -83,7 +84,10 @@ describe('getRegistrationForm', () => {
     expect(form.fields[0]).toEqual({
       id: 'diet', label: 'Diet', type: 'singleChoice', options: ['Veg', 'Jain'], required: true,
       scope: 'participant', visibility: 'standard',
+      // Spec #233 Req 58: the Gujarati wording, choices by position.
+      gu: {label: 'ભોજન', options: ['શાકાહારી']},
     });
+    expect(form.fields[1].gu).toBeNull();
     expect(form.choices).toEqual([[
       {id: 'park', title: 'Park meal', startAt: Date.UTC(2027, 6, 17, 17), endAt: Date.UTC(2027, 6, 17, 19)},
       {id: 'hotel', title: 'Hotel lunch', startAt: Date.UTC(2027, 6, 17, 17, 30), endAt: null},

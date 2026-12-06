@@ -293,6 +293,7 @@ export async function loadFormInputs(eventRef: FirebaseFirestore.DocumentReferen
       required: d.data().required === true,
       scope: String(d.data().scope ?? "participant"),
       visibility: String(d.data().visibility ?? "standard"),
+      gu: d.data().gu,
     })),
     sessions: sessionSnap.docs,
     waivers,

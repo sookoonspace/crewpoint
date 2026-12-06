@@ -54,6 +54,9 @@ abstract class AppStrings {
   RsvpStrings get rsvp;
   CommitteeStrings get committee;
   DuplicatesStrings get duplicates;
+
+  /// A question's answer box (`AnswerInput`; Spec #233 Req 57).
+  AnswerStrings get answers;
   MemberPickerStrings get memberPicker;
   ScheduleStrings get schedule;
   AgendaStrings get agenda;
@@ -854,6 +857,13 @@ class _LocalizedStrings extends _EnglishStrings {
 
   @override
   DuplicatesStrings get duplicates => DuplicatesStrings(_l);
+
+  @override
+  AnswerStrings get answers => AnswerStrings(_l);
+
+  // The sign-in buttons are on the registration path's sign-in panel.
+  @override
+  AuthStrings get auth => _LocalizedAuthStrings(_l);
 }
 
 /// The language choice (Req 56).
@@ -993,6 +1003,10 @@ class _EnglishStrings extends AppStrings {
   @override
   DuplicatesStrings get duplicates =>
       DuplicatesStrings(lookupAppLocalizations(const Locale('en')));
+
+  @override
+  AnswerStrings get answers =>
+      AnswerStrings(lookupAppLocalizations(const Locale('en')));
 
   @override
   MemberPickerStrings get memberPicker => const _EnglishMemberPickerStrings();
@@ -3636,6 +3650,12 @@ abstract class FieldStrings {
   String get optionsLabel;
   String get optionsHelp;
   String get optionsRequired;
+
+  /// The question and its choices in Gujarati (Spec #233 Req 58).
+  String get labelGujarati;
+  String get optionsGujarati;
+  String get optionsGujaratiHelp;
+  String get optionsGujaratiTooMany;
   String get requiredLabel;
   String scopeLabel(String participant, String group);
   String scopeName(FieldScope scope, String participant, String group);
@@ -3720,6 +3740,17 @@ class _EnglishFieldStrings extends FieldStrings {
   String get optionsHelp => 'One per line.';
   @override
   String get optionsRequired => 'Add at least one choice.';
+  @override
+  String get labelGujarati => 'Question in Gujarati';
+  @override
+  String get optionsGujarati => 'Choices in Gujarati';
+  @override
+  String get optionsGujaratiHelp =>
+      'One per line, in the same order as the English. Where one is empty, '
+      'the English shows.';
+  @override
+  String get optionsGujaratiTooMany =>
+      'There are more Gujarati choices than English ones.';
   @override
   String get requiredLabel => 'Required';
   @override
@@ -5689,6 +5720,9 @@ class RegistrationSettingsStrings {
   String get addSection => _l.regSettingsAddSection;
   String newSectionName(int number) => _l.regSettingsNewSectionName(number);
   String get sectionName => _l.regSettingsSectionName;
+
+  /// The Gujarati box beside an organizer's text (Spec #233 Req 58).
+  String inGujarati(String label) => _l.regSettingsInGujarati(label);
   String get sectionNeedsName => _l.regSettingsSectionNeedsName;
   String get sectionActions => _l.regSettingsSectionActions;
   String questionActions(String question) =>
@@ -6426,4 +6460,32 @@ class RsvpStrings {
   String get linkFailed => _l.rsvpLinkFailed;
   String get notAnsweredFilter => _l.rsvpNotAnsweredFilter;
   String get countsHeading => _l.rsvpCountsHeading;
+}
+
+/// A question's answer box (`AnswerInput`; Spec #233 Req 57).
+class AnswerStrings {
+  const AnswerStrings(this._l);
+
+  final AppLocalizations _l;
+
+  String get required => _l.answerRequired;
+  String get yes => _l.answerYes;
+  String get no => _l.answerNo;
+  String get enterAnswer => _l.answerEnter;
+  String get chooseAnswer => _l.answerChoose;
+  String get tooLong => _l.answerTooLong;
+  String get wrong => _l.answerWrong;
+}
+
+/// English sign-in strings, with the Google and Apple buttons translated,
+/// since the registration path's sign-in panel shows them (Req 57).
+class _LocalizedAuthStrings extends _EnglishAuthStrings {
+  const _LocalizedAuthStrings(this._l);
+
+  final AppLocalizations _l;
+
+  @override
+  String get continueWithGoogle => _l.authContinueGoogle;
+  @override
+  String get continueWithApple => _l.authContinueApple;
 }

@@ -41,6 +41,7 @@ void main() {
     bool seedFields = true,
     String anaBirthDate = '2008-07-04',
     bool categories = true,
+    List<String> languages = const ['en'],
   }) async {
     tester.view.physicalSize = const Size(375, 1800);
     tester.view.devicePixelRatio = 1.0;
@@ -64,6 +65,7 @@ void main() {
     await db.doc(e).update({
       'startDate': Timestamp.fromDate(DateTime.utc(2026, 7, 3)),
       'dateOnly': true,
+      'languages': languages,
       'settings': {
         if (categories)
           'categories': [
@@ -169,6 +171,98 @@ void main() {
     expect(meal['visibility'], 'standard');
     expect(find.text('Meal'), findsOneWidget);
     await robot.finish();
+  });
+
+  testWidgets('Spec #233 Req 58: with Gujarati offered, the question and its '
+      'choices are typed in Gujarati too', (tester) async {
+    final robot = await open(
+      tester,
+      location: '$base/fields',
+      seedFields: false,
+      languages: const ['gu', 'en'],
+    );
+    await robot.tap(const Key('fields.add'));
+    await tester.enterText(
+      find.byKey(const Key('fields.editor.label')),
+      'Meal',
+    );
+    await tester.enterText(
+      find.byKey(const Key('fields.editor.label.gu')),
+      'ભોજન',
+    );
+    await robot.tap(const Key('fields.editor.type'));
+    await tester.tap(find.text('One choice').last);
+    await robot.settle();
+    await tester.enterText(
+      find.byKey(const Key('fields.editor.options')),
+      'Fish\nVeg',
+    );
+    // A blank line keeps the English for that choice.
+    await tester.enterText(
+      find.byKey(const Key('fields.editor.options.gu')),
+      '\nશાકાહારી\n',
+    );
+    await robot.tap(const Key('fields.editor.save'));
+    final meal = (await harness.firestore.collection('$e/fields').get())
+        .docs
+        .single
+        .data();
+    expect(meal['options'], ['Fish', 'Veg']);
+    expect(meal['gu'], {
+      'label': 'ભોજન',
+      'options': ['', 'શાકાહારી'],
+    });
+    await robot.finish();
+  });
+
+  testWidgets('without Gujarati offered there are no Gujarati boxes', (
+    tester,
+  ) async {
+    final robot = await open(
+      tester,
+      location: '$base/fields',
+      seedFields: false,
+    );
+    await robot.tap(const Key('fields.add'));
+    expect(find.byKey(const Key('fields.editor.label.gu')), findsNothing);
+    await robot.finish();
+  });
+
+  testWidgets('more Gujarati choices than English ones are refused', (
+    tester,
+  ) async {
+    final again = await open(
+      tester,
+      location: '$base/fields',
+      seedFields: false,
+      languages: const ['en', 'gu'],
+    );
+    await again.tap(const Key('fields.add'));
+    await tester.enterText(
+      find.byKey(const Key('fields.editor.label')),
+      'Meal',
+    );
+    await again.tap(const Key('fields.editor.type'));
+    await tester.tap(find.text('One choice').last);
+    await again.settle();
+    await tester.enterText(
+      find.byKey(const Key('fields.editor.options')),
+      'Veg',
+    );
+    await tester.enterText(
+      find.byKey(const Key('fields.editor.options.gu')),
+      'શાકાહારી\nમાછલી',
+    );
+    await again.tap(const Key('fields.editor.save'));
+    expect(
+      find.text('There are more Gujarati choices than English ones.'),
+      findsOneWidget,
+    );
+    expect(
+      (await harness.firestore.collection('$e/fields').get()).docs,
+      isEmpty,
+    );
+    await again.finish();
   });
 
   testWidgets('an organizer adds Child and Adult in one step', (tester) async {

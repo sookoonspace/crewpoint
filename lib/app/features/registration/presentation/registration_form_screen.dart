@@ -788,6 +788,7 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
                 children: [
                   for (final q in groupQuestions)
                     AnswerInput(
+                      language: context.languageCode,
                       key: Key('$_k.group.${q.id}'),
                       field: q,
                       value: _draft.groupAnswers[q.id],
@@ -825,6 +826,7 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
                       if (q.scope == FieldScope.participant &&
                           _spec.shows(q, _draft, person: _draft.people[i]))
                         AnswerInput(
+                          language: context.languageCode,
                           key: Key('$_k.answer.$i.${q.id}'),
                           field: q,
                           value: _draft.people[i].answers[q.id],
@@ -860,14 +862,21 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
     };
   }
 
-  String _answerText(BuildContext context, Object? value) {
+  /// [value] for the review, choices in the screen's language (Req 58).
+  String _answerText(BuildContext context, Object? value, [CustomField? q]) {
     final s = context.strings.registerForm;
+    final language = context.languageCode;
     return switch (value) {
       null || '' => s.notAnswered,
       true => s.yes,
       false => s.no,
       final List<Object?> list when list.isEmpty => s.notAnswered,
-      final List<Object?> list => list.join(', '),
+      final List<Object?> list =>
+        list.map((o) => q?.optionIn('$o', language) ?? '$o').join(', '),
+      final String choice when q != null && q.hasOptions => q.optionIn(
+        choice,
+        language,
+      ),
       _ => '$value',
     };
   }
@@ -961,14 +970,18 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
         return [
           for (final q in questions)
             if (q.scope == FieldScope.group && _spec.shows(q, _draft))
-              (q.label, _answerText(context, _draft.groupAnswers[q.id])),
+              (
+                q.labelIn(context.languageCode),
+                _answerText(context, _draft.groupAnswers[q.id], q),
+              ),
           for (var i = 0; i < people.length; i++)
             for (final q in questions)
               if (q.scope == FieldScope.participant &&
                   _spec.shows(q, _draft, person: people[i]))
                 (
-                  '${_personName(context, i)}: ${q.label}',
-                  _answerText(context, people[i].answers[q.id]),
+                  '${_personName(context, i)}: '
+                      '${q.labelIn(context.languageCode)}',
+                  _answerText(context, people[i].answers[q.id], q),
                 ),
         ];
     }
