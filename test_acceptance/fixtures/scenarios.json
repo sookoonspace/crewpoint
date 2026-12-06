@@ -58,16 +58,16 @@
  {
   "id": "L-03",
   "title": "Phone one-time code login (Meera, F3).",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (one-time code sign-in and RSVP links), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #241 and #237: Register on an open event offers a code texted to a US, Canadian or UK number, read in the event's country from its time zone; entering it signs in with no password and no onboarding and carries on to the form. Real SMS to each country is a manual check on the release checklist.",
+  "tested": true
  },
  {
   "id": "L-04",
-  "title": "Email one-time code login (Savita, F4, web only).",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (one-time code sign-in and RSVP links), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "title": "Email sign-in link (Savita, F4, web only).",
+  "status": "PASS",
+  "gap": "Built in #241: an email sign-in link (L-04 now reads \"email sign-in link\", Spec #233 L8), sent in CrewPoint's own email; opened in the same browser it signs in at once and returns to the form, on another device it asks to confirm the address, and an expired link offers a new one. Real links on iPhone and Android, with and without the app, are manual checks.",
+  "tested": true
  },
  {
   "id": "L-05",
@@ -79,16 +79,16 @@
  {
   "id": "L-06",
   "title": "Same person signs in with Google, later with an email code using the same email → same account, not a duplicate `[ASSUMPTION]`.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (one-time code sign-in and RSVP links), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Firebase keeps one account per email address: Google sign-in and a later email sign-in link to the same address reach the same account, tested on the Auth emulator. That the dev, stg and prod projects keep this setting is checked by hand on the release checklist.",
+  "tested": true
  },
  {
   "id": "L-07",
   "title": "Web link registration works with no app installed; app login later shows the same family.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (one-time code sign-in and RSVP links), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #242 and #245: registering on the web needs no app; the registration, group and membership belong to the account, so signing in to the app later with the same account lists the event and opens the same family's registration.",
+  "tested": true
  },
  {
   "id": "B-01",
@@ -128,8 +128,8 @@
  {
   "id": "B-06",
   "title": "Family member (Meera) edits the registration → counts update; audit shows who changed what.",
-  "status": "PARTIAL",
-  "gap": "Built in #244: the contact or a linked adult edits the registration, counts follow, and every change is logged with who, when and each field before and after (private values as changed only). A screen for the committee to read the log comes with #249.",
+  "status": "PASS",
+  "gap": "Built in #244 and #249: the contact or a linked adult edits the registration, counts follow, and every change is logged with who, when and each field before and after (private values as changed only); the committee reads the log by name on the group's registration.",
   "tested": true
  },
  {
@@ -177,8 +177,8 @@
  {
   "id": "B-13",
   "title": "Registration closes on a set date; later changes need committee help.",
-  "status": "PARTIAL",
-  "gap": "Built in #244: after the deadline new registrations are refused, families can still see their registration and change contact details, and the closed pages show the organizer's contact line. Committee changes after the deadline come with #249.",
+  "status": "PASS",
+  "gap": "Built in #244 and #249: after the deadline new registrations are refused, families can still see their registration and change contact details, and the closed pages show the organizer's contact line; the committee still cancels, reinstates, approves and moves groups to the waitlist.",
   "tested": true
  },
  {
@@ -1367,9 +1367,9 @@
  {
   "id": "N-22",
   "title": "Web-only coverage",
-  "status": "NOT BUILT",
-  "gap": "No email, segments, scheduled messages, history or de-duplication.",
-  "tested": false
+  "status": "PARTIAL",
+  "gap": "Built in 2A for the registration emails: every message goes by email to the address on the registration whether or not the person has the app, push only goes alongside a sent email, and a failed push never drops it. The other messages of the list (reminders, announcements, finance) are Stage 3 and later.",
+  "tested": true
  },
  {
   "id": "N-23",

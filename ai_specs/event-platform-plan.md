@@ -191,22 +191,45 @@ The slices are in dependency order, and each one ships working software.
 
 **Outcome:** anyone can sign up from a link with no install, and an organizer can charge, record and refund.
 
-- **Form builder:** sections, custom fields, conditional questions, per-person and per-group answers, per-session choices.
-- **Public event page and link,** with deadlines, capacity and waitlist. Duplicate detection and merging.
-- **RSVP:** yes, no or maybe, plus-ones and per-session invites, via a personal link and no account.
-- **Sign-in:** email and phone one-time codes in CrewPoint itself, account linking. Invite controls: per-group, per-role, single-use and expiring codes.
-- **Pricing rule engine:** per group, per person, per category, included counts, add-ons, early-bird. All convention fee scenarios run as data.
-- **Payments:** card payments with each organizer paid directly. Zelle pending and confirm, check, cash, pay at check-in. Partial payments, failures, double-submit safety, chargebacks.
-- **Refunds and cancellations:** policy as settings, and changes after payment.
-- **Receipts:** organizer name and tax ID, wording per organizer type, nonprofit donation wording.
-- **Contributions:** goals, shared funding, tiers, pledge and pay later, public recognition opt-in, plus gifts and sign-up lists.
-- **Consent:** waivers, photo consent, and SMS and email consent.
-- **Budget lines and the sponsorship list** (moved forward from Stage 6): line types, planning headcounts, actuals, Include Yes/No and asks worked out from cost, because a sponsorship drive needs them before the event (BG).
-- **Raffle:** ticket sales in the app and on paper, prizes, seeded draws, redraws for unclaimed prizes, and automatic entries for children (RF).
+Stage 2 is split into four slices (Spec #233, L1, L2): 2A registration, 2B money, 2C contributions and the raffle. Basic email and Gujarati on the registration path moved forward from Stage 3 into 2A (L11, L13); Stage 3 keeps the rest of communications and languages.
 
 **Exit criteria:** every event type can run a real sign-up in test mode, and a real small event pilot runs on it end to end.
 
-**Covers:** A-04, B-01, B-02, B-03, B-06, B-07, B-08, B-11, B-12, B-13, B-15, B-16, C-01…C-20, D-01…D-16, BG-01…BG-08, H-04, RF-01…RF-12, V-05, W-01, W-05, K-04, L-03…L-07, X-04, X-07, Z-02, Z-03, Z-06, WE-01, WE-02, WE-03, WE-04, WE-05, PA-02, PA-03, GAP-ANY-02, GAP-ANY-03, GAP-WED-13, GAP-WED-15
+### Stage 2A: Registration (Spec #233)
+
+- **Form builder:** sections, custom fields, conditional questions, per-person and per-group answers, per-session choices.
+- **Public event page and link,** with deadlines, capacity and waitlist with offers. Duplicate detection and merging. Committee tools.
+- **RSVP:** yes, no or maybe, plus-ones and per-session invites, via a personal link and no account, sent by email or shared.
+- **Sign-in:** email sign-in links and phone codes in CrewPoint itself, account linking, linked adults. Invite controls: per-role, single-use and expiring links.
+- **Consent:** waivers, photo consent, and SMS and email consent.
+- **Basic email** (from Stage 3): an outbox with a mock transport, templates in English and Gujarati, an allowed list outside prod, the sending domain.
+- **Gujarati on the registration path** (from Stage 3): every screen and email from the event page to my registration, organizers' own text in both languages, the approved spelling list.
+
+No money: fees, payments and receipts are 2B.
+
+**Covers:** A-03, B-01, B-02, B-03, B-06, B-07, B-09, B-11, B-12, B-13, B-15, B-16, L-03…L-07, N-00, N-01, N-02, N-22, O-04, U-03, W-01, W-05, X-07, Z-02, Z-03, WE-01, WE-02, WE-03, WE-04, WE-05, PA-02, GAP-ANY-02, GAP-ANY-03, GAP-WED-13
+
+### Stage 2B: Money
+
+- **Pricing rule engine:** per group, per person, per category, included counts, add-ons, early-bird. All convention fee scenarios run as data.
+- **Payments:** card payments with each organizer paid directly. Zelle pending and confirm, check, cash, pay at check-in. Partial payments, failures, double-submit safety, chargebacks. Waitlist offers with a payment deadline, and paid duplicates handled for finance.
+- **Refunds and cancellations:** policy as settings, and changes after payment.
+- **Receipts:** organizer name and tax ID, wording per organizer type, nonprofit donation wording, Gujarati in PDFs.
+
+**Covers:** C-01…C-20, X-04, Z-06, GAP-WED-15
+
+### Stage 2C: Contributions
+
+- **Contributions:** goals, shared funding, tiers, pledge and pay later, public recognition opt-in, plus gifts and sign-up lists.
+- **Budget lines and the sponsorship list** (moved forward from Stage 6): line types, planning headcounts, actuals, Include Yes/No and asks worked out from cost, because a sponsorship drive needs them before the event (BG).
+
+**Covers:** A-04, D-01…D-16, BG-01…BG-08, H-04, PA-03
+
+### Stage 2 raffle
+
+- **Raffle:** ticket sales in the app and on paper, prizes, seeded draws, redraws for unclaimed prizes, and automatic entries for children (RF).
+
+**Covers:** RF-01…RF-12, V-05, K-04
 
 ---
 
@@ -224,7 +247,7 @@ The slices are in dependency order, and each one ships working software.
 
 **Exit criteria:** all N scenarios pass with a mock transport under a fake clock. Real sends work on dev in both languages, and alerts reach both inboxes.
 
-**Covers:** A-03, B-09, J-09, N-00, N-01, N-02, N-03, N-04, N-05, N-06, N-07, N-08, N-09, N-11, N-12, N-13, N-15, N-16, N-17, N-18, N-19, N-20, N-21, N-22, N-24…N-32, O-04, S-03, S-04, U-03, Z-05, GAP-ANY-28
+**Covers:** J-09, N-03, N-04, N-05, N-06, N-07, N-08, N-09, N-11, N-12, N-13, N-15, N-16, N-17, N-18, N-19, N-20, N-21, N-24…N-32, S-03, S-04, Z-05, GAP-ANY-28
 
 ---
 
@@ -261,7 +284,7 @@ The slices are in dependency order, and each one ships working software.
 
 **Exit criteria:** check-in rush and counter load tests pass at each size tier, and two offline devices sync correctly, proven at a real venue.
 
-**Covers:** J-01, J-02, J-03, J-04, J-07, J-08, J-10, J-11, J-12, J-13, J-14, J-15, J-16, N-14, N-23, R-01, R-02, R-03, R-04, R-05, R-06, S-05, S-06, V-01, V-02, V-03, V-04, W-06, HL-01, HL-02, HL-04, HL-05, AL-01, AL-02, GAP-ANY-34
+**Covers:** B-08, J-01, J-02, J-03, J-04, J-07, J-08, J-10, J-11, J-12, J-13, J-14, J-15, J-16, N-14, N-23, R-01, R-02, R-03, R-04, R-05, R-06, S-05, S-06, V-01, V-02, V-03, V-04, W-06, HL-01, HL-02, HL-04, HL-05, AL-01, AL-02, GAP-ANY-34
 
 ---
 

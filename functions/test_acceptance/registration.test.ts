@@ -507,3 +507,83 @@ test('L-05 the family contact invites a family member; the invitee gets access t
   expect(view.registration.groupName).toBe('F3');
   expect(view.registration.people.map((p: any) => p.name)).not.toContain('Ravi Shah');
 });
+
+test('B-06 the committee reads who changed what on the group\'s registration', async () => {
+  /* eslint-disable @typescript-eslint/no-var-requires */
+  const {getGroupRegistration} = require('../src/registration/committee');
+  /* eslint-enable @typescript-eslint/no-var-requires */
+  await seed();
+  await submit('raj', {groupName: 'Bhakta', people: [{name: 'Raj Bhakta', birthDate: '1989-01-10', answers: {diet: 'V'}}]});
+  const groupId = (await db().collection(`events/${E}/groups`).get()).docs[0].id;
+  await db().doc(`events/${E}/members/meera`).set({uid: 'meera', roleIds: ['participant'], groupIds: [groupId]});
+  await db().doc(`events/${E}/profiles/meera`).set({displayName: 'Meera Bhakta'});
+  const [raj] = await asStored('raj');
+  await edit('meera', {groupName: 'Bhakta', contact: {email: 'raj@example.com'}, people: [
+    {id: raj.id, name: 'Raj Bhakta', birthDate: '1989-01-10', answers: {diet: 'J'}},
+  ]});
+  const {registration} = await ftest.wrap(getGroupRegistration)({auth: {uid: 'owner'}, data: {eventId: E, groupId}});
+  const edited = registration.changes.find((c: {action: string}) => c.action === 'edited');
+  expect(edited.by).toBe('Meera Bhakta');
+  expect(edited.changes).toEqual(expect.arrayContaining([
+    expect.objectContaining({person: 'Raj Bhakta', before: 'V', after: 'J'}),
+  ]));
+});
+
+test('B-13 after the deadline the committee still changes registrations: cancel and reinstate', async () => {
+  /* eslint-disable @typescript-eslint/no-var-requires */
+  const {cancelRegistration} = require('../src/registration/cancelRegistration');
+  const {manageRegistration} = require('../src/registration/committee');
+  /* eslint-enable @typescript-eslint/no-var-requires */
+  await seed();
+  const raj = await submit('raj', {people: [{name: 'Raj Bhakta', birthDate: '1989-01-10', answers: {diet: 'V'}}]});
+  await db().doc(`events/${E}`).update({'settings.registration.deadline': Date.now() - DAY});
+  // The family can no longer cancel themselves.
+  await expect(ftest.wrap(cancelRegistration)({auth: {uid: 'raj'}, data: {slug: SLUG}}))
+    .rejects.toEqual(expect.objectContaining({code: 'failed-precondition'}));
+  await ftest.wrap(cancelRegistration)({auth: {uid: 'owner'}, data: {slug: SLUG, registrationId: raj.registrationId}});
+  expect((await stats()).event.total).toBe(0);
+  expect(await ftest.wrap(manageRegistration)({auth: {uid: 'owner'}, data: {
+    eventId: E, registrationId: raj.registrationId, action: 'reinstate',
+  }})).toEqual({status: 'submitted'});
+  expect((await stats()).event.total).toBe(1);
+});
+
+test('L-07 a family registers on the web with no app; signing in to the app later shows the same family', async () => {
+  await seed({registrationRoleId: 'participant'});
+  // No app: no users document and no device tokens, only the web sign-in.
+  await submit('savita', {groupName: 'Mistry', people: [{name: 'Savita Mistry', birthDate: '1953-01-01', answers: {diet: 'V'}}]});
+  expect((await db().doc('users/savita').get()).exists).toBe(false);
+  // The app lists events from the account's member documents, and opens my registration by account.
+  const member = (await db().doc(`events/${E}/members/savita`).get()).data()!;
+  const groupId = (await db().collection(`events/${E}/groups`).get()).docs[0].id;
+  expect(member.registrationGrant.groupIds).toEqual([groupId]);
+  const view = await ftest.wrap(getMyRegistration)({auth: {uid: 'savita'}, data: {slug: SLUG}});
+  expect(view.registration).toEqual(expect.objectContaining({status: 'submitted', groupName: 'Mistry'}));
+  expect(view.registration.people.map((p: {name: string}) => p.name)).toEqual(['Savita Mistry']);
+});
+
+test('N-22 an email-only family gets every registration email; having no app drops nothing', async () => {
+  /* eslint-disable @typescript-eslint/no-var-requires */
+  const {cancelRegistration} = require('../src/registration/cancelRegistration');
+  const {processOutboxMessage, PROD_PROJECT} = require('../src/mail/send');
+  const {MockTransport} = require('../src/mail/transport');
+  /* eslint-enable @typescript-eslint/no-var-requires */
+  await seed();
+  await db().doc(`events/${E}`).update({capacity: 1});
+  await db().doc('serverConfig/mail').set({deliveryEnabled: true, from: 'CrewPoint <noreply@example.com>', allowedRecipients: []});
+  await submit('raj', {people: [{name: 'Raj Bhakta', birthDate: '1989-01-10', answers: {diet: 'V'}}]});
+  // Savita has no app: no users document and no device tokens.
+  expect((await submit('savita', {people: [{name: 'Savita Mistry', birthDate: '1953-01-01', answers: {diet: 'V'}}]})).status)
+    .toBe('waitlisted');
+  await ftest.wrap(cancelRegistration)({auth: {uid: 'raj'}, data: {slug: SLUG}});
+  const transport = new MockTransport();
+  const noApp = async () => {
+    throw new Error('no device');
+  };
+  const queued = (await db().collection('mailOutbox').where('to', '==', 'savita@example.com').get()).docs;
+  for (const doc of queued) {
+    expect(await processOutboxMessage(db(), doc.id, {transport, projectId: PROD_PROJECT, push: noApp})).toBe('sent');
+  }
+  expect(queued.map((d) => d.data().template).sort()).toEqual(['registrationOffer', 'registrationWaitlisted']);
+  expect(transport.sent.map((m: {to: string}) => m.to)).toEqual(['savita@example.com', 'savita@example.com']);
+});
