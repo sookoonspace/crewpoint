@@ -162,6 +162,17 @@ void main() {
     await robot.finish();
   });
 
+  testWidgets('one group reads in the singular', (tester) async {
+    final robot = await open(tester);
+    await harness.firestore.doc('$e/stats/current').update({
+      'event.groups': 1,
+      'event.total': 1,
+    });
+    await robot.settle();
+    expect(text(tester, 'counts.event.total'), '1 person · 1 group');
+    await robot.finish();
+  });
+
   testWidgets('#247: photo and video consent totals show once the server '
       'keeps them', (tester) async {
     final robot = await open(tester);

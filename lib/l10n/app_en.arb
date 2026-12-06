@@ -3037,6 +3037,35 @@
   "@rsvpRemoveExtra": {
     "description": "Button."
   },
+  "rsvpDropExtrasTitle": "Remove {name}'s guests?",
+  "@rsvpDropExtrasTitle": {
+    "description": "Asked before an answer other than Yes removes that guest's extra guests.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rsvpDropExtrasBody": "{count, plural, =1{{name}'s extra guest is removed if {name} isn't coming.} other{{name}'s {count} extra guests are removed if {name} isn't coming.}}",
+  "@rsvpDropExtrasBody": {
+    "description": "Explains the extra guests go with their host.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rsvpDropExtrasConfirm": "Remove guests",
+  "@rsvpDropExtrasConfirm": {
+    "description": "Confirms the answer and removes the extra guests."
+  },
+  "rsvpDropExtrasKeep": "Keep answer",
+  "@rsvpDropExtrasKeep": {
+    "description": "Leaves the answer and the extra guests as they were."
+  },
   "rsvpTooManyExtras": "Up to {count, plural, =1{1 extra guest} other{{count} extra guests}}.",
   "@rsvpTooManyExtras": {
     "description": "Too many extras.",
@@ -3095,9 +3124,14 @@
   "@rsvpLinkActive": {
     "description": "Active link subtitle."
   },
-  "rsvpLinkHelp": "Anyone with this link can answer for this group's guests, with no account. Send it only to them.",
+  "rsvpLinkHelp": "Anyone with this link can answer for this {group}'s guests, with no account. Send it only to them.",
   "@rsvpLinkHelp": {
-    "description": "Sheet explanation."
+    "description": "Sheet explanation; group is the event's word, lower case.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
   },
   "rsvpLinkCreate": "Create link",
   "@rsvpLinkCreate": {

@@ -438,16 +438,16 @@ class _CountsScreenState extends ConsumerState<CountsScreen> {
               ),
               Text(
                 '${strings.people(stats.event.total)} · '
-                '${strings.groups(stats.groups, event.words.other('group'))}',
+                '${event.words.count('group', stats.groups)}',
                 key: const Key('counts.event.total'),
                 style: cp.type.headlineSmall.copyWith(color: cp.colors.text),
               ),
               if (!stats.notConfirmed.isEmpty)
                 Text(
                   strings.notConfirmed(
-                    groups: strings.groups(
+                    groups: event.words.count(
+                      'group',
                       stats.notConfirmed.groups,
-                      event.words.other('group'),
                     ),
                     people: strings.people(stats.notConfirmed.people),
                     pending: stats.notConfirmed.pending.people,

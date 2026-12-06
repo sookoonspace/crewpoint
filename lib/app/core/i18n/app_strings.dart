@@ -4872,7 +4872,6 @@ abstract class CountsStrings {
   String get retry;
   String get wholeEvent;
   String people(int n);
-  String groups(int n, String groupWord);
 
   /// Registrations not yet confirmed (Spec #233 Req 4a), apart.
   String notConfirmed({
@@ -4954,8 +4953,6 @@ class _EnglishCountsStrings extends CountsStrings {
   String get wholeEvent => 'Whole event';
   @override
   String people(int n) => n == 1 ? '1 person' : '$n people';
-  @override
-  String groups(int n, String groupWord) => '$n ${groupWord.toLowerCase()}';
   @override
   String notConfirmed({
     required String groups,
@@ -6322,6 +6319,11 @@ class RsvpStrings {
   String get extraNameHelp => _l.rsvpExtraNameHelp;
   String guestOf(String name) => _l.rsvpGuestOf(name);
   String get removeExtra => _l.rsvpRemoveExtra;
+  String dropExtrasTitle(String name) => _l.rsvpDropExtrasTitle(name);
+  String dropExtrasBody(String name, int count) =>
+      _l.rsvpDropExtrasBody(name, count);
+  String get dropExtrasConfirm => _l.rsvpDropExtrasConfirm;
+  String get dropExtrasKeep => _l.rsvpDropExtrasKeep;
   String tooManyExtras(int count) => _l.rsvpTooManyExtras(count);
   String get groupQuestions => _l.rsvpGroupQuestions;
   String get save => _l.rsvpSave;
@@ -6332,7 +6334,7 @@ class RsvpStrings {
   String get linkTitle => _l.rsvpLinkTitle;
   String get linkNone => _l.rsvpLinkNone;
   String get linkActive => _l.rsvpLinkActive;
-  String get linkHelp => _l.rsvpLinkHelp;
+  String linkHelp(String group) => _l.rsvpLinkHelp(group);
   String get linkCreate => _l.rsvpLinkCreate;
   String get linkCopy => _l.rsvpLinkCopy;
   String get linkCopied => _l.rsvpLinkCopied;

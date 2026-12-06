@@ -86,36 +86,41 @@ class CpDialog extends StatelessWidget {
       backgroundColor: cp.colors.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: cp.radii.lg),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(cp.space.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: cp.space.md,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: cp.type.titleLarge.copyWith(color: cp.colors.text),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: cp.sizes.dialogMax),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(cp.space.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: cp.space.md,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: cp.type.titleLarge.copyWith(color: cp.colors.text),
+                ),
               ),
-            ),
-            if (message != null)
-              Text(
-                message!,
-                style: cp.type.bodyMedium.copyWith(color: cp.colors.textMuted),
+              if (message != null)
+                Text(
+                  message!,
+                  style: cp.type.bodyMedium.copyWith(
+                    color: cp.colors.textMuted,
+                  ),
+                ),
+              ?content,
+              Padding(
+                padding: EdgeInsets.only(top: cp.space.sm),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: cp.space.sm,
+                  runSpacing: cp.space.sm,
+                  children: actions,
+                ),
               ),
-            ?content,
-            Padding(
-              padding: EdgeInsets.only(top: cp.space.sm),
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: cp.space.sm,
-                runSpacing: cp.space.sm,
-                children: actions,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

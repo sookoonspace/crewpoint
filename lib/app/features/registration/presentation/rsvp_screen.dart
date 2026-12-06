@@ -50,6 +50,38 @@ class _RsvpScreenState extends ConsumerState<RsvpScreen> {
 
   bool _problem(String key) => _tried && _problems.contains(key);
 
+  /// An answer other than Yes takes that guest's extra guests with it, so
+  /// it asks first when there are any.
+  Future<void> _answer(RsvpGuest guest, RsvpAnswer answer) async {
+    final extras = answer == RsvpAnswer.yes
+        ? 0
+        : _draft!.extras.where((e) => e.guestOf == guest.id).length;
+    if (extras > 0) {
+      final strings = context.strings.rsvp;
+      final sure = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => CpDialog(
+          title: strings.dropExtrasTitle(guest.name),
+          message: strings.dropExtrasBody(guest.name, extras),
+          actions: [
+            CpButton.text(
+              key: const Key('$_k.dropExtras.keep'),
+              label: strings.dropExtrasKeep,
+              onPressed: () => Navigator.of(dialog).pop(false),
+            ),
+            CpButton.destructive(
+              key: const Key('$_k.dropExtras.confirm'),
+              label: strings.dropExtrasConfirm,
+              onPressed: () => Navigator.of(dialog).pop(true),
+            ),
+          ],
+        ),
+      );
+      if (sure != true || !mounted) return;
+    }
+    _edit((d) => d.answer(guest.id, answer));
+  }
+
   Future<void> _save() async {
     final view = _view!;
     final strings = context.strings.rsvp;
@@ -315,7 +347,7 @@ class _RsvpScreenState extends ConsumerState<RsvpScreen> {
             draft: draft,
             editable: editable,
             problem: _problem,
-            onAnswer: (a) => _edit((d) => d.answer(guest.id, a)),
+            onAnswer: (a) => _answer(guest, a),
             onChanged: (fieldId, v) =>
                 _edit((d) => d.setAnswer(guest.id, fieldId, v)),
           ),
