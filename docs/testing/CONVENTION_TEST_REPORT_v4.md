@@ -1,8 +1,8 @@
 # Derod Gaam Convention 2027: Test Report (v4)
 
-**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Nov 27, 2026, at the end of Stage 1, on `main` at `36c2dfa` · **First run:** Nov 3, 2026
+**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Nov 27, 2026, at the end of Stage 1, on `main` at `a14d9cc` · **First run:** Nov 3, 2026
 
-**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 42 pass, 21 are partial, 1 fails, 53 are not built, 85 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
+**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 44 pass, 20 are partial, 0 fails, 53 are not built, 85 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
 
 **What Stage 1 changed for this event:**
 
@@ -21,7 +21,7 @@
 
 **How far to trust this:**
 
-- 111 acceptance tests ran against the real app and backend code: 100 passed and 11 failed. A failure is a planned gap for a later stage unless the scenario is on the finished list, which CI protects.
+- 113 acceptance tests ran against the real app and backend code: 103 passed and 10 failed. A failure is a planned gap for a later stage unless the scenario is on the finished list, which CI protects.
 - The tests run on emulators with mocked push, and no message was sent. Live checks were made on dev, with throwaway data: the Stage 1 rollout, Google and Apple sign-in and linking (L-01, L-02), crash reporting on iOS, Android and web (O-02), both alert emails reaching both inboxes (O-01, O-02), and a restore (O-03).
 - Timings come from a Mac and local emulators ([load baselines](load-baselines.md)). Expect phones to be slower, and real delivery times are unmeasured.
 - NOT BUILT comes from reading and searching the code. Those scenarios are registered as skipped tests, with the reason.
@@ -50,9 +50,9 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 
 | Section | PASS | PARTIAL | FAIL | NOT BUILT | PLATFORM | NOT RUN | BLOCKED | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| A: Event setup | 3 | 1 | · | 2 | · | · | · | 6 |
+| A: Event setup | 4 | · | · | 2 | · | · | · | 6 |
 | L: Login | 3 | · | · | · | 4 | · | · | 7 |
-| B: Registration | 8 | 7 | · | 1 | · | · | · | 16 |
+| B: Registration | 9 | 6 | · | 1 | · | · | · | 16 |
 | C: Fees and payments | · | · | · | · | 20 | · | · | 20 |
 | D: Sponsorships | · | · | · | · | 16 | · | · | 16 |
 | BG: Budget and sponsorship list | · | · | · | · | 7 | · | 1 | 8 |
@@ -69,9 +69,9 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | R: Safety | · | · | · | 6 | · | · | · | 6 |
 | Z: Privacy | 4 | · | · | 2 | 1 | · | · | 7 |
 | O: Operations | 3 | · | · | 3 | · | 2 | · | 8 |
-| U: Accessibility | · | 3 | 1 | · | · | 1 | · | 5 |
+| U: Accessibility | · | 4 | · | · | · | 1 | · | 5 |
 | N: Notifications | 3 | 6 | · | 9 | 14 | · | · | 32 |
-| **Total** | **42** | **21** | **1** | **53** | **85** | **3** | **1** | **206** |
+| **Total** | **44** | **20** | **0** | **53** | **85** | **3** | **1** | **206** |
 
 ### 2.1 Cost (S-08)
 
@@ -83,7 +83,7 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 |---|---|---|---|---|---|---|
 | A-01 | Event with dates, America/Chicago, venue address, Garland Hall. | PASS | `A-01` tests (3 pass) | Built in #59 and #81: title, dates, the America/Chicago zone, and venues with address, map link and directions. | · | P0 |
 | A-02 | Full schedule from §1, including the two-location Saturday lunch, shuttle runs, the… | PASS | `A-02` tests (1 pass) | Built in #81: sessions over several days with type, tags, venue, placeholder times to be confirmed, and a location to be announced. | · | P0 |
-| A-03 | Bilingual event name/description; Gujarati uses **દેરોદ**. A test fails if **ડેરોડ**… | PARTIAL | `A-03` tests (1 pass, 1 fail) | Spelling guard added and passing, but the app has no Gujarati content to guard. | Stage 3 | P0 |
+| A-03 | Bilingual event name/description; Gujarati uses **દેરોદ**. A test fails if **ડેરોડ**… | PASS | `A-03` tests (3 pass) | Built in #254: an event has its name and description in English and Gujarati (translations.gu), shown on the event page, form, RSVP and my registration, and in emails to Gujarati readers. The approved spelling list holds દેરોદ with ડેરોડ as wrong, and the spelling check fails on ડેરોડ in Gujarati strings, templates, labels, emails and fixtures. Event names are each event's data, never in the code. | · | P0 |
 | A-04 | Sponsorship list from §3 loaded, including an already-sponsored item (Gala Night Dinner). | NOT BUILT | · | No donation item model. Contributions arrive in Stage 2. | Stage 2 | P0 |
 | A-05 | Map/directions entries: hotel, Garland Hall, Hawaiian Waters, shuttle pickup point,… | PASS | `A-05` tests (1 pass) | Built in #81: venues hold an address (or to be announced), a map link and directions, listed by venue on the schedule. | · | P0 |
 | A-06 | Hawaiian Waters package configured: $8,500, 250 included, $30.99 extra, 8.25% tax. | NOT BUILT | · | No package or pricing model for an offsite program. Stage 4 (planning). | Stage 4 | P0 |
@@ -102,7 +102,7 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | B-06 | Family member (Meera) edits the registration → counts update; audit shows who changed… | PARTIAL | `B-06` tests (1 pass) | Built in #244: the contact or a linked adult edits the registration, counts follow, and every change is logged with who, when and each field before and after (private values as changed only). A screen for the committee to read the log comes with #249. | Stage 2 | P0 |
 | B-07 | Hotel section: intent (rooms, nights), confirmation number; booking link + code shown… | PASS | `B-07` tests (1 pass) | Built in #242: "Confirmation number" is asked only when "Booked a room?" is Yes, kept in the group's private details, and the after-registration note with the booking link shows only on a submitted registration ("my registration"). | · | P0 |
 | B-08 | Directory opt-in setting per family (default **off**). | NOT BUILT | · | Not planned for Stage 2A (owner's decision, Nov 29, 2026): CrewPoint has no family directory yet, so there is no opt-in setting. It was listed on #250 but is not part of duplicates. | Stage 2 | P0 |
-| B-09 | Registration fully usable in Gujarati. | PARTIAL | `B-09` tests (1 pass) | Built in #242: the event page, sign-in, form, review, confirmation and my registration are in Gujarati. The organizer's own question labels and options are still English only; entering them in both languages comes with #254. | Stage 2 | P0 |
+| B-09 | Registration fully usable in Gujarati. | PASS | `B-09` tests (1 pass) | Built in #242 and #254: the event page, sign-in, form, review, confirmation, my registration, group invites, RSVP links, waitlist offers and the 2A emails are in Gujarati, with the organizer's own words, section names, questions and choices, waivers, notes and the event's name and description in Gujarati where given, else English. | · | P0 |
 | B-10 | Export for the caterer: registrations and per-meal, per-location counts by diet… | PASS | `B-10` tests (2 pass) | Built in #84: counts export to CSV per session by category and field, and the roster exports through exportRoster; private fields only when chosen. | · | P0 |
 | B-11 | Duplicate handling: F10's Ramesh & Kamla flagged against F3; committee merges into F3;… | PARTIAL | `B-11` tests (1 pass) | Server built in #250: likely duplicates (the same name with the same birth date, or with the same contact email or phone) are flagged on submit without telling the submitter, listed in pairs, cleared for good or merged (people kept once with blanks filled, new people moved, the other registration cancelled as merged, places and counts at once, both logs, the other contact's access taken back). The app (#250) adds People's Possible duplicates filter and the side-by-side merge screen (which to keep, which people are the same, Merge, Not a duplicate), linked from the Registration summary and the group's registration. Fees are 2B, so 'F3's fee stays $600' waits for payments (the merge already notes a payment for finance). | Stage 2 | P0 |
 | B-12 | Capacity: admin sets a limit (400); registration past it goes to a waitlist; a… | PARTIAL | `B-12` tests (2 pass) | Built in #242 and #248: past capacity a family is waitlisted whole; a cancellation offers the places to the first group that fits, held for offerHours with email and push; the family accepts or says No thanks on my registration, late offers expire every 15 minutes, organizers offer, extend and withdraw on the Waitlist screen, and a nightly recount keeps the tally true. Walk-ins past capacity at the door, which an admin can override, are Stage 5 (check-in). | Stage 5 | P0 |
@@ -252,7 +252,7 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | O-08 | Event-day on-call plan and contacts. | NOT BUILT | · | No release freeze or on-call plan. | · | P2 |
 | U-01 | Readable at 200% system text size, on every family and volunteer screen. | PARTIAL | `U-01` tests (1 pass) | The dashboard is fine at 200% text. Other screens are untested, and family and volunteer screens do not exist. | · | P1 |
 | U-02 | Screen reader labels on registration, agenda and check-in. | PARTIAL | `U-02` tests (0 pass, 1 fail) | Dashboard tap targets are labelled and sized. Other screens are untested. | · | P1 |
-| U-03 | Gujarati renders correctly (spelling **દેરોદ**) on iOS, Android, web, email and PDF… | FAIL | `U-03` tests (1 pass, 1 fail) | Gujarati is lost from PDF reports: Latin text extracts, Gujarati does not. Phone, web and email rendering are untested. Also see issue #29. | Stage 3 | P1 |
+| U-03 | Gujarati renders correctly (spelling **દેરોદ**) on iOS, Android, web, email and PDF… | PARTIAL | `U-03` tests (2 pass, 1 fail) | Screens (320 px at 200% text, light and dark, with Noto Sans Gujarati) and emails (UTF-8, lang="gu", subject, text and HTML) render Gujarati in tests since #254. PDF reports still lose Gujarati (issue #29), and iPhone and Android rendering are checked by hand in #255. | Stage 3 | P1 |
 | U-04 | Colour contrast meets WCAG AA in light and dark mode. | PARTIAL | · | The current palette is checked by existing tests. New screens are not built. | · | P1 |
 | U-05 | An older non-technical user (Savita, 74) can complete web registration and find her… | NOT RUN | · | Needs a real session with an older user, once the screens exist. | · | P2 |
 | N-00 | Safety | PASS | `N-00` tests (1 pass) | Push goes only through a mocked transport on the emulator. Email has no transport at all yet. | · | P0 |

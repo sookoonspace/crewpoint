@@ -16,8 +16,8 @@
  {
   "id": "A-03",
   "title": "Bilingual event name/description; Gujarati uses **દેરોદ**. A test fails if **ડેરોડ** appears anywhere in Gujarati strings, templates or seed text.",
-  "status": "PARTIAL",
-  "gap": "Spelling guard added and passing, but the app has no Gujarati content to guard.",
+  "status": "PASS",
+  "gap": "Built in #254: an event has its name and description in English and Gujarati (translations.gu), shown on the event page, form, RSVP and my registration, and in emails to Gujarati readers. The approved spelling list holds દેરોદ with ડેરોડ as wrong, and the spelling check fails on ડેરોડ in Gujarati strings, templates, labels, emails and fixtures. Event names are each event's data, never in the code.",
   "tested": true
  },
  {
@@ -149,8 +149,8 @@
  {
   "id": "B-09",
   "title": "Registration fully usable in Gujarati.",
-  "status": "PARTIAL",
-  "gap": "Built in #242: the event page, sign-in, form, review, confirmation and my registration are in Gujarati. The organizer's own question labels and options are still English only; entering them in both languages comes with #254.",
+  "status": "PASS",
+  "gap": "Built in #242 and #254: the event page, sign-in, form, review, confirmation, my registration, group invites, RSVP links, waitlist offers and the 2A emails are in Gujarati, with the organizer's own words, section names, questions and choices, waivers, notes and the event's name and description in Gujarati where given, else English.",
   "tested": true
  },
  {
@@ -1199,8 +1199,8 @@
  {
   "id": "U-03",
   "title": "Gujarati renders correctly (spelling **દેરોદ**) on iOS, Android, web, email and PDF receipts.",
-  "status": "FAIL",
-  "gap": "Gujarati is lost from PDF reports: Latin text extracts, Gujarati does not. Phone, web and email rendering are untested. Also see issue #29.",
+  "status": "PARTIAL",
+  "gap": "Screens (320 px at 200% text, light and dark, with Noto Sans Gujarati) and emails (UTF-8, lang=\"gu\", subject, text and HTML) render Gujarati in tests since #254. PDF reports still lose Gujarati (issue #29), and iPhone and Android rendering are checked by hand in #255.",
   "tested": true
  },
  {
