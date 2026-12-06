@@ -754,8 +754,16 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                       if (p.isChild) strings.child,
                       // The age band, never a birth date (Z-01).
                       if (p.categoryId != null) ?categoryNames[p.categoryId],
-                      // Their registration's status (#249, Req 65).
-                      if (p.registrationStatus case final status?)
+                      // Whose guest they are, for an extra guest on a
+                      // personal link (#252), when the host is loaded.
+                      if (p.guestOf case final host?)
+                        if (_nameOf(roster.items, host) case final name?)
+                          context.strings.rsvp.guestOf(name),
+                      // Their answer on a personal link (#252), else their
+                      // registration's status (#249, Req 65).
+                      if (p.rsvp case final answer?)
+                        context.strings.rsvp.rosterAnswer(answer)
+                      else if (p.registrationStatus case final status?)
                         context.strings.committee.status(status),
                     ].join(' · '),
                     onTap: () => _open(p.id),
@@ -902,6 +910,13 @@ class _OwnGroupHeader extends StatelessWidget {
   }
 }
 
+String? _nameOf(List<ParticipantModel> people, String id) {
+  for (final p in people) {
+    if (p.id == id) return p.name.isEmpty ? null : p.name;
+  }
+  return null;
+}
+
 class _PersonTile extends StatelessWidget {
   const _PersonTile({
     required this.person,
@@ -930,7 +945,9 @@ class _PersonTile extends StatelessWidget {
         title: name,
         subtitle: (groupName ?? '').isEmpty ? null : groupName,
         // The status with an icon and colour too (Req 71).
-        trailing: person.registrationStatus == null
+        trailing: person.rsvp != null
+            ? RsvpAnswerIcon(answer: person.rsvp!)
+            : person.registrationStatus == null
             ? null
             : RegistrationStatusIcon(status: person.registrationStatus!),
         selected: selected,
