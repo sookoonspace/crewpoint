@@ -22,6 +22,7 @@ const rejected = (code: string, reason?: string) =>
 async function seed(registration: object = {}, status = 'published') {
   await db().doc(`events/${E}`).set({
     title: 'Convention 2027', status, templateId: 'convention', creatorId: 'owner',
+    translations: {gu: {title: 'સંમેલન 2027'}},
     adminIds: ['owner'], memberIds: ['owner'], capacity: 10, timeZone: 'America/Chicago',
     startDate: new Date(Date.UTC(2027, 6, 16)), endDate: new Date(Date.UTC(2027, 6, 18)), dateOnly: true,
     labels: {group: {one: 'Family', other: 'Families'}},
@@ -67,7 +68,7 @@ describe('getRegistrationForm', () => {
     await seed();
     const form = await get();
     expect(form).toEqual(expect.objectContaining({
-      slug: SLUG, title: 'Convention 2027', timeZone: 'America/Chicago', dateOnly: true,
+      slug: SLUG, title: 'Convention 2027', gu: {title: 'સંમેલન 2027'}, timeZone: 'America/Chicago', dateOnly: true,
       startDate: Date.UTC(2027, 6, 16), endDate: Date.UTC(2027, 6, 18), review: false,
       blocks: expect.objectContaining({people: true, stay: true, contact: true}),
       sections: [{id: 'food', name: {en: 'Food', gu: 'ભોજન'}, fieldIds: ['diet', 'hotel']}],

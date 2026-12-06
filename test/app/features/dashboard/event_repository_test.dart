@@ -490,22 +490,85 @@ void main() {
       expect(cover.updatedAt, DateTime.utc(2027, 1, 2, 3));
     });
 
-    test('setCover stores the path and a fresh time; clearCover removes it',
-        () async {
-      await firestore.doc('events/evt').set({
-        'title': 'Hall',
-        'creatorId': 'owner',
-        'memberIds': ['owner'],
-      });
-      await repo.setCover('evt', 'events/evt/cover.jpg');
-      final stored = (await firestore.doc('events/evt').get()).data()!;
-      expect((stored['cover'] as Map)['path'], 'events/evt/cover.jpg');
-      expect((stored['cover'] as Map)['updatedAt'], isNotNull);
+    test(
+      'setCover stores the path and a fresh time; clearCover removes it',
+      () async {
+        await firestore.doc('events/evt').set({
+          'title': 'Hall',
+          'creatorId': 'owner',
+          'memberIds': ['owner'],
+        });
+        await repo.setCover('evt', 'events/evt/cover.jpg');
+        final stored = (await firestore.doc('events/evt').get()).data()!;
+        expect((stored['cover'] as Map)['path'], 'events/evt/cover.jpg');
+        expect((stored['cover'] as Map)['updatedAt'], isNotNull);
 
-      await repo.clearCover('evt');
-      final cleared = (await firestore.doc('events/evt').get()).data()!;
-      expect(cleared.containsKey('cover'), isFalse);
-      expect(cleared['title'], 'Hall');
+        await repo.clearCover('evt');
+        final cleared = (await firestore.doc('events/evt').get()).data()!;
+        expect(cleared.containsKey('cover'), isFalse);
+        expect(cleared['title'], 'Hall');
+      },
+    );
+  });
+
+  group('name and description in Gujarati (#254)', () {
+    Future<EventModel> mirrored() async {
+      await seedMemberDocs(firestore);
+      final events = await repo
+          .watchEventsForUser('owner')
+          .firstWhere((list) => list.isNotEmpty);
+      repo.disposeMirror('owner');
+      return events.single;
+    }
+
+    Future<void> seed([Map<String, Object?> extra = const {}]) =>
+        firestore.doc('events/evt').set({
+          'title': 'Reunion',
+          'description': 'Three days',
+          'creatorId': 'owner',
+          'memberIds': ['owner'],
+          ...extra,
+        });
+
+    test('survive the Drift mirror, each falling back to English', () async {
+      await seed({
+        'translations': {
+          'gu': {'title': 'મેળાવડો'},
+        },
+      });
+      final event = await mirrored();
+      expect(event.titleIn('gu'), 'મેળાવડો');
+      expect(event.titleIn('en'), 'Reunion');
+      expect(event.descriptionIn('gu'), 'Three days');
+    });
+
+    test('updateEvent saves them, and clears them when emptied', () async {
+      await seed();
+      final event = await mirrored();
+      await repo.updateEvent(
+        event.copyWith(titleGu: 'મેળાવડો', descriptionGu: 'ત્રણ દિવસ'),
+      );
+      var stored = (await firestore.doc('events/evt').get()).data()!;
+      expect(stored['translations'], {
+        'gu': {'title': 'મેળાવડો', 'description': 'ત્રણ દિવસ'},
+      });
+
+      await repo.updateEvent(
+        event.copyWith(titleGu: 'મેળાવડો', descriptionGu: ' '),
+      );
+      stored = (await firestore.doc('events/evt').get()).data()!;
+      expect(stored['translations'], {
+        'gu': {'title': 'મેળાવડો'},
+      });
+      expect((await mirrored()).descriptionIn('gu'), 'Three days');
+    });
+
+    test('an edit that leaves them alone does not write them', () async {
+      await seed();
+      final event = await mirrored();
+      await repo.updateEvent(event.copyWith(status: EventStatus.archived));
+      final stored = (await firestore.doc('events/evt').get()).data()!;
+      expect(stored.containsKey('translations'), isFalse);
     });
   });
 

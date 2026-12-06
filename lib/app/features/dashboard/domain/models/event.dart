@@ -142,10 +142,47 @@ class EventModel {
     this.myRoleIds,
     this.myPermissions,
     this.cover,
+    this.titleGu,
+    this.descriptionGu,
   }) : _memberCount = memberCount;
 
   /// The cover photo, or null for none (a missing field).
   final EventCover? cover;
+
+  /// The name and description in Gujarati (#254), stored as
+  /// `translations.gu`; null or blank means English shows.
+  final String? titleGu;
+  final String? descriptionGu;
+
+  static String? _filled(String? v) => v == null || v.trim().isEmpty ? null : v;
+
+  /// The name in [language] (`context.languageCode` on translated screens).
+  String titleIn(String language) =>
+      (language == 'gu' ? _filled(titleGu) : null) ?? title;
+
+  /// The description in [language], or null when there is none.
+  String? descriptionIn(String language) =>
+      (language == 'gu' ? _filled(descriptionGu) : null) ?? description;
+
+  /// `translations` as stored on the event: only the Gujarati that is there.
+  Map<String, Map<String, String>> get translations {
+    final gu = <String, String>{
+      'title': ?_filled(titleGu),
+      'description': ?_filled(descriptionGu),
+    };
+    return gu.isEmpty ? const {} : {'gu': gu};
+  }
+
+  /// Reads [translations] as stored on the event.
+  static ({String? titleGu, String? descriptionGu}) parseTranslations(
+    Object? raw,
+  ) {
+    final gu = raw is Map ? raw['gu'] : null;
+    String? text(Object? v) => v is String ? _filled(v) : null;
+    return gu is Map
+        ? (titleGu: text(gu['title']), descriptionGu: text(gu['description']))
+        : (titleGu: null, descriptionGu: null);
+  }
 
   static const defaultTemplateId = 'blank';
   static const defaultTimeZone = 'UTC';
@@ -391,6 +428,8 @@ class EventModel {
   EventModel copyWith({
     String? title,
     String? description,
+    String? titleGu,
+    String? descriptionGu,
     DateTime? startDate,
     DateTime? endDate,
     EventStatus? status,
@@ -411,6 +450,8 @@ class EventModel {
     return _copy(
       title: title,
       description: description,
+      titleGu: titleGu,
+      descriptionGu: descriptionGu,
       startDate: startDate,
       endDate: endDate,
       status: status,
@@ -433,6 +474,8 @@ class EventModel {
   EventModel _copy({
     String? title,
     String? description,
+    String? titleGu,
+    String? descriptionGu,
     DateTime? startDate,
     DateTime? endDate,
     EventStatus? status,
@@ -483,6 +526,8 @@ class EventModel {
       myRoleIds: myRoleIds ?? this.myRoleIds,
       myPermissions: myPermissions ?? this.myPermissions,
       cover: cover,
+      titleGu: titleGu ?? this.titleGu,
+      descriptionGu: descriptionGu ?? this.descriptionGu,
     );
   }
 }

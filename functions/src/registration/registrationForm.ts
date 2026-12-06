@@ -1,3 +1,4 @@
+import {eventGujarati} from "../events/eventText";
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {getFirestore, Timestamp} from "firebase-admin/firestore";
 import {fieldGujarati} from "./fieldText";
@@ -140,6 +141,7 @@ export const getRegistrationForm = onCall({timeoutSeconds: 30}, async (request) 
     return {
       slug,
       title: String(event.title ?? ""),
+      gu: eventGujarati(event),
       timeZone: typeof event.timeZone === "string" ? event.timeZone : "UTC",
       startDate: millis(event.startDate),
       endDate: millis(event.endDate),

@@ -275,6 +275,7 @@ void main() {
     final gujarati = RegistrationFormSpec(
       slug: slug,
       title: 'Convention 2027',
+      titleGu: 'સંમેલન 2027',
       timeZone: 'America/Chicago',
       startDate: DateTime.utc(2027, 7, 16),
       dateOnly: true,
@@ -305,6 +306,8 @@ void main() {
       spec: gujarati,
       locale: const Locale('gu'),
     );
+    // The event's Gujarati name heads the form (#254).
+    expect(find.text('સંમેલન 2027'), findsOneWidget);
     await r.name(0, 'Asha Patel');
     await r.next();
     expect(find.text('ભોજન વિશે'), findsWidgets);
@@ -361,8 +364,10 @@ void main() {
       String status = 'submitted',
       int? position,
       LocalText? note,
+      String? titleGu,
     }) => MyRegistrationView(
       title: 'Convention 2027',
+      titleGu: titleGu,
       timeZone: 'America/Chicago',
       registration: MyRegistration(
         status: status,
@@ -442,10 +447,13 @@ void main() {
         status: 'waitlisted',
         position: 12,
         note: const LocalText('Note', gu: 'નોંધ'),
+        titleGu: 'સંમેલન 2027',
       );
       h.router.go('/e/$slug/registration');
       await h.settle(tester);
       expect(find.text('રાહ યાદીમાં, નંબર 12'), findsOneWidget);
+      // The event's Gujarati name heads the page (#254).
+      expect(find.text('સંમેલન 2027'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await h.finish(tester);
     });

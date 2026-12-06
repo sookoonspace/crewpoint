@@ -21,6 +21,7 @@ const DAY = 24 * 60 * 60 * 1000;
 async function seed({capacity = 10, registration = {} as object} = {}) {
   await db().doc(`events/${E}`).set({
     title: 'Convention 2027', status: 'published', templateId: 'convention', creatorId: 'owner',
+    translations: {gu: {title: 'સંમેલન 2027'}},
     adminIds: ['owner'], memberIds: ['owner'], capacity, timeZone: 'America/Chicago',
     startDate: new Date(Date.UTC(2027, 6, 16)), dateOnly: true,
     settings: {
@@ -56,7 +57,7 @@ describe('getMyRegistration', () => {
     await register('asha');
     const view = await mine('asha');
     expect(view).toEqual(expect.objectContaining({
-      title: 'Convention 2027', timeZone: 'America/Chicago',
+      title: 'Convention 2027', gu: {title: 'સંમેલન 2027'}, timeZone: 'America/Chicago',
       registration: expect.objectContaining({
         status: 'submitted', waitlistPosition: null, groupName: 'Patel family',
         submittedAt: expect.any(Number),

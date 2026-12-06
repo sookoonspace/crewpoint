@@ -5,6 +5,7 @@
  * any count or money. A draft says only that it is not open yet. Pure, so
  * the callable and the server-rendered first page share it.
  */
+import {EventGujarati, eventGujarati} from "../events/eventText";
 import {mapLegacyStatus} from "../events/eventStatus";
 import {LocalText, RegistrationMode, RegistrationSettings} from "./settings";
 
@@ -24,6 +25,8 @@ export type PublicEvent =
     slug: string;
     title: string;
     description: string;
+    /** The name and description in Gujarati, where given (#254). */
+    gu: EventGujarati | null;
     startDate: number | null;
     endDate: number | null;
     dateOnly: boolean;
@@ -67,6 +70,7 @@ export function publicEventView({event, registration, placesUsed, now}: {
     slug: registration.slug ?? "",
     title: text(event.title),
     description: text(event.description),
+    gu: eventGujarati(event),
     startDate: millis(event.startDate),
     endDate,
     dateOnly: event.dateOnly === true,

@@ -449,7 +449,7 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
     return Scaffold(
       backgroundColor: cp.colors.background,
       appBar: CpTopBar(
-        title: _spec.title,
+        title: _spec.titleIn(context.languageCode),
         leadingTooltip: MaterialLocalizations.of(context).backButtonTooltip,
         onLeading: () =>
             _step == 0 ? context.go('/e/${widget.slug}') : _go(_step - 1),
@@ -1526,7 +1526,7 @@ class _ResultView extends StatelessWidget {
       _ => (
         CpIcons.statusDone,
         s.registeredTitle,
-        s.registeredBody(spec.title),
+        s.registeredBody(spec.titleIn(context.languageCode)),
       ),
     };
     return Scaffold(

@@ -61,6 +61,10 @@ class Events extends Table {
   // changed, so thumbnails show on an offline cold start.
   TextColumn get coverPath => text().nullable()();
   DateTimeColumn get coverUpdatedAt => dateTime().nullable()();
+  // Since v19 (#254): the name and description in other languages,
+  // `{gu: {title, description}}`.
+  TextColumn get translations =>
+      text().withDefault(const Constant('{}'))(); // JSON
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
@@ -237,7 +241,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -404,6 +408,14 @@ class AppDatabase extends _$AppDatabase {
         }
         if (columns.isNotEmpty && !names.contains('cover_updated_at')) {
           await m.addColumn(events, events.coverUpdatedAt);
+        }
+      }
+      if (from < 19) {
+        // The name and description in Gujarati (#254). Safe to re-run.
+        final columns = await customSelect('PRAGMA table_info(events)').get();
+        if (columns.isNotEmpty &&
+            !columns.any((c) => c.data['name'] == 'translations')) {
+          await m.addColumn(events, events.translations);
         }
       }
     },

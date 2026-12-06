@@ -51,6 +51,57 @@ void main() {
     },
   );
 
+  testWidgets('no Gujarati boxes for an event only in English (#254)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(home: EditEventScreen(initial: initial)),
+    );
+    expect(find.byKey(const Key('editEvent.title.gu')), findsNothing);
+    expect(find.byKey(const Key('editEvent.description.gu')), findsNothing);
+  });
+
+  testWidgets(
+    'an event in Gujarati edits its name and description in Gujarati (#254)',
+    (tester) async {
+      EventModel? submitted;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: EditEventScreen(
+            initial: const EventModel(
+              id: 'evt-1',
+              title: 'Reunion',
+              creatorId: 'uid-1',
+              description: 'Three days',
+              languages: ['en', 'gu'],
+              titleGu: 'મેળાવડો',
+            ),
+            onSubmit: (e) => submitted = e,
+          ),
+        ),
+      );
+      Finder box(String key) => find.descendant(
+        of: find.byKey(Key(key)),
+        matching: find.byType(TextField),
+      );
+      expect(find.text('Title in Gujarati'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(box('editEvent.title.gu')).controller!.text,
+        'મેળાવડો',
+      );
+      await tester.enterText(box('editEvent.title.gu'), '');
+      await tester.enterText(box('editEvent.description.gu'), 'ત્રણ દિવસ');
+      await tester.ensureVisible(find.byKey(const Key('editEvent.save')));
+      await tester.tap(find.byKey(const Key('editEvent.save')));
+      await tester.pumpAndSettle();
+      expect(submitted!.titleIn('gu'), 'Reunion');
+      expect(submitted!.descriptionIn('gu'), 'ત્રણ દિવસ');
+      expect(submitted!.translations, {
+        'gu': {'description': 'ત્રણ દિવસ'},
+      });
+    },
+  );
+
   testWidgets(
     'end-date validator rejects end-before-start; accepts equal; accepts null',
     (tester) async {

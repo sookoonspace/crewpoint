@@ -5,6 +5,7 @@ import {defineSecret} from "firebase-functions/params";
 import {sendCategorizedPush} from "../notifications/sendPush";
 import {MAIL_SETTINGS, MailStatus, OUTBOX, normaliseEmail} from "./outbox";
 import {MailRenderError, renderEmail} from "./render";
+import {eventTitleIn} from "../events/eventText";
 import {
   EmailTransport,
   RefusingTransport,
@@ -23,6 +24,20 @@ export const NOT_ON_ALLOWED_LIST = "Not sent: not on the dev allowed list";
 export const DELIVERY_OFF = "Not sent: delivery is off";
 export const NO_SENDER = "Not sent: no sending address";
 export const TEST_ENVIRONMENT = "Not sent: test environment";
+
+/**
+ * [data] with the event's name in the recipient's [language] (#254): a
+ * message that names the event (`eventTitle`) gets its Gujarati name when
+ * the event has one, whoever queued it.
+ */
+export function withEventTitle(
+  data: Record<string, string>,
+  event: FirebaseFirestore.DocumentData | undefined,
+  language: string,
+): Record<string, string> {
+  if (!("eventTitle" in data) || !event || language !== "gu") return data;
+  return {...data, eventTitle: eventTitleIn(event, language) || data.eventTitle};
+}
 
 type PushFn = typeof sendCategorizedPush;
 
@@ -111,7 +126,7 @@ export async function processOutboxMessage(
     rendered = renderEmail({
       template: String(message.template),
       language,
-      data: (message.data ?? {}) as Record<string, string>,
+      data: withEventTitle((message.data ?? {}) as Record<string, string>, eventSnap?.data(), language),
       labels: eventSnap?.get("labels") as Record<string, unknown> | undefined,
     });
   } catch (err) {

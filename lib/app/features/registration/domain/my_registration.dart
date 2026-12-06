@@ -167,6 +167,7 @@ class MyRegistrationView {
   const MyRegistrationView({
     required this.title,
     required this.timeZone,
+    this.titleGu,
     this.startDate,
     this.endDate,
     this.dateOnly = false,
@@ -184,6 +185,7 @@ class MyRegistrationView {
     final r = data['registration'];
     return MyRegistrationView(
       title: data['title'] as String? ?? '',
+      titleGu: gujaratiOf(data['gu'], 'title'),
       timeZone: data['timeZone'] as String? ?? 'UTC',
       startDate: time(data['startDate']),
       endDate: time(data['endDate']),
@@ -233,6 +235,9 @@ class MyRegistrationView {
   }
 
   final String title;
+
+  /// The name in Gujarati, where the organizer gave one (#254).
+  final String? titleGu;
   final String timeZone;
   final DateTime? startDate;
   final DateTime? endDate;
@@ -240,6 +245,9 @@ class MyRegistrationView {
   final DateTime? deadline;
   final Map<String, dynamic> labels;
   final MyRegistration? registration;
+
+  /// The name in [language] (`context.languageCode`).
+  String titleIn(String language) => textIn(language, title, titleGu);
   final LocalText? note;
 
   /// The event's waivers (#246), to accept the missing ones here.

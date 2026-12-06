@@ -329,6 +329,7 @@ class RegistrationFormSpec {
     required this.slug,
     required this.title,
     required this.timeZone,
+    this.titleGu,
     this.startDate,
     this.endDate,
     this.dateOnly = false,
@@ -363,6 +364,7 @@ class RegistrationFormSpec {
     return RegistrationFormSpec(
       slug: data['slug'] as String? ?? '',
       title: data['title'] as String? ?? '',
+      titleGu: gujaratiOf(data['gu'], 'title'),
       timeZone: data['timeZone'] as String? ?? 'UTC',
       startDate: time(data['startDate']),
       endDate: time(data['endDate']),
@@ -456,6 +458,12 @@ class RegistrationFormSpec {
 
   final String slug;
   final String title;
+
+  /// The name in Gujarati, where the organizer gave one (#254).
+  final String? titleGu;
+
+  /// The name in [language] (`context.languageCode`).
+  String titleIn(String language) => textIn(language, title, titleGu);
   final String timeZone;
   final DateTime? startDate;
   final DateTime? endDate;

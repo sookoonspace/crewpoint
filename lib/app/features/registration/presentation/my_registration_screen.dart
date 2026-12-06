@@ -144,7 +144,7 @@ class MyRegistrationScreen extends ConsumerWidget {
       data: (v) {
         final r = v.registration;
         if (r == null) {
-          return frame(v.title, [
+          return frame(v.titleIn(context.languageCode), [
             CpEmptyState(
               key: const Key('$_k.none'),
               icon: CpIcons.registration,
@@ -159,7 +159,7 @@ class MyRegistrationScreen extends ConsumerWidget {
         final language = Localizations.localeOf(context).languageCode;
         final locale = Localizations.localeOf(context).toLanguageTag();
         final note = v.note;
-        return frame(v.title, [
+        return frame(v.titleIn(context.languageCode), [
           // A place on offer (#248): Accept or No thanks, before the status.
           if (r.offeredAt(DateTime.now()))
             _OfferCard(slug: slug, view: v, locale: locale),

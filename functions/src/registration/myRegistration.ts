@@ -1,3 +1,4 @@
+import {eventGujarati} from "../events/eventText";
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {Timestamp, getFirestore} from "firebase-admin/firestore";
 import {withStructuredLogs} from "../utils/logging";
@@ -59,6 +60,7 @@ export const getMyRegistration = onCall({timeoutSeconds: 30}, async (request) =>
     }
     const base = {
       title: String(event.title ?? ""),
+      gu: eventGujarati(event),
       timeZone: typeof event.timeZone === "string" ? event.timeZone : "UTC",
       startDate: millis(event.startDate),
       endDate: millis(event.endDate),

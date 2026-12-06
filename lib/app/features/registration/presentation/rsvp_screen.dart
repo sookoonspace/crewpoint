@@ -290,7 +290,10 @@ class _RsvpScreenState extends ConsumerState<RsvpScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: cp.space.sm,
             children: [
-              Text(event.title, style: cp.type.headlineSmall),
+              Text(
+                event.titleIn(context.languageCode),
+                style: cp.type.headlineSmall,
+              ),
               if (_dates(event, locale).isNotEmpty)
                 Text(_dates(event, locale), style: cp.type.bodyMedium),
               Text(strings.heading(view.groupName), style: cp.type.titleMedium),

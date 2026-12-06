@@ -28,7 +28,10 @@ void main() {
     expect(row.data['cover_path'], isNull);
     expect(row.data.containsKey('cover_updated_at'), isTrue);
     expect(row.data['cover_updated_at'], isNull);
-    expect(raw.select('PRAGMA user_version').first.values.first, 18);
+    expect(
+      raw.select('PRAGMA user_version').first.values.first,
+      greaterThanOrEqualTo(18),
+    );
     await db.close();
   });
 
@@ -40,9 +43,9 @@ void main() {
     await db.close();
   });
 
-  test('schemaVersion is 18', () {
+  test('schemaVersion is at least 18', () {
     final db = AppDatabase(NativeDatabase.memory());
-    expect(db.schemaVersion, 18);
+    expect(db.schemaVersion, greaterThanOrEqualTo(18));
     db.close();
   });
 }

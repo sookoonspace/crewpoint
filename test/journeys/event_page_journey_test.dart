@@ -320,6 +320,47 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('#254 in Gujarati the page shows the event\'s Gujarati name and '
+      'description; in English, the English ones', (tester) async {
+    final view = {
+      'state': 'open',
+      'slug': slug,
+      'title': 'Convention 2027',
+      'description': 'Three days together in Chicago.',
+      'gu': {'title': 'સંમેલન 2027', 'description': 'શિકાગોમાં ત્રણ દિવસ.'},
+      'mode': 'open',
+    };
+    await open(tester, locale: const Locale('gu'), embedded: view);
+    expect(find.text('સંમેલન 2027'), findsOneWidget);
+    expect(find.text('શિકાગોમાં ત્રણ દિવસ.'), findsOneWidget);
+    expect(find.text('Convention 2027'), findsNothing);
+    await finish(tester);
+
+    await open(tester, embedded: view);
+    expect(find.text('Convention 2027'), findsOneWidget);
+    expect(find.text('Three days together in Chicago.'), findsOneWidget);
+    expect(find.text('સંમેલન 2027'), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('#254 without a Gujarati description, Gujarati shows the '
+      'English one', (tester) async {
+    await open(
+      tester,
+      locale: const Locale('gu'),
+      embedded: {
+        'state': 'open',
+        'slug': slug,
+        'title': 'Convention 2027',
+        'description': 'Three days together in Chicago.',
+        'gu': {'title': 'સંમેલન 2027'},
+      },
+    );
+    expect(find.text('સંમેલન 2027'), findsOneWidget);
+    expect(find.text('Three days together in Chicago.'), findsOneWidget);
+    await finish(tester);
+  });
+
   testWidgets('Req 13a too many opens: "Please try again in a few minutes"', (
     tester,
   ) async {
