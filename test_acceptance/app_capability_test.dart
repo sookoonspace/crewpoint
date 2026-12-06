@@ -3,6 +3,7 @@
 //
 // Run: flutter test test_acceptance/
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
@@ -133,12 +134,23 @@ void main() {
       expect(hits, isEmpty);
     });
 
-    test('A-03 app contains Gujarati content spelled દેરોદ', () {
-      final hits = [
-        for (final f in _sources())
-          if (f.readAsStringSync().contains('દેરોદ')) f.path,
-      ];
-      expect(hits, isNotEmpty, reason: 'No Gujarati strings exist in the app');
+    // Event names are each event's own data, never in the code (#254), so
+    // the approved spelling list carries દેરોદ, which the spelling check
+    // (test/i18n/gujarati_spelling_test.dart) enforces. The bilingual name
+    // itself is in registration_test.dart.
+    test('A-03 the approved spelling list has દેરોદ, with ડેરોડ wrong', () {
+      final terms =
+          (jsonDecode(
+                    File('docs/i18n/gujarati_terms.json').readAsStringSync(),
+                  )
+                  as Map<String, dynamic>)['terms']
+              as List<dynamic>;
+      final derod =
+          terms.cast<Map<String, dynamic>>().singleWhere(
+            (t) => t['en'] == 'Derod',
+          );
+      expect(derod['gu'], 'દેરોદ');
+      expect(derod['wrong'], contains('ડેરોડ'));
     });
   });
 

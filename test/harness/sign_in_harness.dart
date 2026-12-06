@@ -52,30 +52,40 @@ class SignInHarness {
 
   static const slug = 'convention-2027';
 
-  /// An open event's page, and an invited one at `shah-wedding`.
+  /// An open event's page, and an invited one at `shah-wedding`. A test
+  /// may set its own before [pump]; it is kept.
   void seedEvents() {
-    calls.eventPages[slug] = const PublicEvent(
-      state: PublicEventState.open,
-      slug: slug,
-      title: 'Convention 2027',
-      timeZone: 'America/Chicago',
-      mode: RegistrationMode.open,
+    calls.eventPages.putIfAbsent(
+      slug,
+      () => const PublicEvent(
+        state: PublicEventState.open,
+        slug: slug,
+        title: 'Convention 2027',
+        timeZone: 'America/Chicago',
+        mode: RegistrationMode.open,
+      ),
     );
     calls.eventPages['shah-wedding'] = const PublicEvent(
       state: PublicEventState.open,
       slug: 'shah-wedding',
       title: 'Shah wedding',
     ); // Its registration form (#242), so signing in lands on it.
-    calls.registrationForms[slug] = const RegistrationFormSpec(
-      slug: slug,
-      title: 'Convention 2027',
-      timeZone: 'America/Chicago',
-      blocks: {RegistrationBlock.people},
+    calls.registrationForms.putIfAbsent(
+      slug,
+      () => const RegistrationFormSpec(
+        slug: slug,
+        title: 'Convention 2027',
+        timeZone: 'America/Chicago',
+        blocks: {RegistrationBlock.people},
+      ),
     );
     // No registration yet, so "my registration" offers Register.
-    calls.myRegistrations[slug] = const MyRegistrationView(
-      title: 'Convention 2027',
-      timeZone: 'America/Chicago',
+    calls.myRegistrations.putIfAbsent(
+      slug,
+      () => const MyRegistrationView(
+        title: 'Convention 2027',
+        timeZone: 'America/Chicago',
+      ),
     );
   }
 
