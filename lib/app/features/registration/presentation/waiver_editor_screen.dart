@@ -222,7 +222,7 @@ class _WaiverEditorScreenState extends ConsumerState<WaiverEditorScreen> {
         .firstOrNull;
     _load(existing);
 
-    final words = event.words;
+    final words = event.wordsIn(context.languageCode);
     final categories = categoriesOf(event.settings);
     final sessions = ref.watch(sessionListProvider(event.id)).value ?? const [];
     final kinds = [

@@ -246,6 +246,11 @@ class MyRegistrationView {
   final List<Waiver> waivers;
 
   LabelResolver get words => LabelResolver(labels);
+
+  /// The event's words in [language], for translated screens
+  /// (`context.languageCode`; Spec #233 Req 58).
+  LabelResolver wordsIn(String language) =>
+      LabelResolver(labels, language: language);
 }
 
 /// A registration of mine that is not confirmed yet, for home (#292):

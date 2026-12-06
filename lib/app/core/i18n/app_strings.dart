@@ -323,6 +323,11 @@ abstract class DashboardStrings {
   String get settingsLabelsHelp;
   String settingsLabelOne(String defaultWord);
   String settingsLabelOther(String defaultWord);
+
+  /// The Gujarati boxes for a word (Spec #233 Req 58), shown when the event
+  /// offers Gujarati.
+  String settingsLabelGujaratiOne(String defaultWord);
+  String settingsLabelGujaratiOther(String defaultWord);
   String get settingsTitle;
   String get settingsNoAccess;
   String get settingsBack;
@@ -788,6 +793,16 @@ extension StringsX on BuildContext {
     return _byLanguage[locale.languageCode] ??= _LocalizedStrings(
       lookupAppLocalizations(locale),
     );
+  }
+
+  /// The language [strings] are in: `en` or `gu`. Translated screens pass it
+  /// to `wordsIn` so the event's words match the sentence (Spec #233 Req 58).
+  String get languageCode {
+    final locale = findAncestorWidgetOfExactType<Localizations>()?.locale;
+    if (locale == null || !AppLocalizations.delegate.isSupported(locale)) {
+      return 'en';
+    }
+    return locale.languageCode;
   }
 }
 
@@ -1882,11 +1897,18 @@ class _EnglishDashboardStrings extends DashboardStrings {
   @override
   String get settingsLabelsHelp =>
       'Rename anything to suit your event. Leave a box empty to keep the '
-      'usual word.';
+      'usual word. With Gujarati among the languages, each word has Gujarati '
+      'boxes too; where one is empty, the English word shows.';
   @override
   String settingsLabelOne(String defaultWord) => 'One: $defaultWord';
   @override
   String settingsLabelOther(String defaultWord) => 'Many: $defaultWord';
+  @override
+  String settingsLabelGujaratiOne(String defaultWord) =>
+      'One, in Gujarati: $defaultWord';
+  @override
+  String settingsLabelGujaratiOther(String defaultWord) =>
+      'Many, in Gujarati: $defaultWord';
   @override
   String get settingsTitle => 'Event settings';
   @override

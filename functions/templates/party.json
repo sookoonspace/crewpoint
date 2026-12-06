@@ -1,6 +1,6 @@
 {
   "id": "party",
-  "version": 2,
+  "version": 3,
   "name": {
     "en": "Party"
   },
@@ -18,7 +18,11 @@
   "labels": {
     "registration": {
       "one": "RSVP",
-      "other": "RSVPs"
+      "other": "RSVPs",
+      "gu": {
+        "one": "આમંત્રણનો જવાબ",
+        "other": "આમંત્રણના જવાબ"
+      }
     }
   },
   "settings": {

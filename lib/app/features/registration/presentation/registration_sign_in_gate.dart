@@ -93,7 +93,7 @@ class RegistrationSignInGate extends ConsumerWidget {
               key: const Key('registration.gate.invitedOnly'),
               icon: CpIcons.statusInfo,
               title: pageStrings.invitedOnly(
-                event.words.one('group').toLowerCase(),
+                event.wordsIn(context.languageCode).one('group').toLowerCase(),
               ),
             ),
           ]);

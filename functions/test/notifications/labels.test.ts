@@ -32,6 +32,42 @@ describe('resolveLabel', () => {
   });
 });
 
+/** Spec #233 Req 58: the event's words in Gujarati. */
+describe('resolveLabel in Gujarati', () => {
+  test('every default has both Gujarati forms', () => {
+    for (const [concept, forms] of Object.entries(defaults)) {
+      expect(forms.gu.one.trim()).not.toBe('');
+      expect(forms.gu.other.trim()).not.toBe('');
+      expect(concept).toBeTruthy();
+    }
+  });
+
+  test('returns the Gujarati default with no label set', () => {
+    expect(resolveLabel(undefined, 'group', 'one', 'gu')).toBe('જૂથ');
+    expect(resolveLabel({}, 'group', 'other', 'gu')).toBe('જૂથો');
+  });
+
+  test('the organizer\'s Gujarati word comes first', () => {
+    const labels = {group: {one: 'Family', other: 'Families', gu: {one: 'પરિવાર', other: 'પરિવારો'}}};
+    expect(resolveLabel(labels, 'group', 'one', 'gu')).toBe('પરિવાર');
+    expect(resolveLabel(labels, 'group', 'other', 'gu')).toBe('પરિવારો');
+    // English is unchanged.
+    expect(resolveLabel(labels, 'group', 'one')).toBe('Family');
+  });
+
+  test('a Gujarati word with only one form uses it for both', () => {
+    const labels = {group: {one: 'Family', gu: {one: 'પરિવાર'}}};
+    expect(resolveLabel(labels, 'group', 'other', 'gu')).toBe('પરિવાર');
+  });
+
+  test('where Gujarati is missing, the organizer\'s English word shows', () => {
+    const labels = {group: {one: 'Family', other: 'Families'}};
+    expect(resolveLabel(labels, 'group', 'other', 'gu')).toBe('Families');
+    expect(resolveLabel({group: {one: 'Family', gu: {one: '  '}}}, 'group', 'one', 'gu'))
+      .toBe('Family');
+  });
+});
+
 describe('memberJoinedText', () => {
   test('keeps today\'s wording by default', () => {
     expect(memberJoinedText('Trip', undefined)).toEqual({

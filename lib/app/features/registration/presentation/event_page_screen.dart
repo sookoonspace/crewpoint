@@ -183,7 +183,7 @@ class _EventDetails extends ConsumerWidget {
         ? null
         : (language == 'gu' ? event.included!.gu : null) ?? event.included!.en;
     final closed = event.state == PublicEventState.closed;
-    final words = event.words;
+    final words = event.wordsIn(context.languageCode);
 
     final (status, statusIcon, statusTone) = closed
         ? (strings.closed, CpIcons.registrationClosed, CpTagTone.quiet)

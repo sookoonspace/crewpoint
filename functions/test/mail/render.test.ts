@@ -33,6 +33,21 @@ describe('renderEmail', () => {
     expect(plain.text).toContain('your group');
   });
 
+  test('a Gujarati email uses the event\'s Gujarati words (Req 58)', () => {
+    const plain = renderEmail({template: 'deliveryCheck', language: 'gu', data: {name: 'A'}});
+    expect(plain.text).toContain('તમારા જૂથને');
+    const renamed = renderEmail({
+      template: 'deliveryCheck', language: 'gu', data: {name: 'A'},
+      labels: {group: {one: 'Family', gu: {one: 'પરિવાર'}}},
+    });
+    expect(renamed.text).toContain('તમારા પરિવારને');
+    const englishOnly = renderEmail({
+      template: 'deliveryCheck', language: 'gu', data: {name: 'A'},
+      labels: {group: {one: 'Family'}},
+    });
+    expect(englishOnly.text).toContain('તમારા familyને');
+  });
+
   test('escapes HTML in placeholder values but not in plain text', () => {
     const mail = renderEmail({template: 'deliveryCheck', language: 'en', data: {name: '<b>x</b>'}});
     expect(mail.html).toContain('&lt;b&gt;x&lt;/b&gt;');

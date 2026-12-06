@@ -1,6 +1,6 @@
 {
   "id": "wedding",
-  "version": 2,
+  "version": 3,
   "name": {
     "en": "Wedding"
   },
@@ -18,11 +18,19 @@
   "labels": {
     "group": {
       "one": "Guest party",
-      "other": "Guest parties"
+      "other": "Guest parties",
+      "gu": {
+        "one": "મહેમાન પરિવાર",
+        "other": "મહેમાન પરિવારો"
+      }
     },
     "registration": {
       "one": "RSVP",
-      "other": "RSVPs"
+      "other": "RSVPs",
+      "gu": {
+        "one": "આમંત્રણનો જવાબ",
+        "other": "આમંત્રણના જવાબ"
+      }
     }
   },
   "settings": {

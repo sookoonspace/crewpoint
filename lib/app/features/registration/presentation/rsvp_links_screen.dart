@@ -46,7 +46,8 @@ class _RsvpLinksScreenState extends ConsumerState<RsvpLinksScreen> {
   String? _busy;
 
   String get _eventId => widget.event.id;
-  String get _group => widget.event.words.one('group').toLowerCase();
+  String get _group =>
+      widget.event.wordsIn(context.languageCode).one('group').toLowerCase();
 
   void _refresh() => ref.invalidate(rsvpLinkListProvider(_eventId));
 
@@ -139,7 +140,7 @@ class _RsvpLinksScreenState extends ConsumerState<RsvpLinksScreen> {
   Future<void> _export(List<RsvpLinkRow> rows) {
     final s = context.strings.rsvp;
     final csv = rsvpLinksCsv(rows, (
-      group: widget.event.words.one('group'),
+      group: widget.event.wordsIn(context.languageCode).one('group'),
       contact: s.csvContact,
       email: s.csvEmail,
       phone: s.csvPhone,
@@ -169,7 +170,7 @@ class _RsvpLinksScreenState extends ConsumerState<RsvpLinksScreen> {
       context,
       eventId: _eventId,
       groupId: row.groupId,
-      groupWord: widget.event.words.one('group'),
+      groupWord: widget.event.wordsIn(context.languageCode).one('group'),
       eventTitle: widget.event.title,
     );
     if (mounted) _refresh();
@@ -203,7 +204,10 @@ class _RsvpLinksScreenState extends ConsumerState<RsvpLinksScreen> {
   Widget _page(RsvpLinkList list) {
     final s = context.strings.rsvp;
     final cp = context.cp;
-    final groups = widget.event.words.other('group').toLowerCase();
+    final groups = widget.event
+        .wordsIn(context.languageCode)
+        .other('group')
+        .toLowerCase();
     final shown = list.only(_state);
     final muted = cp.type.bodyMedium.copyWith(color: cp.colors.textMuted);
     return ListView(

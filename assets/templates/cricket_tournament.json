@@ -1,6 +1,6 @@
 {
   "id": "cricket_tournament",
-  "version": 2,
+  "version": 3,
   "name": {
     "en": "Cricket tournament"
   },
@@ -18,15 +18,27 @@
   "labels": {
     "group": {
       "one": "Team",
-      "other": "Teams"
+      "other": "Teams",
+      "gu": {
+        "one": "ટીમ",
+        "other": "ટીમો"
+      }
     },
     "session": {
       "one": "Match",
-      "other": "Matches"
+      "other": "Matches",
+      "gu": {
+        "one": "મેચ",
+        "other": "મેચો"
+      }
     },
     "registration": {
       "one": "Team entry",
-      "other": "Team entries"
+      "other": "Team entries",
+      "gu": {
+        "one": "ટીમ નોંધણી",
+        "other": "ટીમ નોંધણીઓ"
+      }
     }
   },
   "settings": {

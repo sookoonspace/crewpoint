@@ -497,7 +497,10 @@ class _OfferCardState extends ConsumerState<_OfferCard> {
             child: CpTag(label: s.offerTitle, icon: CpIcons.statusDone),
           ),
           Text(
-            s.offerBody(v.words.one('group').toLowerCase(), until),
+            s.offerBody(
+              v.wordsIn(context.languageCode).one('group').toLowerCase(),
+              until,
+            ),
             style: cp.type.bodyLarge.copyWith(color: cp.colors.text),
           ),
           CpButton(

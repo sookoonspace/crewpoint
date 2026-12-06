@@ -554,7 +554,9 @@ class _GroupSheetState extends ConsumerState<GroupSheet> {
                             context,
                             eventId: widget.event.id,
                             groupId: _group.id,
-                            groupWord: widget.event.words.one('group'),
+                            groupWord: widget.event
+                                .wordsIn(context.languageCode)
+                                .one('group'),
                             eventTitle: widget.event.title,
                           ),
                   ),
