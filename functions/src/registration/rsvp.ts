@@ -105,3 +105,18 @@ export function rsvpCounts(people: Array<{rsvp?: unknown; status?: unknown}>): R
   }
   return counts;
 }
+
+/** How far a personal link has got (Req 13b). */
+export type RsvpDelivery = "notSent" | "sent" | "opened" | "answered";
+
+/**
+ * A link's delivery state from its times: Answered once answered, else
+ * Opened once opened, else Sent once an invitation or reminder was queued,
+ * else Not sent. Mirrored by `RsvpDelivery.of` in the app.
+ */
+export function deliveryState(link: {sentAt?: unknown; openedAt?: unknown; answeredAt?: unknown}): RsvpDelivery {
+  if (link.answeredAt != null) return "answered";
+  if (link.openedAt != null) return "opened";
+  if (link.sentAt != null) return "sent";
+  return "notSent";
+}

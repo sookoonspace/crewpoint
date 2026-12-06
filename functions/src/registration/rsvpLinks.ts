@@ -61,7 +61,7 @@ export function hashToken(token: string): string {
 
 let cached: string | null = null;
 
-async function secret(): Promise<string> {
+export async function secret(): Promise<string> {
   if (cached) return cached;
   const ref = db().collection("serverSecrets").doc("rsvpLinks");
   cached = await db().runTransaction(async (tx) => {
@@ -108,7 +108,7 @@ function stateOf(event: Data, deadline: number | null, now: number): "open" | "c
 }
 
 /** The party's people: invited guests first, then extras, oldest first. */
-async function partyOf(eventRef: Ref, groupId: string, tx?: FirebaseFirestore.Transaction) {
+export async function partyOf(eventRef: Ref, groupId: string, tx?: FirebaseFirestore.Transaction) {
   const query = eventRef.collection("participants").where("groupId", "==", groupId);
   const snap = tx ? await tx.get(query) : await query.get();
   const millis = (v: unknown) => (v instanceof Timestamp ? v.toMillis() : 0);
@@ -440,6 +440,7 @@ async function linkState(eventRef: Ref, groupId: string, settings: ReturnType<ty
     active: link !== undefined,
     link: link ? rsvpLinkUrl(tokenWith(await secret(), String(link.linkId))) : null,
     createdAt: millis(link?.createdAt),
+    sentAt: millis(link?.sentAt),
     openedAt: millis(link?.openedAt),
     answeredAt: millis(link?.answeredAt),
     extraGuests: typeof link?.extraGuests === "number" ? link.extraGuests : null,
@@ -474,6 +475,55 @@ export const getRsvpLink = onCall({timeoutSeconds: 20}, async (request) => {
   });
 });
 
+/**
+ * Makes [groupId]'s personal link (Req 13, 13b): `create` keeps an active
+ * one, `replace` stops the old token at once. Marks the group's invited
+ * people `notAnswered` until they answer. Returns whether a link was made.
+ * Refusals: `not-found`, `noPeople`, `registered` (the group signed up
+ * through the form).
+ */
+export async function ensureLink(eventRef: Ref, groupId: string, uid: string,
+  action: "create" | "replace"): Promise<"created" | "kept"> {
+  const value = await secret();
+  return db().runTransaction(async (tx) => {
+    const groupRef = eventRef.collection("groups").doc(groupId);
+    const [group, active, people] = await Promise.all([
+      tx.get(groupRef),
+      tx.get(eventRef.collection("registrationLinks").where("groupId", "==", groupId).where("active", "==", true).limit(1)),
+      partyOf(eventRef, groupId, tx),
+    ]);
+    if (!group.exists) throw new HttpsError("not-found", "We couldn't find this group.");
+    const current = active.docs[0];
+    const now = FieldValue.serverTimestamp();
+    if (action === "create" && current) return "kept";
+    if (people.length === 0) {
+      throw new HttpsError("failed-precondition", "Add people to the group first.", {reason: "noPeople"});
+    }
+    const registrationId = group.data()?.registrationId;
+    if (typeof registrationId === "string" && !current) {
+      const registration = await tx.get(eventRef.collection("registrations").doc(registrationId));
+      if (registration.exists && registration.data()?.kind !== "rsvp" &&
+        registration.data()?.status !== "cancelled") {
+        throw new HttpsError("failed-precondition", "This group registered through the form.", {reason: "registered"});
+      }
+    }
+    const linkId = randomBytes(16).toString("hex");
+    const tokenHash = hashToken(tokenWith(value, linkId));
+    if (current) tx.update(current.ref, {active: false, turnedOffAt: now, turnedOffBy: uid, replacedBy: tokenHash});
+    tx.set(eventRef.collection("registrationLinks").doc(tokenHash), {
+      groupId, linkId, tokenHash, active: true, createdAt: now, createdBy: uid,
+      extraGuests: current?.data().extraGuests ?? null,
+      ...(current?.data().registrationId ? {registrationId: current.data().registrationId} : {}),
+    });
+    for (const p of people) {
+      if (p.data().rsvp === undefined && p.data().guestOf === undefined) {
+        tx.update(p.ref, {rsvp: "notAnswered", updatedAt: now});
+      }
+    }
+    return "created";
+  });
+}
+
 type LinkAction = "create" | "replace" | "turnOff" | "setExtraGuests";
 
 /**
@@ -499,49 +549,18 @@ export const manageRsvpLink = onCall({timeoutSeconds: 30}, async (request) => {
       !(Number.isInteger(extraGuests) && (extraGuests as number) >= 0 && (extraGuests as number) <= 20)) {
       throw new HttpsError("invalid-argument", "Extra guests must be 0 to 20.");
     }
-    const value = await secret();
-    await db().runTransaction(async (tx) => {
-      const groupRef = eventRef.collection("groups").doc(groupId);
-      const [group, active, people] = await Promise.all([
-        tx.get(groupRef),
-        tx.get(eventRef.collection("registrationLinks").where("groupId", "==", groupId).where("active", "==", true).limit(1)),
-        partyOf(eventRef, groupId, tx),
-      ]);
-      if (!group.exists) throw new HttpsError("not-found", "We couldn't find this group.");
-      const current = active.docs[0];
-      const now = FieldValue.serverTimestamp();
-      if (action === "turnOff" || action === "setExtraGuests") {
+    if (action === "create" || action === "replace") {
+      await ensureLink(eventRef, groupId, uid!, action);
+    } else {
+      await db().runTransaction(async (tx) => {
+        const active = await tx.get(eventRef.collection("registrationLinks")
+          .where("groupId", "==", groupId).where("active", "==", true).limit(1));
+        const current = active.docs[0];
         if (!current) throw new HttpsError("failed-precondition", "This group has no link.", {reason: "noLink"});
         tx.update(current.ref, action === "turnOff" ?
-          {active: false, turnedOffAt: now, turnedOffBy: uid} : {extraGuests});
-        return;
-      }
-      if (action === "create" && current) return;
-      if (people.length === 0) {
-        throw new HttpsError("failed-precondition", "Add people to the group first.", {reason: "noPeople"});
-      }
-      const registrationId = group.data()?.registrationId;
-      if (typeof registrationId === "string" && !current) {
-        const registration = await tx.get(eventRef.collection("registrations").doc(registrationId));
-        if (registration.exists && registration.data()?.kind !== "rsvp" &&
-          registration.data()?.status !== "cancelled") {
-          throw new HttpsError("failed-precondition", "This group registered through the form.", {reason: "registered"});
-        }
-      }
-      const linkId = randomBytes(16).toString("hex");
-      const tokenHash = hashToken(tokenWith(value, linkId));
-      if (current) tx.update(current.ref, {active: false, turnedOffAt: now, turnedOffBy: uid, replacedBy: tokenHash});
-      tx.set(eventRef.collection("registrationLinks").doc(tokenHash), {
-        groupId, linkId, tokenHash, active: true, createdAt: now, createdBy: uid,
-        extraGuests: current?.data().extraGuests ?? null,
-        ...(current?.data().registrationId ? {registrationId: current.data().registrationId} : {}),
+          {active: false, turnedOffAt: FieldValue.serverTimestamp(), turnedOffBy: uid} : {extraGuests});
       });
-      for (const p of people) {
-        if (p.data().rsvp === undefined && p.data().guestOf === undefined) {
-          tx.update(p.ref, {rsvp: "notAnswered", updatedAt: now});
-        }
-      }
-    });
+    }
     return linkState(eventRef, groupId, settings);
   });
 });

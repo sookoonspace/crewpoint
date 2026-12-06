@@ -31,6 +31,9 @@ import 'package:crewpoint_app/app/features/registration/presentation/registratio
 import 'package:crewpoint_app/app/features/registration/presentation/waiver_editor_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/waitlist_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/registration_summary_screen.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/rsvp_links_screen.dart';
+import 'package:crewpoint_app/app/features/registration/domain/rsvp.dart'
+    show RsvpDelivery;
 import 'package:crewpoint_app/app/features/registration/presentation/duplicates_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/group_registration_screen.dart';
 import 'package:crewpoint_app/l10n/gen/app_localizations.dart';
@@ -352,6 +355,19 @@ class RolesHarness {
                 builder: (_, _) => EventGuard(
                   eventId: eventId,
                   child: (event) => RegistrationSummaryScreen(event: event),
+                ),
+              ),
+              GoRoute(
+                path: 'registration/links',
+                builder: (_, state) => EventGuard(
+                  eventId: eventId,
+                  child: (event) => RsvpLinksScreen(
+                    event: event,
+                    initialState: switch (state.uri.queryParameters['state']) {
+                      final String name => RsvpDelivery.parse(name),
+                      null => null,
+                    },
+                  ),
                 ),
               ),
               GoRoute(

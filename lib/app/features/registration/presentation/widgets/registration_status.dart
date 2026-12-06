@@ -4,6 +4,8 @@ import 'package:crewpoint_app/app/core/design/components/components.dart';
 import 'package:crewpoint_app/app/core/design/tokens/cp_icons.dart';
 import 'package:crewpoint_app/app/core/design/tokens/tokens.dart';
 import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
+import 'package:crewpoint_app/app/features/registration/domain/rsvp.dart'
+    show RsvpDelivery;
 
 /// The icon and colour for a registration status (Req 71: status shown
 /// with an icon and colour together), with its name for screen readers.
@@ -72,6 +74,31 @@ class RsvpAnswerIcon extends StatelessWidget {
       size: cp.sizes.iconMd,
       color: color,
       semanticLabel: context.strings.rsvp.rosterAnswer(answer),
+    );
+  }
+}
+
+/// How far a personal link has got (#253), with an icon and colour
+/// together (Req 71): Not sent, Sent, Opened or Answered.
+class RsvpDeliveryIcon extends StatelessWidget {
+  const RsvpDeliveryIcon({super.key, required this.state});
+
+  final RsvpDelivery state;
+
+  @override
+  Widget build(BuildContext context) {
+    final cp = context.cp;
+    final (icon, color) = switch (state) {
+      RsvpDelivery.notSent => (CpIcons.statusTodo, cp.colors.textMuted),
+      RsvpDelivery.sent => (CpIcons.actionSend, cp.colors.accent),
+      RsvpDelivery.opened => (CpIcons.statusDoing, cp.colors.due),
+      RsvpDelivery.answered => (CpIcons.statusDone, cp.colors.done),
+    };
+    return Icon(
+      icon,
+      size: cp.sizes.iconMd,
+      color: color,
+      semanticLabel: context.strings.rsvp.delivery(state),
     );
   }
 }

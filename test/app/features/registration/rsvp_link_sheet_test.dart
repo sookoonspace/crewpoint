@@ -75,7 +75,7 @@ void main() {
     await tap(tester, '$k.create');
     expect(calls.rsvpLinkActions, ['create:g1']);
     expect(find.text('https://crewpoint-dev.web.app/r/token1'), findsOneWidget);
-    expect(find.text('Not opened yet'), findsOneWidget);
+    expect(find.text('Not sent · Not opened yet'), findsOneWidget);
     await tap(tester, '$k.copy');
     expect(copied, ['https://crewpoint-dev.web.app/r/token1']);
   });

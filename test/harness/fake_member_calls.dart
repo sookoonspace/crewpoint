@@ -1293,4 +1293,70 @@ class FakeMemberCalls implements MemberCalls {
     rsvpLinks[key] = next;
     return next;
   }
+
+  /// Each event's personal links, as `listRsvpLinks` returns them (#253).
+  final rsvpLinkLists = <String, RsvpLinkList>{};
+
+  /// What the delivery calls were asked, in order: `createAll`,
+  /// `invite:all`, `invite:<groupId>`, `remind`.
+  final rsvpDeliveryActions = <String>[];
+
+  /// What the next invitation or reminder returns.
+  RsvpSendResult nextSendResult = (sent: 1, noEmail: 0);
+
+  /// A refusal the next one-group invitation throws, as `details.reason`.
+  String? inviteRefusal;
+
+  @override
+  Future<({int created, int kept})> createRsvpLinks(String eventId) async {
+    calls.add('createRsvpLinks');
+    _maybeFail();
+    rsvpDeliveryActions.add('createAll');
+    final list = rsvpLinkLists[eventId] ?? const RsvpLinkList();
+    final made = [
+      for (var i = 0; i < list.withoutLink; i++)
+        RsvpLinkRow(
+          groupId: 'new$i',
+          groupName: 'New group $i',
+          link: 'https://crewpoint-dev.web.app/r/new$i',
+        ),
+    ];
+    rsvpLinkLists[eventId] = RsvpLinkList(groups: [...list.groups, ...made]);
+    return (created: made.length, kept: list.groups.length);
+  }
+
+  @override
+  Future<RsvpLinkList> listRsvpLinks(String eventId) async {
+    calls.add('listRsvpLinks');
+    _maybeFail();
+    return rsvpLinkLists[eventId] ?? const RsvpLinkList();
+  }
+
+  @override
+  Future<RsvpSendResult> sendRsvpInvitations(
+    String eventId, {
+    String? groupId,
+  }) async {
+    calls.add('sendRsvpInvitations');
+    _maybeFail();
+    final refusal = inviteRefusal;
+    if (groupId != null && refusal != null) {
+      inviteRefusal = null;
+      throw FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: refusal,
+        details: {'reason': refusal},
+      );
+    }
+    rsvpDeliveryActions.add('invite:${groupId ?? 'all'}');
+    return nextSendResult;
+  }
+
+  @override
+  Future<RsvpSendResult> remindRsvp(String eventId) async {
+    calls.add('remindRsvp');
+    _maybeFail();
+    rsvpDeliveryActions.add('remind');
+    return nextSendResult;
+  }
 }

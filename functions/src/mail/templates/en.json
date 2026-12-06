@@ -48,5 +48,17 @@
     "subject": "{{inviterName}} added you to their {{word.registration.one.lower}} for {{eventTitle}}",
     "text": "Hello {{name}},\n\n{{inviterName}} has invited you to be a linked adult of {{groupName}} for {{eventTitle}}. Once linked, you can see and change your {{word.group.one.lower}}'s {{word.registration.one.lower}}.\n\nOpen your invite here:\n\n{{link}}\n\nSign in with this email address to accept. The invite works until {{until}}.\n\nCrewPoint",
     "push": "{{inviterName}} invited you to {{groupName}} for {{eventTitle}}."
+  },
+  "rsvpInvitation": {
+    "subject": "You're invited: {{eventTitle}}",
+    "text": "Hello,\n\nYou're invited to {{eventTitle}} on {{date}}.\n\nPlease let us know who's coming. You can answer Yes, No or Maybe for each guest, with no account needed:\n\n{{link}}\n\nPlease answer {{closes}}. You can change your answers until then.\n\nCrewPoint",
+    "push": "You're invited to {{eventTitle}} on {{date}}.",
+    "button": "Answer the invitation"
+  },
+  "rsvpReminder": {
+    "subject": "Reminder: please answer for {{eventTitle}}",
+    "text": "Hello,\n\nWe haven't had your answer yet for {{eventTitle}} on {{date}}.\n\nPlease let us know who's coming, with no account needed:\n\n{{link}}\n\nPlease answer {{closes}}.\n\nCrewPoint",
+    "push": "Please answer for {{eventTitle}} on {{date}}.",
+    "button": "Answer the invitation"
   }
 }

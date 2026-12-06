@@ -18,7 +18,10 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/roles/role_views.dart'
     show AdminNote, AdminScaffold, NoAccessView;
 import 'package:crewpoint_app/app/features/participants/application/roster_filters.dart';
+import 'package:crewpoint_app/app/features/registration/application/rsvp_provider.dart';
 import 'package:crewpoint_app/app/features/registration/domain/committee.dart';
+import 'package:crewpoint_app/app/features/registration/domain/rsvp.dart'
+    show RsvpDelivery;
 import 'package:crewpoint_app/app/features/registration/presentation/event_page_screen.dart'
     show eventPageLink;
 import 'package:crewpoint_app/app/features/registration/presentation/widgets/registration_status.dart';
@@ -131,13 +134,61 @@ class _RegistrationSummaryScreenState
     return AdminScaffold(title: s.title, body: body);
   }
 
+  /// Personal links by delivery state (Req 13b, 64), each opening the
+  /// list filtered to it; left out when the event has none to make.
+  List<Widget> _links() {
+    final rsvp = context.strings.rsvp;
+    final cp = context.cp;
+    final list = ref.watch(rsvpLinkListProvider(widget.event.id)).value;
+    if (list == null || (list.groups.isEmpty && list.withoutLink == 0)) {
+      return const [];
+    }
+    final one = widget.event.words.one('group');
+    final other = widget.event.words.other('group');
+    final s = context.strings.committee;
+    void open([RsvpDelivery? state]) => context.push(
+      '$_base/registration/links${state == null ? '' : '?state=${state.name}'}',
+    );
+    return [
+      CpSectionHeader(title: rsvp.linksTitle),
+      CpCard(
+        child: CpRowGroup(
+          children: [
+            for (final state in RsvpDelivery.values)
+              CpListRow(
+                key: Key('$_k.links.${state.name}'),
+                leading: RsvpDeliveryIcon(state: state),
+                title: rsvp.delivery(state),
+                subtitle: s.countOf(list.count(state), one: one, other: other),
+                onTap: () => open(state),
+              ),
+            CpListRow(
+              key: const Key('$_k.links.all'),
+              leading: Icon(
+                CpIcons.inviteQr,
+                size: cp.sizes.iconMd,
+                color: cp.colors.textMuted,
+              ),
+              title: rsvp.linksSeeAll,
+              subtitle: list.withoutLink > 0
+                  ? rsvp.linksWithout(list.withoutLink)
+                  : null,
+              onTap: open,
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+
   Widget _page(RegistrationSummary v) {
     final s = context.strings.committee;
     final waitlist = context.strings.waitlist;
     final page = context.strings.eventPage;
     final cp = context.cp;
     final words = widget.event.words;
-    final group = words.other('group').toLowerCase();
+    final one = words.one('group');
+    final other = words.other('group');
     final locale = Localizations.localeOf(context).toLanguageTag();
     final muted = cp.type.bodyMedium.copyWith(color: cp.colors.textMuted);
     final deadline = v.deadline;
@@ -173,7 +224,11 @@ class _RegistrationSummaryScreenState
                         leading: RegistrationStatusIcon(status: status),
                         title: s.status(status),
                         subtitle: [
-                          s.countOf(v.count(status).groups, group),
+                          s.countOf(
+                            v.count(status).groups,
+                            one: one,
+                            other: other,
+                          ),
                           if (v.count(status).people case final people?)
                             s.people(people),
                         ].join(' · '),
@@ -192,10 +247,11 @@ class _RegistrationSummaryScreenState
                   ],
                 ),
               ),
+              ..._links(),
               CpSectionHeader(title: s.notConfirmedHeading),
               Text(
                 [
-                  s.countOf(notConfirmed.groups, group),
+                  s.countOf(notConfirmed.groups, one: one, other: other),
                   s.people(notConfirmed.people),
                 ].join(' · '),
                 key: const Key('$_k.notConfirmed'),
