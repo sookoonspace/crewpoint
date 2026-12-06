@@ -392,6 +392,7 @@ class _InviteAdultSheetState extends ConsumerState<InviteAdultSheet> {
     }
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final title = widget.view.titleIn(context.languageCode);
     setState(() {
       _busy = true;
       _error = null;
@@ -408,10 +409,7 @@ class _InviteAdultSheetState extends ConsumerState<InviteAdultSheet> {
       if (_byPhone) {
         await ref
             .read(shareSheetProvider)
-            .share(
-              text: s.inviteShareText(widget.view.title, sent.link),
-              subject: widget.view.title,
-            );
+            .share(text: s.inviteShareText(title, sent.link), subject: title);
       }
       messenger
         ..removeCurrentSnackBar()

@@ -212,7 +212,7 @@ class _EventDetails extends ConsumerWidget {
         Semantics(
           header: true,
           child: Text(
-            event.title,
+            event.titleIn(language),
             key: const Key('events.page.title'),
             style: cp.type.headlineSmall.copyWith(color: cp.colors.text),
           ),
@@ -288,12 +288,12 @@ class _EventDetails extends ConsumerWidget {
             ),
           ),
         ],
-        if (event.description.isNotEmpty) ...[
+        if (event.descriptionIn(language).isNotEmpty) ...[
           CpSectionHeader(title: strings.aboutHeading),
           CpCard(
             padding: EdgeInsets.all(cp.space.lg),
             child: Text(
-              event.description,
+              event.descriptionIn(language),
               style: cp.type.bodyLarge.copyWith(color: cp.colors.text),
             ),
           ),
@@ -366,7 +366,7 @@ class _EventDetails extends ConsumerWidget {
                     icon: CpIcons.actionShare,
                     onPressed: () => ref
                         .read(shareSheetProvider)
-                        .share(text: '${event.title}\n$link'),
+                        .share(text: '${event.titleIn(language)}\n$link'),
                   ),
                 ],
               ),

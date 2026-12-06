@@ -30,6 +30,8 @@ class _EditEventScreenState extends State<EditEventScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
+  late final TextEditingController _titleGuController;
+  late final TextEditingController _descriptionGuController;
   late DateTime? _startDate;
   late DateTime? _endDate;
   late EventStatus _status;
@@ -42,6 +44,12 @@ class _EditEventScreenState extends State<EditEventScreen> {
     _descriptionController = TextEditingController(
       text: widget.initial.description ?? '',
     );
+    _titleGuController = TextEditingController(
+      text: widget.initial.titleGu ?? '',
+    );
+    _descriptionGuController = TextEditingController(
+      text: widget.initial.descriptionGu ?? '',
+    );
     _startDate = widget.initial.displayStart;
     _endDate = widget.initial.displayEnd;
     _status = widget.initial.status;
@@ -51,6 +59,8 @@ class _EditEventScreenState extends State<EditEventScreen> {
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    _titleGuController.dispose();
+    _descriptionGuController.dispose();
     super.dispose();
   }
 
@@ -79,6 +89,9 @@ class _EditEventScreenState extends State<EditEventScreen> {
       description: _descriptionController.text.trim().isEmpty
           ? null
           : _descriptionController.text.trim(),
+      // Emptied boxes clear the Gujarati, so English shows (#254).
+      titleGu: _gujarati ? _titleGuController.text.trim() : null,
+      descriptionGu: _gujarati ? _descriptionGuController.text.trim() : null,
       startDate: start == null ? null : storedCalendarDate(start),
       endDate: end == null ? null : storedCalendarDate(end),
       dateOnly: true,
@@ -89,10 +102,15 @@ class _EditEventScreenState extends State<EditEventScreen> {
     widget.onSubmit?.call(updated);
   }
 
+  /// Whether the event is also in Gujarati, so its name and description
+  /// can be (#254).
+  bool get _gujarati => widget.initial.languages.contains('gu');
+
   @override
   Widget build(BuildContext context) {
     final cp = context.cp;
     final strings = context.strings.templates;
+    final inGujarati = context.strings.registrationSettings.inGujarati;
     final df = DateFormat.yMMMd();
     final navigator = Navigator.of(context);
 
@@ -157,6 +175,21 @@ class _EditEventScreenState extends State<EditEventScreen> {
               controller: _descriptionController,
               maxLines: 3,
             ),
+            if (_gujarati) ...[
+              CpTextField(
+                key: const Key('editEvent.title.gu'),
+                label: inGujarati(strings.titleLabel),
+                controller: _titleGuController,
+                validator: (value) =>
+                    (value?.length ?? 0) > 200 ? strings.titleTooLong : null,
+              ),
+              CpTextField(
+                key: const Key('editEvent.description.gu'),
+                label: inGujarati(strings.descriptionLabel),
+                controller: _descriptionGuController,
+                maxLines: 3,
+              ),
+            ],
           ]),
           card([
             dateField(

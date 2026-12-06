@@ -44,7 +44,7 @@ class RegistrationSignInGate extends ConsumerWidget {
     Widget frame(List<Widget> children) => Scaffold(
       backgroundColor: cp.colors.background,
       appBar: CpTopBar(
-        title: page.value?.title ?? '',
+        title: page.value?.titleIn(context.languageCode) ?? '',
         leadingTooltip: MaterialLocalizations.of(context).backButtonTooltip,
         onLeading: () => context.go('/e/$slug'),
       ),

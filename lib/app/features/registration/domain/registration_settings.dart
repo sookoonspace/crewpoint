@@ -30,6 +30,17 @@ class LocalText {
   int get hashCode => Object.hash(en, gu);
 }
 
+/// One of the event's texts in Gujarati from a view's `gu` map (#254),
+/// e.g. `gujaratiOf(data['gu'], 'title')`; null when it is not there.
+String? gujaratiOf(Object? gu, String key) {
+  final v = gu is Map ? gu[key] : null;
+  return v is String && v.trim().isNotEmpty ? v : null;
+}
+
+/// [en] or, in Gujarati, [gu] when there is one.
+String textIn(String language, String en, String? gu) =>
+    language == 'gu' && gu != null ? gu : en;
+
 /// A named, ordered part of the form, listing the event's questions (Req
 /// 16).
 @immutable

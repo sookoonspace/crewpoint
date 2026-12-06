@@ -32,6 +32,8 @@ class PublicEvent {
     this.slug = '',
     this.title = '',
     this.description = '',
+    this.titleGu,
+    this.descriptionGu,
     this.startDate,
     this.endDate,
     this.dateOnly = false,
@@ -60,6 +62,8 @@ class PublicEvent {
       slug: text(data['slug']),
       title: text(data['title']),
       description: text(data['description']),
+      titleGu: gujaratiOf(data['gu'], 'title'),
+      descriptionGu: gujaratiOf(data['gu'], 'description'),
       startDate: time(data['startDate']),
       endDate: time(data['endDate']),
       dateOnly: data['dateOnly'] == true,
@@ -92,6 +96,18 @@ class PublicEvent {
   final String slug;
   final String title;
   final String description;
+
+  /// The name and description in Gujarati, where the organizer gave them
+  /// (#254).
+  final String? titleGu;
+  final String? descriptionGu;
+
+  /// The name in [language] (`context.languageCode`).
+  String titleIn(String language) => textIn(language, title, titleGu);
+
+  /// The description in [language].
+  String descriptionIn(String language) =>
+      textIn(language, description, descriptionGu);
 
   /// Instants; with [dateOnly] they are calendar dates at midnight UTC.
   final DateTime? startDate;

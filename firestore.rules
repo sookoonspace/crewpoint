@@ -125,6 +125,19 @@ service cloud.firestore {
       return request.resource.data.get(field, null) == resource.data.get(field, null);
     }
 
+    // The event's name and description in Gujarati (#254): only
+    // `{gu: {title?, description?}}`, as text of a sensible length.
+    function validTranslations() {
+      let t = request.resource.data.get('translations', null);
+      let gu = t == null ? {} : t.get('gu', {});
+      return t == null
+        || (t is map && t.keys().hasOnly(['gu']) && gu is map
+            && gu.keys().hasOnly(['title', 'description'])
+            && (!('title' in gu) || (gu.title is string && gu.title.size() <= 200))
+            && (!('description' in gu)
+                || (gu.description is string && gu.description.size() <= 5000)));
+    }
+
     function isPositiveIntOrNull(field) {
       let value = request.resource.data.get(field, null);
       return value == null || (value is int && value > 0);
@@ -197,6 +210,7 @@ service cloud.firestore {
                 && request.resource.data.cover.updatedAt is timestamp))
         && isPositiveIntOrNull('capacity')
         && isPositiveIntOrNull('memberLimit')
+        && validTranslations()
         && (!('timeZone' in request.resource.data) || request.resource.data.timeZone is string)
         && (!('venues' in request.resource.data) || request.resource.data.venues is list)
         && (!('languages' in request.resource.data) || request.resource.data.languages is list)

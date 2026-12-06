@@ -224,6 +224,15 @@ class EventRepository {
       await docRef.update({
         'title': updated.title,
         'description': updated.description,
+        // An event in Gujarati also has its name and description in it
+        // (#254). Written only when changed, as an archived event allows a
+        // restore alone.
+        if (_translationsChanged(data['translations'], updated)) ...{
+          'translations.gu.title':
+              updated.translations['gu']?['title'] ?? FieldValue.delete(),
+          'translations.gu.description':
+              updated.translations['gu']?['description'] ?? FieldValue.delete(),
+        },
         'startDate': updated.startDate != null
             ? Timestamp.fromDate(updated.startDate!)
             : null,
@@ -239,6 +248,14 @@ class EventRepository {
       log('updateEvent failed', error: e, stackTrace: st, name: 'events');
       return false;
     }
+  }
+
+  static bool _translationsChanged(Object? stored, EventModel updated) {
+    final was = EventModel.parseTranslations(stored);
+    return was.titleGu !=
+            EventModel.parseTranslations(updated.translations).titleGu ||
+        was.descriptionGu !=
+            EventModel.parseTranslations(updated.translations).descriptionGu;
   }
 
   /// Saves what the settings screen edits. Currency goes through
@@ -388,6 +405,7 @@ class EventRepository {
         ),
         coverPath: Value(event.cover?.path),
         coverUpdatedAt: Value(event.cover?.updatedAt),
+        translations: Value(jsonEncode(event.translations)),
         createdAt: event.createdAt != null
             ? Value(event.createdAt!)
             : const Value.absent(),
@@ -431,6 +449,10 @@ class EventRepository {
     createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
     updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),
     cover: _parseCover(data['cover']),
+    titleGu: EventModel.parseTranslations(data['translations']).titleGu,
+    descriptionGu: EventModel.parseTranslations(
+      data['translations'],
+    ).descriptionGu,
   );
 
   static EventCover? _parseCover(Object? raw) {
@@ -478,6 +500,12 @@ class EventRepository {
             path: row.coverPath!,
             updatedAt: row.coverUpdatedAt!.toUtc(),
           ),
+    titleGu: EventModel.parseTranslations(
+      _decodeJson(row.translations),
+    ).titleGu,
+    descriptionGu: EventModel.parseTranslations(
+      _decodeJson(row.translations),
+    ).descriptionGu,
     viewerId: row.viewerId,
     myRoleIds: row.myRoleIds == null
         ? null

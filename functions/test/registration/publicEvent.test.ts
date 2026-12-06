@@ -50,6 +50,7 @@ describe('publicEventView', () => {
       slug: 'convention-2027',
       title: 'Convention 2027',
       description: 'Three days together in Chicago.',
+      gu: null,
       startDate: Date.UTC(2027, 6, 16),
       endDate: Date.UTC(2027, 6, 18),
       dateOnly: true,
