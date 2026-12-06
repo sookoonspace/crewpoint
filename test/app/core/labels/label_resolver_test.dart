@@ -62,6 +62,55 @@ void main() {
     });
   });
 
+  group('LabelResolver in Gujarati (Spec #233 Req 58)', () {
+    test('returns the Gujarati default with no label set', () {
+      const labels = LabelResolver({}, language: 'gu');
+      expect(labels.one('group'), 'જૂથ');
+      expect(labels.other('group'), 'જૂથો');
+      expect(labels.count('session', 2), '2 સત્રો');
+    });
+
+    test("the organizer's Gujarati word comes first", () {
+      const raw = {
+        'group': {
+          'one': 'Family',
+          'other': 'Families',
+          'gu': {'one': 'પરિવાર', 'other': 'પરિવારો'},
+        },
+      };
+      expect(
+        const LabelResolver(raw, language: 'gu').other('group'),
+        'પરિવારો',
+      );
+      // English screens keep the English word.
+      expect(const LabelResolver(raw).other('group'), 'Families');
+      expect(const LabelResolver(raw).customGujarati('group', 'one'), 'પરિવાર');
+    });
+
+    test("where Gujarati is missing, the organizer's English word shows", () {
+      const labels = LabelResolver({
+        'group': {
+          'one': 'Family',
+          'gu': {'one': ' '},
+        },
+      }, language: 'gu');
+      expect(labels.one('group'), 'Family');
+      expect(labels.other('group'), 'Family');
+    });
+
+    test('every default has both Gujarati forms', () {
+      for (final concept in LabelDefaults.current.concepts) {
+        for (final form in const ['one', 'other']) {
+          expect(
+            LabelDefaults.current.form(concept, form, language: 'gu'),
+            isNot(LabelDefaults.current.form(concept, form)),
+            reason: '$concept.$form',
+          );
+        }
+      }
+    });
+  });
+
   group('the shared defaults file', () {
     final file =
         jsonDecode(File(LabelDefaults.assetPath).readAsStringSync())

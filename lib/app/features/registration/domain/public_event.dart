@@ -114,6 +114,11 @@ class PublicEvent {
 
   LabelResolver get words => LabelResolver(labels);
 
+  /// The event's words in [language], for translated screens
+  /// (`context.languageCode`; Spec #233 Req 58).
+  LabelResolver wordsIn(String language) =>
+      LabelResolver(labels, language: language);
+
   /// Whether the page offers Register: open, and open to anyone with the
   /// link.
   bool get canRegister =>

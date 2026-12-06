@@ -38,11 +38,14 @@ export function languageOf(value: unknown): MailLanguage {
   return MAIL_LANGUAGES.includes(value as MailLanguage) ? value as MailLanguage : "en";
 }
 
-function wordPlaceholders(labels: Record<string, unknown> | undefined): Record<string, string> {
+function wordPlaceholders(
+  labels: Record<string, unknown> | undefined,
+  language: MailLanguage
+): Record<string, string> {
   const out: Record<string, string> = {};
   for (const concept of Object.keys(defaults) as (keyof typeof defaults)[]) {
     for (const form of ["one", "other"] as const) {
-      const word = resolveLabel(labels, concept, form);
+      const word = resolveLabel(labels, concept, form, language);
       out[`word.${concept}.${form}`] = word;
       out[`word.${concept}.${form}.lower`] = word.toLowerCase();
     }
@@ -82,7 +85,7 @@ export function renderEmail(args: {
   const moneyKey = Object.keys(args.data).find((k) => MONEY_KEY.test(k));
   if (moneyKey) throw new MailRenderError(`Emails carry no money amounts: ${moneyKey}`);
 
-  const values = {...wordPlaceholders(args.labels), ...args.data};
+  const values = {...wordPlaceholders(args.labels, language), ...args.data};
   const escaped = Object.fromEntries(
     Object.entries(values).map(([k, v]) => [k, escapeHtml(v)]));
   const subject = fill(chosen.subject, values);

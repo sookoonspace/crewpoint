@@ -90,6 +90,29 @@ Iterable<(String where, String en, String gu)> pairs() sync* {
       yield ('mail $name.$part', '${e[part]}', '${g[part]}');
     }
   }
+  // The event's words (Req 58): the defaults and each template's own.
+  Iterable<(String, String, String)> words(String where, Object? labels) sync* {
+    if (labels is! Map) return;
+    for (final MapEntry(key: concept, value: forms) in labels.entries) {
+      if (forms is! Map || forms['gu'] is! Map) continue;
+      final gu = forms['gu'] as Map;
+      for (final form in const ['one', 'other']) {
+        if (forms[form] != null && gu[form] != null) {
+          yield ('$where $concept.$form', '${forms[form]}', '${gu[form]}');
+        }
+      }
+    }
+  }
+
+  yield* words(
+    'label_defaults',
+    read('functions/src/shared/label_defaults.json'),
+  );
+  for (final file in Directory('assets/templates').listSync()) {
+    if (file is! File || !file.path.endsWith('.json')) continue;
+    final template = jsonDecode(file.readAsStringSync());
+    if (template is Map) yield* words(file.path, template['labels']);
+  }
 }
 
 void main() {

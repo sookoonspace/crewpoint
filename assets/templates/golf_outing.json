@@ -1,6 +1,6 @@
 {
   "id": "golf_outing",
-  "version": 2,
+  "version": 3,
   "name": {
     "en": "Golf outing"
   },
@@ -18,15 +18,27 @@
   "labels": {
     "group": {
       "one": "Foursome",
-      "other": "Foursomes"
+      "other": "Foursomes",
+      "gu": {
+        "one": "ફોરસમ",
+        "other": "ફોરસમ"
+      }
     },
     "session": {
       "one": "Round",
-      "other": "Rounds"
+      "other": "Rounds",
+      "gu": {
+        "one": "રાઉન્ડ",
+        "other": "રાઉન્ડ"
+      }
     },
     "registration": {
       "one": "Entry",
-      "other": "Entries"
+      "other": "Entries",
+      "gu": {
+        "one": "એન્ટ્રી",
+        "other": "એન્ટ્રીઓ"
+      }
     }
   },
   "settings": {

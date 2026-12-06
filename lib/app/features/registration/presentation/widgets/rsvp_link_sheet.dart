@@ -33,7 +33,7 @@ class RsvpLinkSheet extends ConsumerStatefulWidget {
   final String eventId;
   final String groupId;
 
-  /// The event's word for a group (`event.words.one('group')`).
+  /// The event's word for a group (`event.wordsIn(language).one('group')`).
   final String groupWord;
 
   /// For the text shared with the link.

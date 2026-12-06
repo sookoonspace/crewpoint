@@ -380,7 +380,9 @@ class _RegistrationSettingsScreenState
   ) async {
     final picked = await showCpSheet<String>(
       context: context,
-      title: s.addQuestionTitle(_event.words.one('customField')),
+      title: s.addQuestionTitle(
+        _event.wordsIn(context.languageCode).one('customField'),
+      ),
       builder: (sheet) => CpCard(
         child: CpRowGroup(
           children: [
@@ -568,7 +570,7 @@ class _RegistrationSettingsScreenState
   @override
   Widget build(BuildContext context) {
     final s = context.strings.registrationSettings;
-    final words = _event.words;
+    final words = _event.wordsIn(context.languageCode);
     final me = ref.watch(currentUserIdProvider) ?? '';
     final title = words.one('registration');
 
@@ -937,7 +939,9 @@ class _RegistrationSettingsScreenState
                 : null,
           ),
           AdminNote(
-            _draft.has(RegistrationBlock.waivers) ? s.waiversHelp : s.waiversOff,
+            _draft.has(RegistrationBlock.waivers)
+                ? s.waiversHelp
+                : s.waiversOff,
           ),
           _WaiverList(event: _event, enabled: enabled),
           CpSectionHeader(

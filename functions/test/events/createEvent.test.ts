@@ -182,8 +182,10 @@ describe('createEvent from a template (Req 62, 63a, 38a)', () => {
     await call('me', input({templateId: 'convention'}));
     const saved = (await eventDoc()).data()!;
     expect(saved.templateId).toBe('convention');
-    expect(saved.templateVersion).toBe(3);
-    expect(saved.labels.group).toEqual({one: 'Family', other: 'Families'});
+    expect(saved.templateVersion).toBe(4);
+    expect(saved.labels.group).toEqual({
+      one: 'Family', other: 'Families', gu: {one: 'પરિવાર', other: 'પરિવારો'},
+    });
     expect(saved.settings.attendancePolicy).toBe('arrivalToDeparture');
     expect(saved.settings.expenseAccess).toEqual({mode: 'selected', roleIds: [], uids: []});
     expect(saved.settings.categories.map((c: {id: string}) => c.id)).toEqual(['child', 'adult']);
@@ -220,7 +222,9 @@ describe('createEvent from a template (Req 62, 63a, 38a)', () => {
     await call('me', input({templateId: 'party'}));
     const before = (await eventDoc()).data()!;
     // The event holds its own copy; nothing points back to the file.
-    expect(before.labels).toEqual({registration: {one: 'RSVP', other: 'RSVPs'}});
+    expect(before.labels).toEqual({registration: {
+      one: 'RSVP', other: 'RSVPs', gu: {one: 'આમંત્રણનો જવાબ', other: 'આમંત્રણના જવાબ'},
+    }});
     expect(before.settings.categories).toHaveLength(2);
     const fields = await db().collection('events/evt/fields').get();
     expect(fields.size).toBe(1);

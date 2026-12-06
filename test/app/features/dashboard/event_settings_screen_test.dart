@@ -247,9 +247,7 @@ void main() {
   });
 
   group('registration (#239)', () {
-    testWidgets('shows who can register and opens its screen', (
-      tester,
-    ) async {
+    testWidgets('shows who can register and opens its screen', (tester) async {
       await pump(
         tester,
         event: const EventModel(
@@ -656,6 +654,52 @@ void main() {
       await tester.ensureVisible(find.byKey(_key('save')));
       await save(tester);
       expect((await stored())['labels'], isEmpty);
+    });
+
+    testWidgets('Gujarati boxes show only when the event offers Gujarati, and '
+        'save under gu (Spec #233 Req 58)', (tester) async {
+      await pump(tester);
+      await openLabels(tester);
+      expect(find.byKey(_key('label.group.gu.one')), findsNothing);
+      await tester.ensureVisible(find.byKey(_key('languages')));
+      await tester.enterText(find.byKey(_key('languages')), 'gu, en');
+      await tester.pump();
+      expect(find.text('One, in Gujarati: જૂથ'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(_key('label.group.gu.one')));
+      await tester.enterText(find.byKey(_key('label.group.one')), 'Family');
+      await tester.enterText(find.byKey(_key('label.group.gu.one')), 'પરિવાર');
+      await tester.enterText(
+        find.byKey(_key('label.session.gu.other')),
+        'કાર્યક્રમો',
+      );
+      await tester.ensureVisible(find.byKey(_key('save')));
+      await save(tester);
+      expect((await stored())['labels'], {
+        'group': {
+          'one': 'Family',
+          'gu': {'one': 'પરિવાર'},
+        },
+        'session': {
+          'gu': {'other': 'કાર્યક્રમો'},
+        },
+      });
+    });
+
+    testWidgets('a saved Gujarati word shows in its box', (tester) async {
+      await pump(
+        tester,
+        event: _event.copyWith(
+          languages: const ['gu', 'en'],
+          labels: const {
+            'group': {
+              'one': 'Family',
+              'gu': {'one': 'પરિવાર'},
+            },
+          },
+        ),
+      );
+      await openLabels(tester);
+      expect(find.text('પરિવાર'), findsOneWidget);
     });
 
     testWidgets('leaving without saving asks first', (tester) async {

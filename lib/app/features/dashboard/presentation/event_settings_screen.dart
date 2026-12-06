@@ -152,10 +152,14 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
     };
     _labels = {
       for (final concept in LabelDefaults.current.concepts)
-        for (final form in const ['one', 'other'])
+        for (final form in const ['one', 'other']) ...{
           '$concept.$form': _tracked(
             event.words.customForm(concept, form) ?? '',
           ),
+          '$concept.gu.$form': _tracked(
+            event.words.customGujarati(concept, form) ?? '',
+          ),
+        },
     };
   }
 
@@ -208,16 +212,23 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
 
   /// Only what the organizer typed. Empty boxes keep the default, so a default
   /// that later improves still reaches this event.
-  Map<String, dynamic> _enteredLabels() => {
-    for (final concept in LabelDefaults.current.concepts)
-      if (_labels['$concept.one']!.text.trim().isNotEmpty ||
-          _labels['$concept.other']!.text.trim().isNotEmpty)
-        concept: {
-          for (final form in const ['one', 'other'])
-            if (_labels['$concept.$form']!.text.trim().isNotEmpty)
-              form: _labels['$concept.$form']!.text.trim(),
-        },
-  };
+  /// A word is `{one, other, gu: {one, other}}`, each part only when typed.
+  Map<String, dynamic> _enteredLabels() {
+    Map<String, String> typed(String prefix) => {
+      for (final form in const ['one', 'other'])
+        if (_labels['$prefix.$form']!.text.trim().isNotEmpty)
+          form: _labels['$prefix.$form']!.text.trim(),
+    };
+    return {
+      for (final concept in LabelDefaults.current.concepts)
+        if ({
+              ...typed(concept),
+              if (typed('$concept.gu').isNotEmpty) 'gu': typed('$concept.gu'),
+            }
+            case final word when word.isNotEmpty)
+          concept: word,
+    };
+  }
 
   static String? _orNull(TextEditingController box) =>
       box.text.trim().isEmpty ? null : box.text.trim();
@@ -783,16 +794,38 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                           cp.space.lg,
                         ),
                         children: [
-                          for (final concept in LabelDefaults.current.concepts)
-                            Padding(
-                              padding: EdgeInsets.only(top: cp.space.md),
-                              child: _LabelFields(
-                                concept: concept,
-                                enabled: !_archived,
-                                one: _labels['$concept.one']!,
-                                other: _labels['$concept.other']!,
-                              ),
-                            ),
+                          ValueListenableBuilder(
+                            valueListenable: _languages,
+                            builder: (context, languages, _) {
+                              final gujarati = _parseLanguages(
+                                languages.text,
+                              ).contains('gu');
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (final concept
+                                      in LabelDefaults.current.concepts)
+                                    Padding(
+                                      padding: EdgeInsets.only(
+                                        top: cp.space.md,
+                                      ),
+                                      child: _LabelFields(
+                                        concept: concept,
+                                        enabled: !_archived,
+                                        one: _labels['$concept.one']!,
+                                        other: _labels['$concept.other']!,
+                                        gujaratiOne: gujarati
+                                            ? _labels['$concept.gu.one']
+                                            : null,
+                                        gujaratiOther: gujarati
+                                            ? _labels['$concept.gu.other']
+                                            : null,
+                                      ),
+                                    ),
+                                ],
+                              );
+                            },
+                          ),
                         ],
                       ),
                     ),
@@ -878,12 +911,18 @@ class _LabelFields extends StatelessWidget {
     required this.enabled,
     required this.one,
     required this.other,
+    this.gujaratiOne,
+    this.gujaratiOther,
   });
 
   final String concept;
   final bool enabled;
   final TextEditingController one;
   final TextEditingController other;
+
+  /// The Gujarati boxes, when the event offers Gujarati (Spec #233 Req 58).
+  final TextEditingController? gujaratiOne;
+  final TextEditingController? gujaratiOther;
 
   @override
   Widget build(BuildContext context) {
@@ -906,6 +945,24 @@ class _LabelFields extends StatelessWidget {
           enabled: enabled,
           controller: other,
         ),
+        if (gujaratiOne case final box?)
+          CpTextField(
+            fieldKey: Key('events.settings.label.$concept.gu.one'),
+            label: strings.settingsLabelGujaratiOne(
+              defaults.form(concept, 'one', language: 'gu'),
+            ),
+            enabled: enabled,
+            controller: box,
+          ),
+        if (gujaratiOther case final box?)
+          CpTextField(
+            fieldKey: Key('events.settings.label.$concept.gu.other'),
+            label: strings.settingsLabelGujaratiOther(
+              defaults.form(concept, 'other', language: 'gu'),
+            ),
+            enabled: enabled,
+            controller: box,
+          ),
       ],
     );
   }

@@ -293,6 +293,33 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('Spec #233 Req 58: in Gujarati the event\'s Gujarati word fills '
+      'the sentence, else the Gujarati default', (tester) async {
+    PublicEvent invited(Map<String, dynamic> labels) => PublicEvent(
+      state: PublicEventState.open,
+      slug: slug,
+      title: 'Shah wedding',
+      labels: labels,
+    );
+    await open(
+      tester,
+      locale: const Locale('gu'),
+      page: invited(const {
+        'group': {
+          'one': 'Guest party',
+          'gu': {'one': 'મહેમાન પરિવાર'},
+        },
+      }),
+    );
+    expect(find.textContaining('તમારા મહેમાન પરિવારને'), findsOneWidget);
+    expect(find.textContaining('guest party'), findsNothing);
+    await finish(tester);
+
+    await open(tester, locale: const Locale('gu'), page: invited(const {}));
+    expect(find.textContaining('તમારા જૂથને'), findsOneWidget);
+    await finish(tester);
+  });
+
   testWidgets('Req 13a too many opens: "Please try again in a few minutes"', (
     tester,
   ) async {

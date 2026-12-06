@@ -104,9 +104,7 @@ class EventCover {
 
   @override
   bool operator ==(Object other) =>
-      other is EventCover &&
-      other.path == path &&
-      other.updatedAt == updatedAt;
+      other is EventCover && other.path == path && other.updatedAt == updatedAt;
 
   @override
   int get hashCode => Object.hash(path, updatedAt);
@@ -213,6 +211,11 @@ class EventModel {
 
   /// This event's words for each concept.
   LabelResolver get words => LabelResolver(labels);
+
+  /// The event's words in [language], for translated screens
+  /// (`context.languageCode`; Spec #233 Req 58).
+  LabelResolver wordsIn(String language) =>
+      LabelResolver(labels, language: language);
 
   /// [displayType] with a capital letter, or null when there is none.
   String? get typeLabel {

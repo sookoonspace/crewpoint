@@ -113,7 +113,7 @@ class GroupAdultsSection extends ConsumerWidget {
     final s = context.strings.myRegistration;
     final cp = context.cp;
     final r = view.registration!;
-    final group = view.words.one('group').toLowerCase();
+    final group = view.wordsIn(context.languageCode).one('group').toLowerCase();
     final locale = Localizations.localeOf(context).toLanguageTag();
     final invitable = [
       for (final p in r.people)

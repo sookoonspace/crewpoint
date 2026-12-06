@@ -143,8 +143,8 @@ class _RegistrationSummaryScreenState
     if (list == null || (list.groups.isEmpty && list.withoutLink == 0)) {
       return const [];
     }
-    final one = widget.event.words.one('group');
-    final other = widget.event.words.other('group');
+    final one = widget.event.wordsIn(context.languageCode).one('group');
+    final other = widget.event.wordsIn(context.languageCode).other('group');
     final s = context.strings.committee;
     void open([RsvpDelivery? state]) => context.push(
       '$_base/registration/links${state == null ? '' : '?state=${state.name}'}',
@@ -186,7 +186,7 @@ class _RegistrationSummaryScreenState
     final waitlist = context.strings.waitlist;
     final page = context.strings.eventPage;
     final cp = context.cp;
-    final words = widget.event.words;
+    final words = widget.event.wordsIn(context.languageCode);
     final one = words.one('group');
     final other = words.other('group');
     final locale = Localizations.localeOf(context).toLanguageTag();

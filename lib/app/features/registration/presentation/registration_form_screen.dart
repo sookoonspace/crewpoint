@@ -542,7 +542,7 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
   }
 
   String _groupWord(BuildContext context) =>
-      LabelResolver(_spec.labels).one('group');
+      LabelResolver(_spec.labels, language: context.languageCode).one('group');
 
   /// A person's name, or "Person N" while it is empty.
   String _personName(BuildContext context, int i) {
