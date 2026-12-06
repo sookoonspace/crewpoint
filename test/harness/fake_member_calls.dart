@@ -790,7 +790,11 @@ class FakeMemberCalls implements MemberCalls {
     final event = await _event(eventId).get();
     final slug =
         ((event.data()?['settings'] as Map?)?['registration'] as Map?)?['slug'];
-    // The whole map is replaced, so a cleared condition goes.
+    // The whole map is replaced, so a cleared condition or text goes. The
+    // fake merges a map written to a dotted path, so clear it first.
+    await _event(
+      eventId,
+    ).update({'settings.registration': FieldValue.delete()});
     await _event(eventId).update({
       'settings.registration': {...settings.toCallMap(), 'slug': slug},
       'capacity': capacity,

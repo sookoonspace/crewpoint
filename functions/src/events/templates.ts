@@ -9,6 +9,7 @@
  * Event-specific words live only in these files (Req 2).
  */
 import {readFileSync} from "fs";
+import {fieldGujarati} from "../registration/fieldText";
 import {join} from "path";
 import labelDefaults from "../shared/label_defaults.json";
 import {PERMISSIONS, PRESET_ROLES} from "./permissions";
@@ -25,6 +26,8 @@ export interface TemplateField {
   scope: string;
   visibility: string;
   order: number;
+  /** The question and its choices in Gujarati (Spec #233 Req 58). */
+  gu?: {label?: string; options?: string[]};
 }
 
 export interface EventTemplate {
@@ -188,6 +191,7 @@ export function templateFromEvent({id, name, event, fields, roles}: {
     fields: fields.map((f) => ({
       id: f.id, label: f.label, type: f.type, options: f.options ?? [],
       required: f.required === true, scope: f.scope, visibility: f.visibility, order: f.order ?? 0,
+      ...(fieldGujarati(f.gu) ? {gu: fieldGujarati(f.gu)!} : {}),
     })),
     roles: Object.fromEntries(
       Object.entries(roles)

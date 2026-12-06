@@ -215,6 +215,8 @@ class _FieldEditorSheetState extends ConsumerState<FieldEditorSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _label;
   late final TextEditingController _options;
+  late final TextEditingController _labelGu;
+  late final TextEditingController _optionsGu;
   late FieldType _type;
   late bool _required;
   late FieldScope _scope;
@@ -230,6 +232,10 @@ class _FieldEditorSheetState extends ConsumerState<FieldEditorSheet> {
     _id = f?.id ?? newGroupId();
     _label = TextEditingController(text: f?.label ?? '');
     _options = TextEditingController(text: (f?.options ?? const []).join('\n'));
+    _labelGu = TextEditingController(text: f?.labelGu ?? '');
+    _optionsGu = TextEditingController(
+      text: (f?.optionsGu ?? const []).join('\n'),
+    );
     _type = f?.type ?? FieldType.text;
     _required = f?.required ?? false;
     _scope = f?.scope ?? FieldScope.participant;
@@ -240,6 +246,8 @@ class _FieldEditorSheetState extends ConsumerState<FieldEditorSheet> {
   void dispose() {
     _label.dispose();
     _options.dispose();
+    _labelGu.dispose();
+    _optionsGu.dispose();
     super.dispose();
   }
 
@@ -250,6 +258,19 @@ class _FieldEditorSheetState extends ConsumerState<FieldEditorSheet> {
     for (final line in _options.text.split('\n'))
       if (line.trim().isNotEmpty) line.trim(),
   }.toList();
+
+  /// Gujarati boxes show when the event offers Gujarati (Req 58).
+  bool get _gujarati => widget.event.languages.contains('gu');
+
+  /// The Gujarati choices by line, trailing empty lines dropped, so a
+  /// blank line keeps the English for that choice.
+  List<String> get _optionListGu {
+    final lines = [for (final l in _optionsGu.text.split('\n')) l.trim()];
+    while (lines.isNotEmpty && lines.last.isEmpty) {
+      lines.removeLast();
+    }
+    return lines;
+  }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -274,6 +295,10 @@ class _FieldEditorSheetState extends ConsumerState<FieldEditorSheet> {
               scope: _scope,
               visibility: _visibility,
               order: widget.field?.order ?? widget.nextOrder,
+              labelGu: _labelGu.text.trim().isEmpty
+                  ? null
+                  : _labelGu.text.trim(),
+              optionsGu: _hasOptions ? _optionListGu : const [],
             ),
           );
       messenger.showSnackBar(SnackBar(content: Text(strings.saved)));
@@ -369,6 +394,16 @@ class _FieldEditorSheetState extends ConsumerState<FieldEditorSheet> {
               return null;
             },
           ),
+          if (_gujarati)
+            CpTextField(
+              fieldKey: const Key('fields.editor.label.gu'),
+              label: strings.labelGujarati,
+              controller: _labelGu,
+              enabled: !_busy,
+              validator: (v) => (v?.trim().length ?? 0) > 80
+                  ? context.strings.people.nameTooLong(80)
+                  : null,
+            ),
           CpSelectField(
             fieldKey: const Key('fields.editor.type'),
             label: strings.typeLabel,
@@ -387,6 +422,19 @@ class _FieldEditorSheetState extends ConsumerState<FieldEditorSheet> {
               keyboardType: TextInputType.multiline,
               validator: (_) =>
                   _optionList.isEmpty ? strings.optionsRequired : null,
+            ),
+          if (_hasOptions && _gujarati)
+            CpTextField(
+              fieldKey: const Key('fields.editor.options.gu'),
+              label: strings.optionsGujarati,
+              help: strings.optionsGujaratiHelp,
+              controller: _optionsGu,
+              enabled: !_busy,
+              maxLines: 6,
+              keyboardType: TextInputType.multiline,
+              validator: (_) => _optionListGu.length > _optionList.length
+                  ? strings.optionsGujaratiTooMany
+                  : null,
             ),
           CpSwitchRow(
             key: const Key('fields.editor.required'),

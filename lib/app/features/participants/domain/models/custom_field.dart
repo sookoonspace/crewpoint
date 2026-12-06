@@ -24,6 +24,8 @@ class CustomField {
     this.scope = FieldScope.participant,
     this.visibility = FieldVisibility.standard,
     this.order = 0,
+    this.labelGu,
+    this.optionsGu = const [],
   });
 
   factory CustomField.fromFirestore(String id, Map<String, dynamic> data) {
@@ -45,6 +47,17 @@ class CustomField {
         FieldVisibility.standard,
       ),
       order: (data['order'] as num?)?.toInt() ?? 0,
+      labelGu: switch (data['gu']) {
+        {'label': final String label} when label.trim().isNotEmpty =>
+          label.trim(),
+        _ => null,
+      },
+      optionsGu: switch (data['gu']) {
+        {'options': final List<Object?> options} => [
+          for (final o in options) o is String ? o.trim() : '',
+        ],
+        _ => const [],
+      },
     );
   }
 
@@ -57,6 +70,26 @@ class CustomField {
   final FieldVisibility visibility;
   final int order;
 
+  /// The question in Gujarati (Spec #233 Req 58), or null for English only.
+  final String? labelGu;
+
+  /// Each answer choice in Gujarati, by position in [options]; an empty or
+  /// missing one shows the English. Answers keep the English choice, so
+  /// filters and counts never depend on the language.
+  final List<String> optionsGu;
+
+  /// The question in [language], English where Gujarati is missing.
+  String labelIn(String language) =>
+      language == 'gu' && labelGu != null ? labelGu! : label;
+
+  /// How to show the choice [value] in [language].
+  String optionIn(String value, String language) {
+    if (language != 'gu') return value;
+    final at = options.indexOf(value);
+    final gu = at >= 0 && at < optionsGu.length ? optionsGu[at] : '';
+    return gu.isEmpty ? value : gu;
+  }
+
   bool get isPrivate => visibility == FieldVisibility.private;
 
   CustomField copyWith({
@@ -67,6 +100,9 @@ class CustomField {
     FieldScope? scope,
     FieldVisibility? visibility,
     int? order,
+    String? labelGu,
+    bool clearLabelGu = false,
+    List<String>? optionsGu,
   }) => CustomField(
     id: id,
     label: label ?? this.label,
@@ -76,6 +112,8 @@ class CustomField {
     scope: scope ?? this.scope,
     visibility: visibility ?? this.visibility,
     order: order ?? this.order,
+    labelGu: clearLabelGu ? null : labelGu ?? this.labelGu,
+    optionsGu: optionsGu ?? this.optionsGu,
   );
 
   bool get hasOptions =>
@@ -93,7 +131,21 @@ class CustomField {
     'scope': scope.name,
     'visibility': visibility.name,
     'order': order,
+    'gu': ?_gujarati,
   };
+
+  /// `{label, options}` when any Gujarati was typed, trailing empty choices
+  /// dropped.
+  Map<String, Object>? get _gujarati {
+    final choices = hasOptions
+        ? optionsGu.take(options.length).toList()
+        : const <String>[];
+    while (choices.isNotEmpty && choices.last.isEmpty) {
+      choices.removeLast();
+    }
+    if (labelGu == null && choices.isEmpty) return null;
+    return {'label': ?labelGu, if (choices.isNotEmpty) 'options': choices};
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -105,7 +157,9 @@ class CustomField {
       other.required == required &&
       other.scope == scope &&
       other.visibility == visibility &&
-      other.order == order;
+      other.order == order &&
+      other.labelGu == labelGu &&
+      listEquals(other.optionsGu, optionsGu);
 
   @override
   int get hashCode => Object.hash(
@@ -117,6 +171,8 @@ class CustomField {
     scope,
     visibility,
     order,
+    labelGu,
+    Object.hashAll(optionsGu),
   );
 }
 

@@ -59,8 +59,15 @@ class _RegistrationSettingsScreenState
   final _contactLine = TextEditingController();
   final _afterNote = TextEditingController();
   final _laterNote = TextEditingController();
+  // The same texts in Gujarati (Spec #233 Req 58), shown when the event
+  // offers Gujarati; where one is empty, the English shows.
+  final _includedGu = TextEditingController();
+  final _contactLineGu = TextEditingController();
+  final _afterNoteGu = TextEditingController();
+  final _laterNoteGu = TextEditingController();
   final _slug = TextEditingController();
   final Map<String, TextEditingController> _sectionNames = {};
+  final Map<String, TextEditingController> _sectionNamesGu = {};
 
   String? _slugSaved;
   bool _slugBusy = false;
@@ -83,6 +90,10 @@ class _RegistrationSettingsScreenState
       _contactLine,
       _afterNote,
       _laterNote,
+      _includedGu,
+      _contactLineGu,
+      _afterNoteGu,
+      _laterNoteGu,
       _slug,
     ]) {
       c.addListener(_changed);
@@ -99,8 +110,13 @@ class _RegistrationSettingsScreenState
       _contactLine,
       _afterNote,
       _laterNote,
+      _includedGu,
+      _contactLineGu,
+      _afterNoteGu,
+      _laterNoteGu,
       _slug,
       ..._sectionNames.values,
+      ..._sectionNamesGu.values,
     ]) {
       c.dispose();
     }
@@ -127,10 +143,15 @@ class _RegistrationSettingsScreenState
     _contactLine.text = settings.contactLine?.en ?? '';
     _afterNote.text = settings.afterNote?.en ?? '';
     _laterNote.text = settings.laterNote?.en ?? '';
+    _includedGu.text = settings.included?.gu ?? '';
+    _contactLineGu.text = settings.contactLine?.gu ?? '';
+    _afterNoteGu.text = settings.afterNote?.gu ?? '';
+    _laterNoteGu.text = settings.laterNote?.gu ?? '';
     _slugSaved = settings.slug;
     _slug.text = settings.slug ?? '';
     for (final s in settings.sections) {
       _nameController(s.id, s.name.en);
+      _nameControllerGu(s.id, s.name.gu ?? '');
     }
   }
 
@@ -140,16 +161,30 @@ class _RegistrationSettingsScreenState
         () => TextEditingController(text: text)..addListener(_changed),
       );
 
+  TextEditingController _nameControllerGu(String id, String text) =>
+      _sectionNamesGu.putIfAbsent(
+        id,
+        () => TextEditingController(text: text)..addListener(_changed),
+      );
+
+  /// Gujarati boxes show when the event offers Gujarati (Req 58).
+  bool get _gujarati => _event.languages.contains('gu');
+
+  static String? _orNull(TextEditingController c) =>
+      c.text.trim().isEmpty ? null : c.text.trim();
+
   int? _number(TextEditingController c) => int.tryParse(c.text.trim());
 
-  LocalText? _text(TextEditingController c, LocalText? before) {
+  /// English is required; Gujarati alone is dropped, as the server needs
+  /// the English that shows where Gujarati is missing.
+  LocalText? _text(TextEditingController c, TextEditingController gu) {
     final en = c.text.trim();
-    return en.isEmpty ? null : LocalText(en, gu: before?.gu);
+    return en.isEmpty ? null : LocalText(en, gu: _orNull(gu));
   }
 
   /// The settings as the screen shows them now.
   RegistrationSettings get _current {
-    final later = _text(_laterNote, _draft.laterNote);
+    final later = _text(_laterNote, _laterNoteGu);
     return RegistrationSettings(
       mode: _draft.mode,
       deadline: _draft.deadline,
@@ -160,15 +195,18 @@ class _RegistrationSettingsScreenState
           s.copyWith(
             name: LocalText(
               _sectionNames[s.id]?.text.trim() ?? s.name.en,
-              gu: s.name.gu,
+              gu: switch (_sectionNamesGu[s.id]) {
+                final box? => _orNull(box),
+                null => s.name.gu,
+              },
             ),
           ),
       ],
       blocks: _draft.blocks,
       conditions: _draft.conditions,
-      included: _text(_included, _draft.included),
-      contactLine: _text(_contactLine, _draft.contactLine),
-      afterNote: _text(_afterNote, _draft.afterNote),
+      included: _text(_included, _includedGu),
+      contactLine: _text(_contactLine, _contactLineGu),
+      afterNote: _text(_afterNote, _afterNoteGu),
       laterNote: later,
       laterNoteFrom: later == null ? null : _draft.laterNoteFrom,
       registrationRoleId: _draft.registrationRoleId,
@@ -749,6 +787,15 @@ class _RegistrationSettingsScreenState
               maxLines: 4,
               keyboardType: TextInputType.multiline,
             ),
+            if (_gujarati)
+              CpTextField(
+                fieldKey: const Key('registration.settings.included.gu'),
+                label: s.inGujarati(s.included),
+                controller: _includedGu,
+                enabled: enabled,
+                maxLines: 4,
+                keyboardType: TextInputType.multiline,
+              ),
             CpTextField(
               fieldKey: const Key('registration.settings.contactLine'),
               label: s.contactLine,
@@ -758,6 +805,15 @@ class _RegistrationSettingsScreenState
               maxLines: 2,
               keyboardType: TextInputType.multiline,
             ),
+            if (_gujarati)
+              CpTextField(
+                fieldKey: const Key('registration.settings.contactLine.gu'),
+                label: s.inGujarati(s.contactLine),
+                controller: _contactLineGu,
+                enabled: enabled,
+                maxLines: 2,
+                keyboardType: TextInputType.multiline,
+              ),
             CpTextField(
               fieldKey: const Key('registration.settings.capacity'),
               label: s.capacity,
@@ -972,6 +1028,9 @@ class _RegistrationSettingsScreenState
               key: Key('registration.settings.section.${section.id}'),
               section: section,
               nameController: _nameController(section.id, section.name.en),
+              gujaratiNameController: _gujarati
+                  ? _nameControllerGu(section.id, section.name.gu ?? '')
+                  : null,
               nameError:
                   _tried &&
                       (_sectionNames[section.id]?.text.trim().isEmpty ?? false)
@@ -1029,6 +1088,15 @@ class _RegistrationSettingsScreenState
               maxLines: 6,
               keyboardType: TextInputType.multiline,
             ),
+            if (_gujarati)
+              CpTextField(
+                fieldKey: const Key('registration.settings.afterNote.gu'),
+                label: s.inGujarati(s.note),
+                controller: _afterNoteGu,
+                enabled: enabled,
+                maxLines: 6,
+                keyboardType: TextInputType.multiline,
+              ),
             CpDateField(
               fieldKey: const Key('registration.settings.laterNoteFrom'),
               clearKey: const Key('registration.settings.laterNoteFrom.clear'),
@@ -1063,6 +1131,15 @@ class _RegistrationSettingsScreenState
               maxLines: 6,
               keyboardType: TextInputType.multiline,
             ),
+            if (_gujarati)
+              CpTextField(
+                fieldKey: const Key('registration.settings.laterNote.gu'),
+                label: s.inGujarati(s.laterNote),
+                controller: _laterNoteGu,
+                enabled: enabled,
+                maxLines: 6,
+                keyboardType: TextInputType.multiline,
+              ),
           ]),
           if (_error != null)
             KeyedSubtree(
@@ -1160,6 +1237,7 @@ class _SectionCard extends StatelessWidget {
     super.key,
     required this.section,
     required this.nameController,
+    this.gujaratiNameController,
     required this.nameError,
     required this.enabled,
     required this.isFirst,
@@ -1178,6 +1256,9 @@ class _SectionCard extends StatelessWidget {
 
   final RegistrationSection section;
   final TextEditingController nameController;
+
+  /// The name in Gujarati, when the event offers Gujarati (Req 58).
+  final TextEditingController? gujaratiNameController;
   final String? nameError;
   final bool enabled;
   final bool isFirst;
@@ -1272,6 +1353,13 @@ class _SectionCard extends StatelessWidget {
               ),
             ],
           ),
+          if (gujaratiNameController case final box?)
+            CpTextField(
+              fieldKey: Key('$prefix.name.gu'),
+              label: strings.inGujarati(strings.sectionName),
+              controller: box,
+              enabled: enabled,
+            ),
           if (questions.isEmpty)
             Text(
               strings.sectionEmpty(fieldWord),

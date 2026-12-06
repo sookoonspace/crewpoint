@@ -394,6 +394,7 @@ class _RsvpScreenState extends ConsumerState<RsvpScreen> {
               children: [
                 for (final q in view.groupFields)
                   AnswerInput(
+                    language: context.languageCode,
                     key: Key('$_k.group.${q.id}'),
                     field: q,
                     value: draft.groupAnswers[q.id],
@@ -515,6 +516,7 @@ class _GuestCard extends StatelessWidget {
           if (draft.asked(guest.id))
             for (final q in draft.questionsFor(view, guest.id))
               AnswerInput(
+                language: context.languageCode,
                 key: Key('$_k.guest.${guest.id}.${q.id}'),
                 field: q,
                 value: draft.people[guest.id]?[q.id],
@@ -597,6 +599,7 @@ class _ExtraCardState extends State<_ExtraCard> {
             extraIndex: i,
           ))
             AnswerInput(
+              language: context.languageCode,
               key: Key('$_k.extra.$i.${q.id}'),
               field: q,
               value: extra.answers[q.id],

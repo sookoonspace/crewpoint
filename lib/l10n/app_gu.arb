@@ -702,5 +702,15 @@
   "rsvpCsvEmail": "ઇમેઇલ",
   "rsvpCsvPhone": "ફોન",
   "rsvpCsvLink": "લિંક",
-  "rsvpCsvStatus": "સ્થિતિ"
+  "rsvpCsvStatus": "સ્થિતિ",
+  "regSettingsInGujarati": "{label} ગુજરાતીમાં",
+  "answerRequired": "જરૂરી",
+  "answerYes": "હા",
+  "answerNo": "ના",
+  "answerEnter": "જવાબ લખો.",
+  "answerChoose": "જવાબ પસંદ કરો.",
+  "answerTooLong": "500 અક્ષર કે તેથી ઓછા વાપરો.",
+  "answerWrong": "આ જવાબ આ પ્રશ્નને બંધબેસતો નથી.",
+  "authContinueGoogle": "Google સાથે આગળ વધો",
+  "authContinueApple": "Apple સાથે આગળ વધો"
 }

@@ -3434,5 +3434,50 @@
   "rsvpCsvStatus": "Status",
   "@rsvpCsvStatus": {
     "description": "CSV column."
+  },
+  "regSettingsInGujarati": "{label} in Gujarati",
+  "@regSettingsInGujarati": {
+    "description": "The Gujarati box beside an organizer's text; where it is empty, the English shows.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "answerRequired": "required",
+  "@answerRequired": {
+    "description": "Beside a question that must be answered."
+  },
+  "answerYes": "Yes",
+  "@answerYes": {
+    "description": "A yes/no question's yes."
+  },
+  "answerNo": "No",
+  "@answerNo": {
+    "description": "A yes/no question's no."
+  },
+  "answerEnter": "Enter an answer.",
+  "@answerEnter": {
+    "description": "A required typed question left empty."
+  },
+  "answerChoose": "Choose an answer.",
+  "@answerChoose": {
+    "description": "A required choice question left empty."
+  },
+  "answerTooLong": "Use 500 characters or fewer.",
+  "@answerTooLong": {
+    "description": "A typed answer that is too long."
+  },
+  "answerWrong": "That answer does not fit this question.",
+  "@answerWrong": {
+    "description": "An answer of the wrong kind."
+  },
+  "authContinueGoogle": "Continue with Google",
+  "@authContinueGoogle": {
+    "description": "Sign-in button."
+  },
+  "authContinueApple": "Continue with Apple",
+  "@authContinueApple": {
+    "description": "Sign-in button."
   }
 }

@@ -30,12 +30,24 @@ void main() {
 
     test('each type takes its own kind of answer', () {
       expect(checkAnswer(field(FieldType.number), 12), isNull);
-      expect(checkAnswer(field(FieldType.number), 'twelve'), AnswerProblem.wrongType);
+      expect(
+        checkAnswer(field(FieldType.number), 'twelve'),
+        AnswerProblem.wrongType,
+      );
       expect(checkAnswer(field(FieldType.date), '2026-07-03'), isNull);
-      expect(checkAnswer(field(FieldType.date), '3 July'), AnswerProblem.wrongType);
+      expect(
+        checkAnswer(field(FieldType.date), '3 July'),
+        AnswerProblem.wrongType,
+      );
       expect(checkAnswer(field(FieldType.yesNo), true), isNull);
-      expect(checkAnswer(field(FieldType.yesNo), 'yes'), AnswerProblem.wrongType);
-      expect(checkAnswer(field(FieldType.text), 'x' * 501), AnswerProblem.tooLong);
+      expect(
+        checkAnswer(field(FieldType.yesNo), 'yes'),
+        AnswerProblem.wrongType,
+      );
+      expect(
+        checkAnswer(field(FieldType.text), 'x' * 501),
+        AnswerProblem.tooLong,
+      );
     });
 
     test('choices must be among the options', () {
@@ -46,7 +58,10 @@ void main() {
       expect(checkAnswer(extras, ['A', 'B']), isNull);
       expect(checkAnswer(extras, ['A', 'C']), AnswerProblem.notAnOption);
       expect(
-        checkAnswer(field(FieldType.multiChoice, options: ['A'], required: true), <String>[]),
+        checkAnswer(
+          field(FieldType.multiChoice, options: ['A'], required: true),
+          <String>[],
+        ),
         AnswerProblem.required,
       );
     });
@@ -104,8 +119,59 @@ void main() {
     expect(f.scope, FieldScope.group);
     expect(f.visibility, FieldVisibility.private);
     expect(CustomField.fromFirestore('diet', f.toMap()), f);
-    final odd = CustomField.fromFirestore('x', const {'label': 'X', 'type': 'hologram'});
+    final odd = CustomField.fromFirestore('x', const {
+      'label': 'X',
+      'type': 'hologram',
+    });
     expect(odd.type, FieldType.text);
     expect(odd.scope, FieldScope.participant);
+  });
+
+  group('in Gujarati (Spec #233 Req 58)', () {
+    final meal = CustomField.fromFirestore('meal', const {
+      'label': 'Meal',
+      'type': 'singleChoice',
+      'options': ['Fish', 'Veg', 'Jain'],
+      'gu': {
+        'label': 'ભોજન',
+        'options': ['', 'શાકાહારી'],
+      },
+    });
+
+    test('reads the Gujarati question and choices', () {
+      expect(meal.labelGu, 'ભોજન');
+      expect(meal.optionsGu, ['', 'શાકાહારી']);
+    });
+
+    test('shows Gujarati where typed, else the English', () {
+      expect(meal.labelIn('gu'), 'ભોજન');
+      expect(meal.labelIn('en'), 'Meal');
+      expect(meal.optionIn('Veg', 'gu'), 'શાકાહારી');
+      expect(meal.optionIn('Fish', 'gu'), 'Fish');
+      expect(meal.optionIn('Jain', 'gu'), 'Jain');
+      expect(meal.optionIn('Veg', 'en'), 'Veg');
+      final plain = CustomField.fromFirestore('x', const {'label': 'X'});
+      expect(plain.labelIn('gu'), 'X');
+    });
+
+    test('answers keep the English choice', () {
+      expect(checkAnswer(meal, 'Veg'), isNull);
+      expect(checkAnswer(meal, 'શાકાહારી'), AnswerProblem.notAnOption);
+    });
+
+    test('saves Gujarati only when typed, trailing empty choices dropped', () {
+      expect(meal.toMap()['gu'], {
+        'label': 'ભોજન',
+        'options': ['', 'શાકાહારી'],
+      });
+      expect(meal.copyWith(optionsGu: ['', 'શાકાહારી', '', '']).toMap()['gu'], {
+        'label': 'ભોજન',
+        'options': ['', 'શાકાહારી'],
+      });
+      expect(
+        meal.copyWith(clearLabelGu: true, optionsGu: ['']).toMap(),
+        isNot(contains('gu')),
+      );
+    });
   });
 }

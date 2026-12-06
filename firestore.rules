@@ -544,7 +544,18 @@ service cloud.firestore {
           && canManageEvent(eventId)
           && isNotArchived(eventId)
           && request.resource.data.keys().hasOnly(
-              ['label', 'type', 'options', 'required', 'scope', 'visibility', 'order', 'updatedAt'])
+              ['label', 'type', 'options', 'required', 'scope', 'visibility', 'order', 'updatedAt', 'gu'])
+          // The question and its choices in Gujarati (Spec #233 Req 58),
+          // choices by position in `options`.
+          && (!('gu' in request.resource.data)
+              || (request.resource.data.gu is map
+                  && request.resource.data.gu.keys().hasOnly(['label', 'options'])
+                  && (!('label' in request.resource.data.gu)
+                      || (request.resource.data.gu.label is string
+                          && request.resource.data.gu.label.size() <= 80))
+                  && (!('options' in request.resource.data.gu)
+                      || (request.resource.data.gu.options is list
+                          && request.resource.data.gu.options.size() <= 50))))
           && request.resource.data.label is string
           && request.resource.data.label.size() > 0
           && request.resource.data.label.size() <= 80

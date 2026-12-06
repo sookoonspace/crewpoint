@@ -1,5 +1,6 @@
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {getFirestore, Timestamp} from "firebase-admin/firestore";
+import {fieldGujarati} from "./fieldText";
 import {withStructuredLogs} from "../utils/logging";
 import {normaliseSlug} from "./settings";
 import {registrationOf} from "./registrationSettings";
@@ -107,6 +108,7 @@ export const getRegistrationForm = onCall({timeoutSeconds: 30}, async (request) 
           required: f.required === true,
           scope: f.scope === "group" ? "group" : "participant",
           visibility: f.visibility === "private" ? "private" : "standard",
+          gu: fieldGujarati(f.gu),
         };
       });
     const sessions = sessionSnap.docs.map((d) => ({id: d.id, ...d.data()}) as {

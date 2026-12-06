@@ -18,6 +18,8 @@ export interface FieldDef {
   required: boolean;
   scope: string;
   visibility: string;
+  /** The question in Gujarati (Spec #233 Req 58), for guest views only. */
+  gu?: unknown;
 }
 
 export interface CategoryDef {

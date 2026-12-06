@@ -226,6 +226,25 @@ void main() {
     await h.finish(tester);
   });
 
+  testWidgets('Spec #233 Req 58: in Gujarati the questions and choices show '
+      'as the organizer typed them in Gujarati', (tester) async {
+    final data = view();
+    final fields = data['fields']! as List<Map<String, Object?>>;
+    fields[0]['gu'] = {
+      'label': 'ભોજન',
+      'options': ['શાકાહારી'],
+    };
+    final (h, r) = await open(tester, data: data, locale: const Locale('gu'));
+    await r.answer('anil', 'yes');
+    expect(find.textContaining('ભોજન', findRichText: true), findsWidgets);
+    expect(find.textContaining('Meal', findRichText: true), findsNothing);
+    expect(find.text('શાકાહારી'), findsWidgets);
+    // No Gujarati typed for this choice or question: the English shows.
+    expect(find.text('Chicken'), findsWidgets);
+    expect(find.textContaining('Side', findRichText: true), findsOneWidget);
+    await h.finish(tester);
+  });
+
   for (final locale in [null, const Locale('gu')]) {
     testWidgets('Req 71: fits a 320 px phone at 200% text in dark mode '
         '(${locale?.languageCode ?? 'en'})', (tester) async {

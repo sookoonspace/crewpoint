@@ -44,6 +44,16 @@ void main() {
       await h.finish(tester);
     });
 
+    testWidgets('Spec #233 Req 57: in Gujarati the Google and Apple buttons '
+        'are in Gujarati too', (tester) async {
+      final h = SignInHarness();
+      await h.pump(tester, register, locale: const Locale('gu'));
+      expect(find.text('Google સાથે આગળ વધો'), findsOneWidget);
+      expect(find.text('Apple સાથે આગળ વધો'), findsOneWidget);
+      expect(find.text('Continue with Google'), findsNothing);
+      await h.finish(tester);
+    });
+
     testWidgets('the email link is sent in our words, back to the form', (
       tester,
     ) async {
@@ -94,7 +104,10 @@ void main() {
       await h.type(tester, const Key('auth.light.code'), '123456');
       await h.tap(tester, const Key('auth.light.confirmCode'));
       expect(h.location, register);
-      expect(find.byKey(const Key('registration.form.progress')), findsOneWidget);
+      expect(
+        find.byKey(const Key('registration.form.progress')),
+        findsOneWidget,
+      );
       await h.finish(tester);
     });
 
@@ -121,7 +134,10 @@ void main() {
         signedInAs: const AuthUser(uid: 'asha', email: 'asha@example.com'),
       );
       await h.pump(tester, register);
-      expect(find.byKey(const Key('registration.form.progress')), findsOneWidget);
+      expect(
+        find.byKey(const Key('registration.form.progress')),
+        findsOneWidget,
+      );
       await h.finish(tester);
     });
 
@@ -151,7 +167,10 @@ void main() {
       expect(h.location, register);
       expect(h.auth.currentUser?.email, 'asha@example.com');
       expect(h.prefs.getString(pendingKey), isNull);
-      expect(find.byKey(const Key('registration.form.progress')), findsOneWidget);
+      expect(
+        find.byKey(const Key('registration.form.progress')),
+        findsOneWidget,
+      );
       await h.finish(tester);
     });
 
@@ -317,7 +336,10 @@ void main() {
         signedInAs: const AuthUser(uid: 'asha', email: 'asha@example.com'),
       );
       await h.pump(tester, register);
-      expect(find.byKey(const Key('registration.form.progress')), findsOneWidget);
+      expect(
+        find.byKey(const Key('registration.form.progress')),
+        findsOneWidget,
+      );
       h.router.go('/dashboard');
       await h.settle(tester);
       expect(h.location, startsWith('/onboarding'));
