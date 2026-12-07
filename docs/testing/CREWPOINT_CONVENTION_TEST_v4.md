@@ -295,7 +295,7 @@ F2 3 nights **$341.49** · F3 2 rooms × 3 nights **$682.98** · F4 2 nights **$
 - **L-01** Google sign-in creates an account.
 - **L-02** Apple sign-in creates an account.
 - **L-03** Phone one-time code login (Meera, F3).
-- **L-04** Email one-time code login (Savita, F4, web only).
+- **L-04** Email sign-in link (Savita, F4, web only).
 - **L-05** Family contact invites a family member; the invitee gets access to **that family only**.
 - **L-06** Same person signs in with Google, later with an email code using the same email → same account, not a duplicate `[ASSUMPTION]`.
 - **L-07** Web link registration works with no app installed; app login later shows the same family.

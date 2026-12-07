@@ -185,6 +185,65 @@ void main() {
     expect(r.next?.session.id, 'B2');
   });
 
+  test('WE-04 guests invited to some sessions only (the mehndi but not the '
+      'ceremony) see only those', () {
+    final mehndi = SessionModel(
+      id: 'mehndi',
+      title: 'Mehndi',
+      startAt: at(16, 18),
+    );
+    final ceremony = SessionModel(
+      id: 'ceremony',
+      title: 'Ceremony',
+      startAt: at(17, 10),
+    );
+    final reception = SessionModel(
+      id: 'reception',
+      title: 'Reception',
+      startAt: at(17, 19),
+    );
+    ParticipantModel guest(String id, String groupId, {List<String>? to}) =>
+        ParticipantModel(
+          id: id,
+          eventId: 'wedding',
+          name: id,
+          groupId: groupId,
+          invitedTo: to ?? const [],
+        );
+    List<String> agenda(
+      List<ParticipantModel> people, {
+      Map<String, List<String>> groups = const {},
+    }) => [
+      for (final e in buildAgenda(
+        policy: AttendancePolicy.invitedOnly,
+        sessions: [mehndi, ceremony, reception],
+        people: people,
+        groupInvitations: groups,
+      ))
+        e.session.id,
+    ];
+
+    // A party invited to the mehndi only, as a group.
+    expect(
+      agenda(
+        [guest('Anil', 'shah')],
+        groups: {
+          'shah': ['mehndi'],
+        },
+      ),
+      ['mehndi'],
+    );
+    // One guest invited to the mehndi and the reception, not the ceremony.
+    expect(
+      agenda([
+        guest('Mira', 'patel', to: ['mehndi', 'reception']),
+      ]),
+      ['mehndi', 'reception'],
+    );
+    // Invited to nothing: sees nothing.
+    expect(agenda([guest('Dev', 'rao')]), isEmpty);
+  });
+
   test('J-05 for someone without the kids activity, next skips it', () {
     final r = nowAndNext(
       buildAgenda(

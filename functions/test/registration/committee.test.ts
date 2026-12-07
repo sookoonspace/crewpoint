@@ -156,6 +156,15 @@ describe('the committee', () => {
     expect(m.data.link).toContain(`/e/${SLUG}/register`);
   });
 
+  test('Req 66: the log names committee members who changed a registration, not their account IDs', async () => {
+    await seed({review: true});
+    await register('asha', 1);
+    await db().doc(`events/${E}/profiles/lead`).set({displayName: 'Lena Lead'});
+    await manage((await reg('asha')).id, 'approve', {}, 'lead');
+    const view = await ftest.wrap(getGroupRegistration)({auth: {uid: 'owner'}, data: {eventId: E, groupId: (await reg('asha')).data().groupId}});
+    expect(view.registration.changes[0]).toEqual(expect.objectContaining({action: 'approved', by: 'Lena Lead'}));
+  });
+
   test('Req 66: a group\'s registration: status, log, contact and adults by name, waivers', async () => {
     await seed();
     await register('asha', 2);

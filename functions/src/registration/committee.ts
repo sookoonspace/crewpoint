@@ -302,7 +302,11 @@ export const getGroupRegistration = onCall({timeoutSeconds: 60}, async (request)
     ]);
     const r = reg.data() ?? {};
     const adults: string[] = group.data()!.adultUids ?? [];
-    const uids = [...new Set([r.contactUid, ...adults].filter((u): u is string => typeof u === "string"))];
+    // Everyone named: the contact, the linked adults and whoever changed the
+    // registration (committee members too), so the log shows names, not IDs.
+    const authors = changes.docs.map((c) => c.data().by);
+    const uids = [...new Set([r.contactUid, ...adults, ...authors]
+      .filter((u): u is string => typeof u === "string" && u !== "" && u !== "system"))];
     const profiles = uids.length ?
       await db().getAll(...uids.map((u) => eventRef.collection("profiles").doc(u))) : [];
     const nameOf = new Map(profiles.map((p) => [p.id, String(p.data()?.displayName ?? "")]));

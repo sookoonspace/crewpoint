@@ -2,8 +2,10 @@
 """Builds docs/i18n/gujarati-review.pdf, a printable sheet for a native
 speaker to review every Gujarati spelling and string (Spec #233 Req 59b).
 
-Reads docs/i18n/gujarati_terms.json, lib/l10n/app_en.arb / app_gu.arb and
-functions/src/mail/templates/en.json / gu.json, so rerun it after any change:
+Reads docs/i18n/gujarati_terms.json, lib/l10n/app_en.arb / app_gu.arb,
+functions/src/mail/templates/en.json / gu.json, the event words in
+functions/src/shared/label_defaults.json and the templates' own Gujarati in
+assets/templates/, so rerun it after any change:
 
     python3 scripts/gujarati_review_pdf.py
 
@@ -25,9 +27,21 @@ FONTS = ROOT / "assets/fonts/gujarati"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 PLACEHOLDERS = {
-    "{{name}}": "the person's name",
-    "{{word.group.one.lower}}": "the event's own word for a group, such as "
-    "“group” or “household”, chosen by the organizer",
+    "{{name}}, {name}": "a person's name",
+    "{{eventTitle}}, {title}": "the event's name",
+    "{{groupName}}, {group}": "the name of a group, such as a family's surname",
+    "{{inviterName}}": "the name of the person who sent the invite",
+    "{{people}}": "a list of the people registered, one per line",
+    "{{date}}, {{closes}}, {{until}}, {date}, {deadline}, {until}, {when}":
+    "a date or time, written by the app in Gujarati",
+    "{{position}}, {position}, {count}, {number}, {total}":
+    "a number, such as a place on the waitlist",
+    "{{link}}, {link}": "a web link",
+    "{{word.group.one.lower}}, {{word.registration.one.lower}}, {word}":
+    "the event's own word for a group or a registration, such as “પરિવાર”, "
+    "chosen by the organizer (Part 4 lists the defaults)",
+    "{…} (others)": "something the app fills in, such as a role, a question "
+    "or a session name; the English beside it shows what",
 }
 
 
@@ -96,7 +110,12 @@ def strings_section(start: int) -> tuple[str, int]:
 def emails_section(start: int) -> tuple[str, int]:
     en = load("functions/src/mail/templates/en.json")
     gu = load("functions/src/mail/templates/gu.json")
-    parts = {"subject": "Subject", "text": "Message", "push": "Phone notification"}
+    parts = {
+        "subject": "Subject",
+        "text": "Message",
+        "button": "Button",
+        "push": "Phone notification",
+    }
     out, n = [], start
     for name, message in gu.items():
         title = EMAIL_TITLES.get(name, name)
@@ -119,10 +138,57 @@ def emails_section(start: int) -> tuple[str, int]:
     return "\n".join(out), n
 
 
+def gujarati_pairs(node, path=()):
+    """Every {..., gu: ...} in [node] with its English, as (where, en, gu)."""
+    if isinstance(node, dict):
+        if isinstance(node.get("gu"), dict):
+            for form in ("one", "other", "label", "title", "name"):
+                if form in node and form in node["gu"]:
+                    yield " › ".join(path + (form,)), node[form], node["gu"][form]
+        elif isinstance(node.get("gu"), str):
+            english = node.get("en", "")
+            yield " › ".join(path), english, node["gu"]
+        for key, value in node.items():
+            if key != "gu":
+                yield from gujarati_pairs(value, path + (str(key),))
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            name = value.get("id", str(i)) if isinstance(value, dict) else str(i)
+            yield from gujarati_pairs(value, path + (str(name),))
+
+
+def words_section(start: int) -> tuple[str, int]:
+    sources = [("Defaults for every event", load("functions/src/shared/label_defaults.json"))]
+    for template_id in load("assets/templates/index.json")["templates"]:
+        template = load(f"assets/templates/{template_id}.json")
+        sources.append((f"Template: {template.get('name', template_id)}", template))
+    out, n = [], start
+    for title, data in sources:
+        rows = list(gujarati_pairs(data))
+        if not rows:
+            continue
+        out.append(f"<h3>{esc(title)}</h3>")
+        out.append(
+            "<table><thead><tr><th class='n'>#</th><th class='part'>Where</th>"
+            "<th>English</th><th>Gujarati</th><th class='box'>OK</th>"
+            "<th class='fix'>Correction / note</th></tr></thead><tbody>"
+        )
+        for where, english, gujarati in rows:
+            n += 1
+            out.append(
+                f"<tr><td class='n'>{n}</td><td class='part'>{esc(where)}</td>"
+                f"<td>{esc(str(english))}</td><td class='gu'>{esc(gujarati)}</td>"
+                f"{review_cells()}</tr>"
+            )
+        out.append("</tbody></table>")
+    return "\n".join(out), n
+
+
 def page() -> str:
     terms, n = terms_section()
     strings, n2 = strings_section(n)
     emails, n3 = emails_section(n2)
+    words, n4 = words_section(n3)
     placeholders = "".join(
         f"<li><code>{esc(k)}</code>: {esc(v)}</li>" for k, v in PLACEHOLDERS.items()
     )
@@ -160,7 +226,7 @@ td.wrong {{ color: #8a1c1c; font-size: 11pt; }}
 code {{ font-size: 9pt; background: #e6e6ec; padding: 0 2pt; border-radius: 2pt; }}
 </style></head><body>
 <h1>CrewPoint: Gujarati review</h1>
-<div class="meta">{n3} items · generated {today} from the app's own files</div>
+<div class="meta">{n4} items · generated {today} from the app's own files</div>
 <div class="intro">
 <p><b>Thank you for reviewing.</b> CrewPoint is an event app. Everything below
 appears in Gujarati on its screens and in its emails. Please check each line
@@ -188,6 +254,12 @@ correctly once filled in:</p>
 
 <h2>Part 3: Emails ({n3 - n2})</h2>
 {emails}
+
+<h2>Part 4: Event words ({n4 - n3})</h2>
+<p>The words an event uses for its people and groups. Organizers can rename
+them; these are the defaults, and the words each kind of event starts
+with.</p>
+{words}
 
 <table class="sign"><tr><td>Reviewed by</td><td class="line"></td>
 <td>Date</td><td class="line"></td></tr></table>

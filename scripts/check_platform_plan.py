@@ -22,7 +22,7 @@ want |= set(re.findall(r'^- \*\*((?:GE|PA|WE|SP|FND)-\d\d)\*\* ', plan, re.M))
 planned = []
 stages = {}
 for name, ids in re.findall(
-    r'^### (Stage \d+|Already built)[^\n]*\n.*?^\*\*Covers:\*\* ([^\n]+)',
+    r'^### (Stage \d+[A-Z]?(?: raffle)?|Already built)[^\n]*\n(?:(?!^### ).)*?^\*\*Covers:\*\* ([^\n]+)',
     plan,
     re.M | re.S,
 ):

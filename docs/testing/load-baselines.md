@@ -156,6 +156,30 @@ removes the first page. The first field needs the form (#242).
   on the web was not resized and re-encoded to JPEG.
 
 
+### Re-measured Dec 6, 2026 (release checklist)
+
+Hosting from f7d2b5e, after the trimmed fonts (#271), the embedded public
+view (#273) and App Check started without waiting (#274). Same page and
+conditions (Chrome DevTools Fast 4G: 9 Mbit/s down, 1.5 up, 165 ms; 4x CPU;
+cache off; a new browser each run; 412 × 915 viewport), measured with
+`playwright-core` 1.49.1. "App ready" is when the app removes the first page
+(`#cp-ssr`), which is also when Register opens the form in the app.
+
+| Run | Content (s) | App ready (s) | Downloaded (MB) |
+| --- | --- | --- | --- |
+| 1 | 4.21 | 12.7 | 4.06 |
+| 2 | 0.27 | 8.6 | 4.06 |
+| 3 | 0.29 | 8.4 | 4.06 |
+| 4 | 0.28 | 8.6 | 4.06 |
+| 5 | 0.38 | 8.6 | 4.06 |
+| **Median** | **0.29** | **8.6** | **4.06** |
+
+Run 1 paid for the first connection to the CDN and DNS. **Content still
+meets the 4 s budget; usable is down from 13.4 s to 8.6 s but still misses
+6 s.** The real Android phone check is still to do. Next remedies, for the
+owner to choose: deferred loading of the screens the event page does not
+need, then the WebAssembly build.
+
 A miss is reported to the owner, who decides the remedy; it is not
 accepted silently.
 

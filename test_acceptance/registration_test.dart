@@ -167,4 +167,47 @@ void main() {
       await h.finish(tester);
     }
   });
+
+  testWidgets('L-03 Meera signs in with a code texted to her phone, with no '
+      'password or onboarding, and lands on the form', (tester) async {
+    final h = SignInHarness(onboarded: false);
+    await h.pump(tester, '/e/$slug');
+    await h.tap(tester, const Key('events.page.register'));
+    // A US number typed without +1, read in the event's country.
+    await h.type(tester, const Key('auth.light.phone'), '(713) 555-0199');
+    await h.tap(tester, const Key('auth.light.sendCode'));
+    expect(h.auth.phoneCodesSent, ['+17135550199']);
+    await h.type(tester, const Key('auth.light.code'), '123456');
+    await h.tap(tester, const Key('auth.light.confirmCode'));
+    expect(h.auth.currentUser, isNotNull);
+    // Register pushes the form over the event page, signed in.
+    expect(find.byKey(const Key('$k.progress')), findsOneWidget);
+    await h.finish(tester);
+  });
+
+  testWidgets('L-04 Savita signs in on the web with an email sign-in link, '
+      'with no password or app, and returns to the form', (tester) async {
+    const register = '/e/$slug/register';
+    final h = SignInHarness(onboarded: false);
+    await h.pump(tester, register);
+    await h.type(tester, const Key('auth.light.email'), 'savita@example.com');
+    await h.tap(tester, const Key('auth.light.sendLink'));
+    expect(h.auth.signInLinksSent, ['savita@example.com|$register|en']);
+    expect(find.text('Check your email'), findsOneWidget);
+    await h.finish(tester);
+
+    // She opens the link from her email in the same browser.
+    final opened = SignInHarness(onboarded: false);
+    opened.auth.linkEmails['L04'] = 'savita@example.com';
+    await opened.pump(
+      tester,
+      '/auth/link?to=${Uri.encodeComponent(register)}&apiKey=k'
+      '&oobCode=L04&mode=signIn&lang=en',
+      stored: {'pending_sign_in_email_v1': 'savita@example.com'},
+    );
+    expect(opened.auth.currentUser?.email, 'savita@example.com');
+    expect(opened.location, register);
+    expect(find.byKey(const Key('$k.progress')), findsOneWidget);
+    await opened.finish(tester);
+  });
 }
