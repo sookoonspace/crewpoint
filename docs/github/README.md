@@ -117,10 +117,11 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (208)
+## Pull requests (209)
 
 | # | Title | State |
 | --- | --- | --- |
+| 317 | [docs: keep local copies of every issue, pull request and online doc](pulls/0317-docs-keep-local-copies-of-every-issue-pull-request-and-onlin.md) | merged |
 | 316 | [docs: add what CrewPoint can do, dated and in plain English](pulls/0316-docs-add-what-crewpoint-can-do-dated-and-in-plain-english.md) | merged |
 | 315 | [docs(release): record the Yahoo and Gujarati email checks](pulls/0315-docs-release-record-the-yahoo-and-gujarati-email-checks.md) | merged |
 | 314 | [test(registration): release checklist, scenario tests and plan split](pulls/0314-test-registration-release-checklist-scenario-tests-and-plan.md) | merged |
