@@ -194,6 +194,7 @@ Conventional Commits (`feat(scope):`, `fix(scope):`, …), subject ≤ 72 chars,
 
 ## Where things are documented
 
+- `docs/what-crewpoint-can-do.md` — what the product can do today, in plain English and dated, a copy of the owner's Claude Doc of the same name. Update both, with a change log line, after every feature or fix.
 - `ai_specs/` — `<feature>-spec.md` (requirements) + `<feature>-plan.md` (phased implementation log) for every major change; `ai_specs/todo.md` is the backlog; `ai_specs/setup-guide.md` is required reading before a first run.
 - `docs/cloud-functions-guide.md` — deploy lifecycle, IAM, rollback, emulators, function registry.
 - `docs/web-hosting-guide.md`, `docs/firebase-hosting-dev-deploy.md` — Firebase Hosting.

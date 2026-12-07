@@ -1,0 +1,277 @@
+# What CrewPoint Can Do
+
+As of Dec 7, 2026
+
+> Copy of the Claude Doc "What CrewPoint Can Do"
+> (<https://claude.ai/artifact/AjRxavgkUBfmpgqZVsdSmd>). Update both together
+> after every feature or fix.
+
+## About this document
+
+This is what CrewPoint can do as of December 7, 2026, in plain English. Each section covers one area of the app: what organizers can do, what guests and families see, and any limits.
+
+It is updated whenever a feature is added or a fix lands. Each update gets a dated line in the change log at the end, and the date at the top moves forward. Anything built but not yet checked on real phones or inboxes is listed under "Not yet built or not yet checked".
+
+CrewPoint runs in three separate setups: **dev** (testing, holds the newest work), **staging** (a rehearsal copy) and **live** (real users). Everything below is built and running on dev. Staging and live have not received this work yet. It moves there after the owner's full test on dev.
+
+## CrewPoint in brief
+
+CrewPoint is an app for running events of any kind and size, from a birthday party to a 2,000-person convention. Organizers plan together in one place, and guests register and see what they need.
+
+- **For organizers:** set up the event, invite helpers with the right access, keep a list of attendees, plan the schedule, share tasks, track spending, chat, count heads and export reports.
+- **For guests and families:** open a link, register the whole family in a few minutes (or answer a personal invitation), and later check or change the registration.
+- **Where it runs:** iPhone, Android and the web. Guests can do everything on the web without installing anything.
+- **Languages:** English and Gujarati, chosen by each person.
+- **Words fit the event:** each event can rename general words, so a convention says "family" where a wedding says "guest party", without changing the app.
+
+The first large real use is the convention, whose registration opens in February 2027.
+
+## Signing in and accounts
+
+People sign in with Google, Apple, or an email and password. Guests who are registering get lighter ways in, with no password to remember.
+
+- **Email sign-in link:** CrewPoint emails a link; tapping it signs you in. On a different device it asks you to confirm the email first, and refuses a different address. An expired or used link offers a new link, a phone code, Google or Apple.
+- **Text message code:** a six-digit code sent to a US, Canadian or UK phone number. A number typed without a country code is read in the event's country.
+- **One account per email:** signing in with Google and later with an email link to the same address lands in the same account.
+- **Links open the app:** on a phone with the app installed, sign-in links and event links open the app; without it, they open the web.
+- **Language:** each person picks English or ગુજરાતી on the sign-in screen or in Profile. The choice follows their account to other devices and to their emails.
+- **Deleting an account:** a person can delete their own account. Their name is removed from events; numbers like headcounts and age bands stay correct.
+- **Older app versions:** the organizer side can require a minimum app version. Older phones see an upgrade screen; the web offers a reload when a new version is out.
+
+## Creating and setting up events
+
+An organizer starts an event from a template, and only a title is required. Everything else can be added later.
+
+| Template | Ready-made for | Registration by default |
+| --- | --- | --- |
+| Blank | Anything; just a title and a date | Invited guests |
+| Party | Small get-togethers; just a title and a date | Invited guests |
+| Wedding | Several sessions, invited guests, RSVPs | Invited guests (RSVP) |
+| Cricket tournament | Teams and players | Open to anyone with the link (team entry) |
+| Golf outing | Players and groups | Open to anyone with the link (entry) |
+| Convention | Families, age bands, meals, many sessions | Open to anyone with the link |
+
+- **Templates set the starting point:** which parts are on, the words used, roles, questions, age bands and who sees expenses. Later template changes never alter an existing event.
+- **Save your own template:** an organizer can save an event's setup (not its people, money, messages or dates) and start new events from it.
+- **Setup checklist:** after creating from a fuller template, a skippable checklist walks through dates, places, schedule, questions and people.
+- **Cover photo:** an optional photo shown on the event and its tiles; it also shows offline.
+- **Dates and time zones:** an event has its own time zone, and times show in it wherever you are. All-day dates never shift by a day.
+- **Places:** several venues, each with an address (or "to be announced"), a map link and directions.
+- **Event status:** draft (only organizers see it), published, live, ended and archived. CrewPoint moves an event to live and to ended on its dates.
+- **Turn parts on or off:** tasks, budget, chat and schedule can each be switched off; their data is kept.
+- **Rename words:** member, group, session and other general words can be renamed per event, in English and Gujarati.
+- **Size limits:** an event can set a capacity (attendees) and a member limit (people with access).
+
+## Organizers, roles and invitations
+
+Each person in an event has one or more roles, and each role is a set of permissions. The app and the server both check every permission, so hiding a button is never the only protection.
+
+- **Twelve ready-made roles,** including Owner, Co-owner, Admin, Participant, Observer and Vendor. Templates can rename them (for example "Player" or "Photographer").
+- **Custom roles:** organizers can change a role's permissions or create new roles.
+- **One owner:** an event always has exactly one Owner. Ownership moves only when the new owner accepts an offer; the old owner becomes a Co-owner.
+- **Crews:** named teams of helpers. Tasks can be given to a crew and filtered by crew.
+- **Limited roles see less:** Observers and Vendors see only tasks given to them and expenses they are part of, unless given more access.
+- **Invite links:** organizers make as many join links as they need, each joining as a chosen role, with an expiry date, optional single use and a use count. Each link has a QR code, copy and share. A link can be turned off or given a new expiry at any time.
+- **Clear refusals:** someone opening a link sees what they are joining, or why they cannot (expired, used, turned off, event full, event not open yet, event ended).
+- **Removing people:** organizers can remove someone from the event, and a member can leave on their own.
+
+## Attendees: people and groups
+
+The People list holds everyone attending, with or without an account, children included. People belong to groups (a family, a team, a guest party).
+
+- **Adding people:** one at a time, or a whole group at once (up to 20 people), with "Same answers as" to copy answers between people.
+- **Custom questions:** organizers add questions for each person or each group: text, number, date, single choice, multiple choice or yes/no. Each can be standard or private.
+- **Private details:** birth dates, emails, phone numbers and private answers are seen only by organizers allowed to, and by the adults of that person's own group.
+- **Age bands:** set from birth dates by the organizer's rules (for example Child, Youth, Adult), worked out on the event's first day.
+- **Search and filters:** by name, group, age band, answers, registration status, RSVP answer, missing waivers and possible duplicates. The list loads 50 at a time, so large events stay quick.
+- **Import a spreadsheet:** upload a CSV, check a preview with suggested column matches, then import. A dry run reports problems first; re-importing updates the same people.
+- **Families manage their own:** the adults linked to a group can add and edit their own people and answers.
+- **Account linking:** when someone signs in with a verified email or phone that matches exactly one adult on the list, their account links to that person automatically. Anything less certain goes to organizers to decide.
+- **Photo consent:** each person answers whether they may appear in photos and videos (a parent answers for a child). A Photographer role sees only the list of people who said no or haven't answered, with name, group and age band.
+
+## Schedule and attendance
+
+Organizers build a schedule of sessions, and each person sees their own agenda of the sessions they attend.
+
+- **Sessions:** a title, start and optional end time (or "time to be confirmed"), a venue (or "to be announced"), a type, tags, a capacity and who it is for (by age band or answer). A session can stay hidden as a draft.
+- **Two views:** by day, with a button per day, or by venue.
+- **Who attends what:** each event picks a rule: everyone attends everything, people attend between their arrival and departure, only invited people attend, or people sign up per session. A session can override the event's rule.
+- **Exceptions only:** a person's own arrival and departure times, sessions they skip, sessions they signed up for, and invitations for a person or a whole group.
+- **Choose one of two:** sign-up sessions at the same time are offered as an either/or choice.
+- **Personal agenda:** "Now" and "Next", then the rest of each day, built from the person's own record. Someone with no record sees the whole schedule.
+- **Wedding-style invitations:** a group can be invited to only some sessions (for example the mehndi but not the reception), and an individual can be invited separately.
+
+## Tasks, budget and shared spending
+
+Organizers share a task list and split costs between themselves, Splitwise-style. Collecting money from attendees is not built yet (see the last section).
+
+**Tasks**
+
+- A title, notes, a due date, a checklist, a person or crew responsible, and an optional budget figure.
+- Each task shows done, due this week or overdue. Filter by status, person, crew or "has budget".
+- Reminders before a task is due, and a notification when a task is given to you.
+- Budget figures are seen only by people allowed to see the budget.
+
+**Shared spending**
+
+- Record an expense: who paid, how much, and who shares it (split equally), or a payment made straight to one person.
+- See balances (who owes whom) and the fewest payments that settle everyone up.
+- Settle up through payment links (such as Venmo) and record the payment; the other person can dispute it.
+- Choose who sees expenses: everyone, only those involved, or chosen roles and people. Someone with limited access still sees their own balance.
+- Events with more than 50 members must name who shares a new expense, and show the 20 largest balances.
+- Each event has its own currency.
+- Export the budget as a PDF.
+
+## Chat, notifications and email
+
+Each event has a group chat, and CrewPoint tells people what matters by push notification and email.
+
+- **Event chat:** messages appear instantly; the latest 50 load first, with "Show earlier messages" for more.
+- **Urgent messages** show in red and pop up for everyone who can read the chat.
+- **Inbox:** one list of all your event chats, with unread counts and the event's cover photo.
+- **Settlements in chat:** a payment between members appears in green. It shows the amount only when everyone in the chat may see expenses.
+- **Push notifications** for urgent messages, tasks given to you, tasks coming due, new expenses, disputed payments, people joining, a daily summary, and registration news. People can mute an event.
+- **Email:** registration confirmations, waitlist numbers, place offers, reminders, invitations and sign-in links. Each email is in the person's language, uses the event's own words, and never shows money amounts.
+- **Delivery log:** every email records whether it was sent, failed or held back, and why.
+- **Families without the app** still get every email.
+
+## Headcounts and reports
+
+The Counts screen gives organizers live headcounts for planning food, seats and supplies, updated every 5 minutes or on demand.
+
+- **What it counts:** confirmed people by age band, by every choice and yes/no answer (private ones as totals only), and per session.
+- **Not yet confirmed:** people who are pending review, waitlisted, or haven't answered an RSVP are shown on a separate line, never in the total.
+- **RSVP answers** (Yes, No, Maybe, Not answered) and **photo consent** totals.
+- **Freeze the numbers:** save today's counts with a note (for example "sent to caterer"), then compare later counts with any freeze and export what changed.
+- **Exports (CSV):** counts per session, the full attendee list (private answers only when chosen and allowed), and changes since a freeze. The attendee list includes registration status, contact, date registered and waivers, and leaves out cancelled registrations.
+- **Tested at scale:** with 2,000 people, an import takes about 1.4 seconds and a full count about 0.14 seconds on the test system.
+
+## Registration
+
+Families register through a public link, or answer a personal RSVP link, and organizers manage everything from one summary. This is Stage 2A, complete on dev and awaiting the release checks below.
+
+**The public event page**
+
+- Each event gets its own short link name (for example `/e/convention-2027`), with a QR code, copy and share.
+- The page shows the title, dates, venues with maps, what's included and the deadline. It says "Places remain" or "Full: you'll join the waitlist", never a number.
+- A draft says "Not open yet"; past the deadline it says "Registration is closed".
+- Link previews in WhatsApp and messages show the title and cover photo.
+
+**Organizer settings**
+
+- Open to anyone with the link, or invited guests only.
+- A deadline, review before confirming (on or off), extra guests allowed per party (0 to 20) and a capacity.
+- Which steps the form has, questions grouped into named sections, and questions that show only for an age band or an earlier answer.
+- A note shown after registering, a replacement note from a chosen date, a contact line, and the role registered families receive.
+
+**The registration form**
+
+- Steps: People (names and birth dates or ages), each question section, Stay (arrival and departure), Sessions, Waivers, Contact, then Review and Submit.
+- Problems show beside each field, with a count, when Submit is pressed.
+- **Drafts save themselves** on the device and on the server, so a family can stop and finish later on another device. Offline, it keeps the answers and asks to submit when back online.
+- A double tap or reload never registers twice.
+- The result: registered, sent for review, or "You're on the waitlist, number N". A confirmation email follows.
+
+**After registering: "My registration"**
+
+- Shows the status, the waitlist number, the people and the organizer's note.
+- Before the deadline anything can change: people added or removed, answers, stay, sign-ups, and opting out of shared meals. Adding people needs room. After the deadline only contact details change.
+- Families can cancel their own registration before the deadline.
+- Home shows waiting registrations under "Not confirmed yet", with the waitlist number or "A place is available".
+
+**Waivers**
+
+- Organizers write waivers in English and Gujarati, for everyone, an age band, or one session's sign-ups, required or optional.
+- Each person accepts on the form; a parent or guardian accepts for a child. Changing the text makes a new version, and organizers choose whether to ask again.
+- A "Missing waiver" filter on People, with one-tap email reminders.
+
+**Waitlist and offers**
+
+- When the event is full, the whole family joins the waitlist with a number.
+- When places free up, CrewPoint offers them to the first waiting family that fits, by email and notification, for 72 hours (adjustable). They accept or say no thanks. An expired offer moves them to the end and the next family is offered.
+- Organizers can offer a place by hand, extend an offer or withdraw it. Raising the capacity offers the new places straight away.
+- A nightly check recounts places and fixes any mismatch.
+
+**Committee tools**
+
+- A summary of groups and people by status, places used and held, the deadline, the link with its QR code, and a reminder email to families with unfinished drafts.
+- Each family's registration page: status, contact, adults, waivers and a full change log naming who changed what and when.
+- Approve, move to the waitlist, reinstate (asking first if it goes over capacity), resend the confirmation and cancel, at any time, after the deadline too.
+- **Complete your registration:** for a family added by hand or by import, email a link so they finish it themselves.
+- **Possible duplicates:** CrewPoint flags registrations that look like the same family (by name with birth date, email or phone). Organizers compare them side by side, then merge them or mark "Not a duplicate". The family is never told.
+
+**More than one adult per family**
+
+- The family contact invites other adults in the registration by email (CrewPoint sends it) or by phone (shared from the person's own phone).
+- Linked adults can see and change the registration. The contact can remove an adult or hand the contact role to another.
+
+**Personal RSVP links (weddings and invited events)**
+
+- Each invited group gets its own private link; no sign-in needed.
+- Each guest answers Yes, No or Maybe, answers questions, and can add extra guests up to the allowance. Answers can be changed until the deadline.
+- Organizers create links for every group at once, email invitations, remind those who haven't answered, export the list, and see each link as Not sent, Sent, Opened or Answered.
+- A link can be replaced or turned off at any time.
+
+## Gujarati
+
+The whole registration path works in Gujarati, from the event page to "My registration", including its emails. Organizer screens outside registration are still English.
+
+- **Translated:** sign-in, the event page, the registration form, waivers, review, results, my registration, RSVP links, the committee's registration tools, the waitlist, photo consent, and every email.
+- **Organizers write their own Gujarati:** the event's name and description, what's included, the contact line, section names, notes, questions and their choices, waivers, and the event's renamed words. Where no Gujarati is given, English shows.
+- **Approved spellings:** key words (for example સંમતિપત્ર for waiver, દેરોદ for Derod) are checked automatically on every change.
+- **Font:** the Gujarati font downloads only for people who choose Gujarati, so English users load less.
+- **Still English:** the first page that appears before the app loads, link previews, and PDF exports.
+- **Review pending:** a native speaker's review of all 870 Gujarati items is the next release step.
+
+## Offline, speed, safety and upkeep
+
+The phone apps keep working without a connection, and the server protects private data and watches itself.
+
+- **Offline on phones:** events, tasks, chat, the schedule and your agenda open instantly from the phone's own copy, with "Offline. Last updated …" when not connected. Changes made offline are sent when back online. Registration never submits offline.
+- **Works on any screen:** phone, tablet and desktop layouts, dark mode, text up to 200% size, and large tap targets.
+- **Event page speed:** the page's content appears in about 0.3 seconds (target 4). The app is ready in about 8.6 seconds on a mid-range phone connection, still over the 6-second target.
+- **Web updates:** an open browser tab offers "Reload" when a new version is out.
+- **Privacy:** people see only what their role allows; private details are hidden from everyone else. Money is kept apart from what everyone reads. Crash reports never include who the user is.
+- **Abuse protection:** public pages and sign-in check that requests come from the real app and limit how often one address can try.
+- **Backups and alerts:** daily backups kept for 14 days on all three setups, with recovery to any recent moment on dev and live (a restore was rehearsed on Nov 12). Server errors and outages email the team, and an hourly check outside Google emails both alert addresses if billing stops.
+- **Tested every change:** about 2,050 app tests, 1,865 server tests and 89 real-life scenarios run automatically before anything merges.
+
+## Not yet built or not yet checked
+
+Registration is built but not released: it waits on the checks below. The later stages are planned but not built.
+
+**Release checks still open for registration**
+
+- [ ] A native speaker reviews all 870 Gujarati items
+- [ ] Sign-in codes reach a Canadian and a UK phone number
+- [ ] Sign-in links work on an iPhone, with and without the app (needs a macOS and Xcode update first)
+- [ ] The event page and sign-in work on a real Android phone (a blank screen was seen on an emulator)
+- [ ] An older Gujarati-speaking family member registers on the web without help
+- [ ] Email sending set up on live before launch
+- [ ] Decide how to bring the app's ready time from 8.6 seconds to under 6
+
+Done so far: email reaches Gmail and Yahoo inboxes with Gujarati shown correctly (Outlook skipped), US text codes, Android emulator links, and all automated tests.
+
+**Later stages (not built)**
+
+| Stage | What it adds |
+| --- | --- |
+| 2B Money | Fees by person, age band or group, add-ons, early-bird, card payments and other ways to pay, partial payments and refunds |
+| 2C Contributions | Fundraising goals, pledges, sponsorships, gifts, sign-up lists and budget lines |
+| 2 Raffle | Ticket sales in the app and on paper, prizes and draws |
+| 3 Communications | Scheduled announcements to chosen groups, age bands, crews or sessions, with quiet hours, unsubscribe and web push; Gujarati PDFs |
+| 4 Competition and programme | Cricket and golf fixtures, scores and standings; wedding seating; transport; a Kanban board and recurring tasks |
+| 5 Event day | QR check-in, volunteer shifts, incidents and safety, live schedule changes, a directory people opt into, and working without a network |
+| 6 Organizer finance | Vendors and contracts, unequal expense splits, reconciliation, full exports, and copying an event for next year |
+| 7 Launch readiness | App store releases, load tests, sessions with older users, small pilots, and a full convention rehearsal |
+| 8 Extended features | Requests that were not needed for launch |
+
+## Change log
+
+Each feature or fix adds a line here, newest first.
+
+| Date | Change | Area |
+| --- | --- | --- |
+| Dec 7, 2026 | Email confirmed reaching Gmail and Yahoo inboxes, with Gujarati shown correctly | Release checks |
+| Dec 7, 2026 | A family's change log names committee members instead of showing account IDs | Registration |
+| Dec 7, 2026 | First version of this document | All |
