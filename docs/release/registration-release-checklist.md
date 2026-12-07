@@ -48,9 +48,9 @@ is emailed, so add each test inbox there first.
 | Check | Result | Date | Notes |
 | --- | --- | --- | --- |
 | `deliveryCheck` arrives in a Gmail inbox, not spam | ✅ | Nov 25, 2026 | derodian@gmail.com, `sent` by Resend |
-| Arrives in an Outlook (outlook.com or hotmail.com) inbox, not spam | Not yet | | Needs an Outlook address on the allowed list |
-| Arrives in a Yahoo inbox, not spam | Not yet | | Needs a Yahoo address on the allowed list |
-| A Gujarati email (a registration confirmation for an account set to Gujarati) shows Gujarati correctly in each of the three | Not yet | | |
+| Arrives in an Outlook (outlook.com or hotmail.com) inbox, not spam | Skipped | Dec 7, 2026 | The owner chose to skip it: no Outlook account |
+| Arrives in a Yahoo inbox, not spam | ✅ | Dec 7, 2026 | `deliveryCheck` in English and Gujarati, both in the inbox |
+| A Gujarati email (a registration confirmation for an account set to Gujarati) shows Gujarati correctly in each of the three | ✅ Gmail, Yahoo | Dec 7, 2026 | The Gujarati `deliveryCheck` read correctly in both; Outlook skipped |
 | Prod's sending domain and `serverConfig/mail` set up before launch | Not yet | | Prod is untouched until the owner says so |
 
 ### Sign-in codes by text message
