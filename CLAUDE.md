@@ -195,6 +195,7 @@ Conventional Commits (`feat(scope):`, `fix(scope):`, …), subject ≤ 72 chars,
 ## Where things are documented
 
 - `docs/what-crewpoint-can-do.md` — what the product can do today, in plain English and dated, a copy of the owner's Claude Doc of the same name. Update both, with a change log line, after every feature or fix.
+- `docs/todo.md` — every open to-do by stage (the owner's checks and decisions, and Claude's follow-ups), with instructions, a copy of the owner's Claude Doc "CrewPoint To-Do List". When an item is done, tick it with the date in both and add a row to its Done table; add new to-dos as they come up. `ai_specs/todo.md` stays the detailed technical backlog.
 - Everything online also lives in the repo. `docs/github/` copies every GitHub issue (specs, work items) and pull request with comments: run `python3 scripts/mirror_github.py` after creating, editing, commenting on or closing any issue or pull request, and commit the result (for a PR, after it merges, in the next change). `docs/online/README.md` lists every online document (Claude Docs, published pages) with its local copy; a new one gets a copy and a row there.
 - `ai_specs/` — `<feature>-spec.md` (requirements) + `<feature>-plan.md` (phased implementation log) for every major change; `ai_specs/todo.md` is the backlog; `ai_specs/setup-guide.md` is required reading before a first run.
 - `docs/cloud-functions-guide.md` — deploy lifecycle, IAM, rollback, emulators, function registry.
