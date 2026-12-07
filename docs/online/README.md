@@ -6,6 +6,7 @@ When a document online changes, update its copy here in the same change.
 | Online document | Local copy | Notes |
 | --- | --- | --- |
 | [What CrewPoint Can Do](https://claude.ai/artifact/AjRxavgkUBfmpgqZVsdSmd) (Claude Doc) | [`../what-crewpoint-can-do.md`](../what-crewpoint-can-do.md) | Living; updated after every feature or fix |
+| [CrewPoint To-Do List](https://claude.ai/artifact/Fi93R81Ci1y7Brdx1cyqeY) (Claude Doc) | [`../todo.md`](../todo.md) | Living; every open to-do by stage, with instructions and dated ticks |
 | [CrewPoint: Where We Stand](https://claude.ai/artifact/AKVKtWQNpg4f3Z6RY1mVkY) (Claude Doc) | [`../crewpoint-status.md`](../crewpoint-status.md) | Snapshot from the start of Stage 1 |
 | [CrewPoint Design Refresh](https://claude.ai/artifact/LWKb6KDEKVbp7kCoSiUfhb) (review page) | [`../design/mockups/`](../design/mockups/README.md) | Both rounds' screens, HTML and PNG |
 | [Wave 1 boot smoke](https://claude.ai/artifact/WRsDX2y7FcapH2UAHqPPrL) (checklist page) | [`wave-1-boot-smoke.md`](wave-1-boot-smoke.md) | Spec #16, Work Item #17 |

@@ -1,0 +1,233 @@
+# CrewPoint To-Do List
+
+As of Dec 7, 2026
+
+> Copy of the Claude Doc "CrewPoint To-Do List"
+> (<https://claude.ai/artifact/Fi93R81Ci1y7Brdx1cyqeY>). Update both together:
+> tick an item with its date, and add it to the Done table. The detailed
+> technical backlog behind "Technical backlog" is `ai_specs/todo.md`.
+
+## How to use this list
+
+This is every open to-do for CrewPoint, by stage, with step-by-step instructions. Development carries on while these are done on the side.
+
+- **Who:** each item says **You** (needs you, a phone, an account or a decision) or **Claude** (I do it, usually after you've done your part).
+- **Marking done:** tick the box and write the date after "Done:". I copy it to the Done log at the end and to the repo copy, `docs/todo.md`.
+- **Results:** a check that fails is still finished: write what you saw under the item, and I'll turn it into a fix.
+- **Order:** the Stage 2A items block the registration release, so they come first. Later stages' items are needed before that stage starts, not now.
+
+## Stage 2A registration: your checks
+
+These six checks block the registration release; everything else in 2A is built and tested on dev. All of them use dev (`crewpoint-dev.web.app`) and the test event at `crewpoint-dev.web.app/e/checks-2026`. Never use a password or real card anywhere in these checks. If the page says registration is closed, tell me and I'll reopen it first.
+
+- [ ] **Proofread all Gujarati** (You, about 3–4 hours, can be split over days). Done:
+    1. Print `docs/i18n/gujarati-review.pdf` (870 lines), or open it on a tablet. Each line shows the English beside the Gujarati, with an OK box and a space for a correction.
+    2. For each line, tick OK, or write the correct Gujarati in the space. Check spelling, the formal "you" (તમે), and that it reads naturally to an older family member.
+    3. Parts 1 and 4 (63 key words and 56 event words) matter most: they repeat everywhere. Do those first.
+    4. Send me the corrections: a photo of each marked page, or type them as "line number: correct Gujarati". Then mark this done.
+- [ ] **Sign-in code to a Canadian number** (You, with someone in Canada, 10 minutes). Done:
+    1. Ask a relative in Canada to open `crewpoint-dev.web.app/e/checks-2026` on their phone and tap Register.
+    2. They choose "Text me a code", enter their number with +1 (for example +1 416 555 0100), and tap Send.
+    3. A six-digit code should arrive by text within a minute. They type it in; registration opens.
+    4. Write here: did the text arrive, how long it took, and the sender name shown. They can stop at the form; nothing needs submitting.
+- [ ] **Sign-in code to a UK number** (You, with someone in the UK, 10 minutes). Done:
+    1. Same steps as Canada, with a UK number starting +44 (for example +44 7700 900123).
+    2. Write here: did the text arrive, how long it took, and the sender name shown.
+- [ ] **Sign-in link on your iPhone** (You, then Claude, 30 minutes once Xcode is updated). Done:
+    1. Update macOS, then Xcode, until Xcode supports iOS 27.2 (Xcode › About shows the version; tell me and I'll confirm).
+    2. Plug in the iPhone and tell me; I install the dev app on it.
+    3. **With the app:** on the iPhone, open the event page in Safari, tap Register, choose "Email me a link" with your Gmail address. Open the email in the Mail or Gmail app and tap the link. It should open the CrewPoint app, signed in, on the registration form.
+    4. **Without the app:** delete the app, request a new link, tap it. It should open Safari, signed in, on the form.
+    5. Write here what happened in each case.
+- [ ] **Event page and sign-in on a real Android phone** (You, 20 minutes). Done:
+    1. On the Android phone, using mobile data (Wi‑Fi off), open `crewpoint-dev.web.app/e/checks-2026` in Chrome.
+    2. Note how long until the title shows, and whether the screen ever goes blank after that (on Nov 25 an emulator stayed blank for over 2 minutes).
+    3. Tap Register, request an email link, open it from the Gmail app. It should sign you in and show the form.
+    4. If it goes blank: plug the phone into the Mac with a USB cable, turn on USB debugging (Settings › About phone › tap Build number 7 times, then Developer options › USB debugging), and tell me; I'll read Chrome's errors from the Mac.
+- [ ] **An older family member registers in Gujarati, unaided** (You, with a Gujarati-speaking elder, 30 minutes). Done:
+    1. Wait until the Gujarati corrections are in (the first item), so they see the final wording. Tell me their email address first: dev only emails addresses on its allowed list, so I add theirs.
+    2. Give them the event link on their own phone. Ask them to switch to ગુજરાતી and register their family, with no help from you.
+    3. Watch only. Note every place they pause, ask a question, or tap the wrong thing, and how long the whole thing takes.
+    4. Afterwards, ask what was confusing. Write the notes here; I'll turn them into fixes. Then I cancel the test registration on dev.
+
+## Stage 2A registration: decisions and follow-ups
+
+One decision from you, then the work that follows your checks.
+
+- [ ] **Choose how to make the event page ready faster** (You, a reply in chat). Done:
+
+    The page's content shows in 0.3 seconds, but the app is ready to type in at 8.6 seconds; the target is 6. Reply with one:
+    1. **Load less at first** (recommended first): the event page and form load first, organizer screens only when opened. About a week of work; no change for users beyond speed.
+    2. **The WebAssembly build:** a faster web engine from Flutter. Quicker to try, but older iPhones (before iOS 18.2) fall back to the current build.
+    3. **Accept 8.6 seconds** for February and revisit later.
+- [ ] **Put your Gujarati corrections into the app** (Claude, after your proofreading). Done:
+
+    I update the screens, emails and event words, add each corrected spelling to the approved list so it is checked automatically, regenerate the review sheet, and send you only the changed lines to check once more.
+- [ ] **Turn your test notes into fixes** (Claude, after each check). Done:
+
+    Each problem you write under a check becomes a fix or an item here; the release checklist (`docs/release/registration-release-checklist.md`) records every result with its date.
+- [ ] **Sign off the registration release** (You, once everything above is done). Done:
+
+    I send you the finished checklist; you reply "approved". That closes Stage 2A. Moving it to staging and live is the next section.
+
+## Before anything goes to staging or live
+
+Staging and live still run the app from early November. Everything since (Stage 1 and registration) moves there only after these, and real registration opens in February 2027 on live.
+
+- [ ] **Your full test on dev** (You, a few sessions). Done:
+
+    You planned one complete test of Stage 1 and registration on dev before anything moves to staging. Walk through `docs/guide/` (one guide per kind of event) on your phone and the web, and write what's wrong here or in chat. I fix as you go.
+- [ ] **A lawyer approves the privacy policy** (You). Done:
+    1. Send the lawyer `docs/legal/privacy-policy.md` (version 1.1). It covers children entered by parents, Canada (PIPEDA and Quebec), account linking and deleted accounts.
+    2. Each "Counsel to confirm" note in it is a question for them, including the minimum account age.
+    3. Send me their changes; I update the policy and the app's copy. Nothing reaches live until this is done.
+- [ ] **Move everything to staging** (Claude, with your go-ahead for each step). Done:
+
+    The permissions move on staging (runbook `docs/ops/permissions-cutover.md`), then functions, rules, indexes and the web app, then the minimum app version. I ask before each deploy.
+- [ ] **Firebase console settings on staging and live** (You or Claude, with your OK; 20 minutes each). Done:
+
+    Steps in `docs/ops/sign-in.md`: turn on email-link sign-in and phone sign-in; set the SMS region policy to only the US, Canada and UK; keep "one account per email"; add each site's address to the authorized domains.
+- [ ] **Email on live** (You and Claude, about an hour, by early January). Done:
+    1. Confirm the sending address (today `noreply@crewpoint.sookoon.space`, already verified in Resend).
+    2. I add the Resend key to live as a secret and create live's mail settings; you approve each.
+    3. We send a test email to your Gmail and Yahoo from live. Steps: `docs/ops/email.md`, "Turning on real delivery".
+- [ ] **App Check and crash reporting on staging and live** (Claude, with your OK). Done:
+
+    Register each site with reCAPTCHA (App Check) and add the keys and the Sentry address to `.env.stg` and `.env.prod`, as dev has. Without App Check the public event page refuses visitors.
+- [ ] **Live web address for families** (You, then Claude). Done:
+
+    Decide the address families will open (for example `crewpoint.sookoon.space/e/convention-2027`) and confirm it in your domain settings; I connect it to live and to the sign-in links.
+- [ ] **Rehearse a backup restore on live** (Claude, with your OK, before the convention). Done:
+
+    Done once on dev (Nov 12). Repeat on live once it holds real events, and write a script that copies lost records back from a restored copy (`docs/ops/backups-and-alerts.md`).
+- [ ] **Turn on point-in-time recovery and alerts on staging** (Claude, with your OK). Done:
+
+    Dev and live have them; staging doesn't.
+
+## Stages 2B, 2C and the raffle: what's needed first
+
+These are the next stages to build, so their decisions come soonest. Each starts with a short interview where I ask the questions below one at a time.
+
+- [ ] **How CrewPoint makes money (D5)** (You, before 2B). Done:
+
+    Free, a subscription for organizers, or a small fee per paid registration? This decides whether CrewPoint adds its own fee to payments. Free for the convention is a fine answer for now.
+- [ ] **Payment provider (D6)** (You, before 2B). Done:
+
+    I recommend Stripe Connect: each organizer is paid straight into their own bank account and CrewPoint never holds money. Confirm it suits the convention's nonprofit; you'll need to create the nonprofit's Stripe account yourself (I can't enter bank or tax details).
+- [ ] **Refunds, waivers, tax and countries (D7)** (You, before 2B). Done:
+    1. The default refund rule (for example full refund until 30 days before, none after).
+    2. Whether prices include tax, and which countries to launch in (today: US, Canada and UK).
+- [ ] **Convention details (D10)** (You, before 2B for the convention). Done:
+    1. The nonprofit's legal name and EIN (for receipts).
+    2. The convention's refund policy and who pays card fees (the family or the convention).
+    3. The real waiver text, in English and Gujarati (placeholder text is used until then).
+    4. Registration fees: per adult, per child by age, any family cap, early-bird dates.
+    5. Whether emergency messages on the day should go by text message (costs money per text).
+    6. Read the 17 assumptions in section 7 of `docs/testing/CONVENTION_TEST_REPORT_v4.md` and the 11 items marked [OWNER INPUT] in `docs/testing/CREWPOINT_CONVENTION_TEST_v4.md`. Correct or confirm each.
+- [ ] **Sponsorship levels and meal sponsorships (2C)** (You, before 2C). Done:
+
+    The draft in "Message to All Families" has Platinum $3,001, Gold $1,001, Silver $501 and 16 meal and event items. Confirm them, and say whether sponsors' names should be shown publicly.
+- [ ] **Raffle rules** (You, before the raffle). Done:
+
+    Ticket price, prizes, whether children get free entries, and how paper tickets are sold on the day.
+
+## Stages 3 to 8: what's needed first
+
+None of these is needed now; each is asked when its stage starts.
+
+**Stage 3: Communications**
+
+- [ ] **When to announce, remind and close registration** (You). Done:
+
+    Dates for the first announcement, reminders and the deadline, and how to reach families without smartphones (a phone tree, printed letters).
+- [ ] **Text messages for announcements** (You). Done:
+
+    Whether CrewPoint should send texts at all (each costs money), or only email and app notifications.
+- [ ] **Send the iPhone push key to Firebase** (You and Claude, 15 minutes, before app store release). Done:
+
+    In your Apple Developer account, create an APNs key and download it; I add it to Firebase. Steps: `docs/apns-auth-key-setup.md`.
+
+**Stage 4: Competition and planning**
+
+- [ ] **Live scoring or results only (D8)** (You). Done:
+
+    Recommended: results and standings first; ball-by-ball cricket or hole-by-hole golf later.
+- [ ] **Which other sports need formats (D9)** (You). Done:
+
+    Cricket and golf are planned. Name any others you'll run (for example volleyball or pickleball).
+
+**Stage 5: Event day**
+
+- [ ] **Venue checks for the convention** (You). Done:
+
+    The real hall capacity, the venue's Wi‑Fi and mobile signal, and a test day at the venue with two phones scanning check-ins offline.
+- [ ] **On-the-day people and kit** (You). Done:
+
+    Volunteers and a family support contact; scanner phones, chargers, a hotspot, printed rosters and QR backups.
+
+**Stage 7: Launch readiness**
+
+- [ ] **App store accounts** (You). Done:
+
+    An Apple Developer and Google Play developer account under Sookoon LLC (you create these; they need payment and identity details).
+- [ ] **Pilots before the convention** (You). Done:
+
+    A small party first, then a wedding or club match, then a cricket or golf event, with real people.
+- [ ] **Convention dress rehearsal** (You, before the July 9, 2027 freeze). Done:
+
+    A full run with real volunteers.
+
+**Stage 8: Extended features**
+
+Nothing needed from you; these are chat reactions, search, read receipts, multi-currency and receipt scanning, built if pilots ask for them.
+
+## Technical backlog
+
+Work for Claude that no stage has picked up yet, from `ai_specs/todo.md` and open GitHub issues. None needs you, except where it says so; I pick these up between stages or when they get in the way.
+
+**Closing out open issues**
+
+- [ ] Close Stage 1 (#95): needs your full test on dev (in "Before anything goes to staging or live"), which shows each event type set up on a real phone and the web. Done:
+- [ ] Close the event page (#240) and light sign-in (#241) issues once the iPhone, Android and text-message checks pass. Done:
+- [ ] Close Stage 2A (#233, #255) after your sign-off. Done:
+
+**Known bugs and gaps**
+
+- [ ] PDF exports lose Gujarati and curly apostrophes (#29); planned for Stage 3. Done:
+- [ ] Web push notifications don't work: no web key, and the background script points at dev (#31); planned for Stage 3. Done:
+- [ ] Deleting a task leaves its budget figure behind; remove it when the task is deleted. Done:
+- [ ] The daily summary's "open settlements" counts other people's expenses, not your own debts; use your real balance instead. Done:
+- [ ] A removed member's old chat messages show an account ID instead of "Former member". Done:
+- [ ] A picture chosen as an event cover on the web was saved as a large PNG (875 KB) instead of a resized JPEG. Done:
+- [ ] App Check on dev can lock a visitor out for a day when Google scores their browser as a likely robot; decide the threshold before launch. Done:
+- [ ] One app test failed once in three full runs on Nov 25 and passed on rerun; find which. Done:
+
+**Clean-up after the move to member records**
+
+- [ ] Remove the old member lists on events once staging and live run on member records (runbook `docs/ops/permissions-cutover.md`). Done:
+
+**Tools and dependencies**
+
+- [ ] Raise Android's build version to 37 once the Android build tools allow it (#25). Done:
+- [ ] Decide whether to adopt Riverpod's code generation (#24); held back by the analyzer version. Done:
+- [ ] Finish the dependency refresh issue (#16) or close it as done. Done:
+
+**Not planned yet (ideas)**
+
+End-to-end encrypted chat; typing indicators; right-to-left languages; showing the sign-in popup on CrewPoint's own address; receipt photos inside PDF exports; a "linked sign-in methods" list in Profile; Apple sign-in by redirect for Safari; per-person limits on joining; an audit log of member changes; India's data rules (DPDP). Each becomes a stage item when it's needed.
+
+## Done
+
+Finished release items and decisions, newest first. Earlier work is in "What CrewPoint Can Do" and the release checklist.
+
+| Date | Item | Who | Result |
+| --- | --- | --- | --- |
+| Dec 7, 2026 | B-08 (directory opt-in) stays in Stage 5 | You | Recorded in the test records |
+| Dec 7, 2026 | Email reaches a Yahoo inbox | You | Inbox, English and Gujarati |
+| Dec 7, 2026 | Gujarati email reads correctly | You | Correct in Gmail and Yahoo |
+| Dec 7, 2026 | Email reaches an Outlook inbox | You | Skipped: no Outlook account |
+| Dec 6, 2026 | Event page speed re-measured | Claude | Content 0.3 s; ready 8.6 s, over the 6 s target |
+| Dec 6, 2026 | Gujarati review sheet made | Claude | 870 lines, `docs/i18n/gujarati-review.pdf` |
+| Nov 25, 2026 | Email reaches a Gmail inbox | You | Inbox |
+| Nov 25, 2026 | Sign-in code to a US number | You | Arrived |
+| Nov 25, 2026 | Email links on an Android emulator, a second device, and expired links | Claude | Passed |
