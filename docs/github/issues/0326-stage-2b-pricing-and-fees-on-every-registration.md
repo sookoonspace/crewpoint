@@ -44,3 +44,11 @@ The pure pricing rules in TypeScript and Dart with shared cases, applied by the 
 
 ## Blocked by
 - #325
+
+## Comments
+
+### sookoonspace on 2026-12-08
+
+Owner decisions (Dec 8, 2026):
+- Groups added by hand or imported, in an event with prices, get a quiet registration marked as added by the organizer (as personal RSVP links already create one), holding the fee and later payments. It does not count toward capacity, keeps showing as "Added by organizer" on screens and exports, and a "complete your registration" link upgrades it in place.
+- Delivered in several PRs: 1) pricing rules with shared examples; 2) server fees on every path and what the form and event page receive; 3) the form's "Fee so far", Review and the event page's price summary. One dev deploy at the end with the owner's OK.

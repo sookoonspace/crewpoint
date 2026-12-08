@@ -131,7 +131,7 @@ These are the next stages to build, so their decisions come soonest. Each starts
     On a test event on live, pay $1 by card, check the receipt email and PDF, then refund it from the registration page and check the refund receipt.
 - [ ] **Enter the convention's money settings** (You, or me with your numbers). Done:
 
-    Prices, ways to pay, Zelle and check details, refund policy, donation suggestions, pay-by date (or none), legal name, address, EIN and receipt prefix, in Event settings › Fees and payments (built Dec 8, #325; on dev once deployed).
+    Prices, ways to pay, Zelle and check details, refund policy, donation suggestions, pay-by date (or none), legal name, address, EIN and receipt prefix, in Event settings › Fees and payments (built and on dev Dec 8, #325).
 - [ ] **Refunds, waivers, tax and countries (D7)** (You, before 2B). Done:
     1. The default refund rule (for example full refund until 30 days before, none after).
     2. Whether prices include tax, and which countries to launch in (today: US, Canada and UK).
