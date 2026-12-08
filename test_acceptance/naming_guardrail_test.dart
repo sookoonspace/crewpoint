@@ -109,6 +109,11 @@ void main() {
       );
     });
 
+    test("ignores CSS's font-family, not family on its own", () {
+      expect(words('const css = "body { font-family: Inter; }";'), isEmpty);
+      expect(words('const css = "body { family: Inter; }";'), ['family']);
+    });
+
     test('reads TypeScript templates and comments', () {
       expect(
         words(r'''

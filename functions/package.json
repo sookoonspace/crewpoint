@@ -12,15 +12,18 @@
     "test:watch": "firebase emulators:exec --project demo-crewpoint --only firestore,auth,storage 'jest --runInBand --watch'",
     "test:acceptance": "firebase emulators:exec --project demo-crewpoint --only firestore,auth 'jest --runInBand --config jest.acceptance.config.js'",
     "gen:roles": "tsx scripts/writeRolePresets.ts",
-    "gen:templates": "tsx scripts/copyTemplates.ts"
+    "gen:templates": "tsx scripts/copyTemplates.ts",
+    "gen:fonts": "tsx scripts/copyFonts.ts"
   },
   "engines": {
     "node": "22"
   },
   "main": "lib/index.js",
   "dependencies": {
+    "@sparticuz/chromium": "^158.0.0",
     "firebase-admin": "^14.2.0",
-    "firebase-functions": "^7.3.2"
+    "firebase-functions": "^7.3.2",
+    "puppeteer-core": "^25.19.0"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.1",
