@@ -159,6 +159,43 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('Spec #321 Req 15 (#325): ways to pay show in order, with '
+      'cash as "Pay cash at check-in"; an event without prices shows none', (
+    tester,
+  ) async {
+    await open(tester, page: convention);
+    expect(find.byKey(const Key('events.page.waysToPay')), findsNothing);
+    await finish(tester);
+
+    await open(
+      tester,
+      page: PublicEvent.fromMap(const {
+        'state': 'open',
+        'slug': slug,
+        'title': 'Convention 2027',
+        'timeZone': 'America/Chicago',
+        'mode': 'open',
+        'waysToPay': ['zelle', 'check', 'cash', 'atCheckIn', 'bitcoin'],
+      }),
+    );
+    await tester.ensureVisible(find.byKey(const Key('events.page.waysToPay')));
+    for (final text in [
+      'Ways to pay',
+      'Zelle',
+      'Check by mail',
+      'Pay cash at check-in',
+      'Pay at check-in',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    expect(find.text('Card, Apple Pay or Google Pay'), findsNothing);
+    expect(
+      find.byKey(const Key('events.page.waysToPay.cash')),
+      findsOneWidget,
+    );
+    await finish(tester);
+  });
+
   testWidgets('Req 69 the details the server put in the first page show at '
       'once, with no call that waits on App Check', (tester) async {
     await open(

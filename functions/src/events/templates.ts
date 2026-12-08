@@ -10,6 +10,7 @@
  */
 import {readFileSync} from "fs";
 import {fieldGujarati} from "../registration/fieldText";
+import {MoneySettingsError, TemplateMoney, validateTemplateMoney} from "../money/settings";
 import {join} from "path";
 import labelDefaults from "../shared/label_defaults.json";
 import {PERMISSIONS, PRESET_ROLES} from "./permissions";
@@ -45,6 +46,8 @@ export interface EventTemplate {
     categories: {id: string; name: string; minAge?: number; maxAge?: number; isChild?: boolean}[];
     /** Registration defaults (Spec #233 Req 8, 60), with no dates or slug. */
     registration?: PartialRegistration;
+    /** Which ways to pay are on (Spec #321 Req 15); never prices or amounts. */
+    money?: TemplateMoney;
   };
   fields: TemplateField[];
   /**
@@ -120,6 +123,14 @@ export function validateTemplate(t: EventTemplate | null): EventTemplate {
       });
     } catch (e) {
       if (e instanceof RegistrationSettingsError) fail(`registration (${e.message})`);
+      throw e;
+    }
+  }
+  if (t.settings.money !== undefined) {
+    try {
+      validateTemplateMoney(t.settings.money);
+    } catch (e) {
+      if (e instanceof MoneySettingsError) fail(`money (${e.message})`);
       throw e;
     }
   }

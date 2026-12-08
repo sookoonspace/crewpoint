@@ -4,6 +4,7 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
 import 'package:crewpoint_app/app/features/registration/domain/public_event.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
 import 'package:crewpoint_app/app/features/registration/domain/rsvp.dart';
 import 'package:crewpoint_app/app/features/registration/domain/committee.dart';
@@ -199,6 +200,16 @@ abstract interface class MemberCalls {
     required String eventId,
     required RegistrationSettings settings,
     required int? capacity,
+  });
+
+  /// Saves the event's money settings (Spec #321 Req 44, #325), checked on
+  /// the server against its categories, sessions and currency. Needs
+  /// `money.refund`. Turning on "Payment needed to confirm" without a Ready
+  /// Stripe account throws `failed-precondition` with `details.reason`
+  /// `stripeNotReady`.
+  Future<void> saveMoneySettings({
+    required String eventId,
+    required MoneySettings settings,
   });
 
   /// Claims [slug] for the event's public link, or releases it with null,
@@ -693,6 +704,15 @@ class FirebaseMemberCalls implements MemberCalls {
     'eventId': eventId,
     'registration': settings.toCallMap(),
     'capacity': capacity,
+  });
+
+  @override
+  Future<void> saveMoneySettings({
+    required String eventId,
+    required MoneySettings settings,
+  }) => _call('saveMoneySettings', {
+    'eventId': eventId,
+    'money': settings.toMap(),
   });
 
   @override

@@ -75,3 +75,4 @@ export {getRsvp, saveRsvp, getRsvpLink, manageRsvpLink} from "./registration/rsv
 export {createRsvpLinks, listRsvpLinks, sendRsvpInvitations, remindRsvp} from "./registration/rsvpDelivery";
 export {sendSignInLink} from "./account/signInLink";
 export {renderPdfPrototype} from "./pdf/pdfPrototype";
+export {saveMoneySettings} from "./money/moneySettings";

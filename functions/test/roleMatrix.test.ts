@@ -4,7 +4,8 @@
  * and its summary, budgets, profiles, the roster and its private details,
  * fields, settings and their log, roles, crews, members, ownership offers,
  * the schedule, counts and freezes, imports, link requests and match keys,
- * registration settings, event link names and rate-limit counts.
+ * registration settings, money settings, event link names and rate-limit
+ * counts.
  *
  * Vendors and Observers do not contribute (Req 34): they see only tasks
  * assigned to them and expenses they paid or share in (Req 32), and chat
@@ -259,6 +260,11 @@ describe.each(ROLES)('%s', (role) => {
     await assertFails(getDoc(doc(as(role), 'eventSlugs/fest-2027')));
     await assertFails(setDoc(doc(as(role), 'eventSlugs/mine'), {eventId: 'matrix'}));
     await assertFails(deleteDoc(doc(as(role), 'eventSlugs/fest-2027')));
+  });
+
+  test('money settings: only the server, even for money.refund (Spec #321, #325)', async () => {
+    await assertFails(updateDoc(doc(as(role), E), {'settings.money': {prices: {byCategory: {adult: 100}}}}));
+    await assertFails(updateDoc(doc(as(role), E), {'settings.money.paymentToConfirm': true}));
   });
 
   test('rate-limit counts: no client access (#240)', async () => {

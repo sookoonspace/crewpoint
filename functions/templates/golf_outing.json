@@ -1,6 +1,6 @@
 {
   "id": "golf_outing",
-  "version": 3,
+  "version": 4,
   "name": {
     "en": "Golf outing"
   },
@@ -86,6 +86,13 @@
       "conditions": {},
       "registrationRoleId": "player",
       "offerHours": 72
+    },
+    "money": {
+      "methods": {
+        "card": true,
+        "zelle": true,
+        "check": true
+      }
     }
   },
   "fields": [

@@ -1,13 +1,15 @@
 /**
  * What the public event page may show (Spec #233 Req 10, 14; #240): the
  * title, dates, time zone, venues, description, what is included, the
- * deadline and whether places remain. Never the event's ID, its people,
+ * deadline, whether places remain and the ways to pay. Never the event's ID, its people,
  * any count or money. A draft says only that it is not open yet. Pure, so
  * the callable and the server-rendered first page share it.
  */
 import {EventGujarati, eventGujarati} from "../events/eventText";
 import {mapLegacyStatus} from "../events/eventStatus";
 import {LocalText, RegistrationMode, RegistrationSettings} from "./settings";
+import {MoneyMethod} from "../money/settings";
+import {moneyOf, waysToPay} from "../money/moneyOf";
 
 export type PublicEventState = "open" | "notOpen" | "closed";
 
@@ -42,6 +44,11 @@ export type PublicEvent =
     hasCover: boolean;
     /** The event's own words, so the page names things as the event does. */
     labels: Record<string, unknown>;
+    /**
+     * How families can pay (Spec #321 Req 15), none for an event without
+     * prices. Never an amount anyone has paid.
+     */
+    waysToPay: MoneyMethod[];
   };
 
 const millis = (v: unknown): number | null =>
@@ -51,11 +58,13 @@ const millis = (v: unknown): number | null =>
 
 const text = (v: unknown): string => (typeof v === "string" ? v : "");
 
-export function publicEventView({event, registration, placesUsed, now}: {
+export function publicEventView({event, registration, placesUsed, now, cardReady = false}: {
   event: FirebaseFirestore.DocumentData;
   registration: RegistrationSettings & {slug: string | null};
   placesUsed: number;
   now: number;
+  /** Whether the event's Stripe account takes cards (#329). */
+  cardReady?: boolean;
 }): PublicEvent {
   const endDate = millis(event.endDate);
   const status = mapLegacyStatus(
@@ -88,5 +97,6 @@ export function publicEventView({event, registration, placesUsed, now}: {
     placesRemain: capacity === null || placesUsed < capacity,
     hasCover: typeof event.cover?.path === "string",
     labels: typeof event.labels === "object" && event.labels !== null ? event.labels : {},
+    waysToPay: waysToPay(moneyOf(event), cardReady),
   };
 }

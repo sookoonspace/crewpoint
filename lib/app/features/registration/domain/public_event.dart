@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:crewpoint_app/app/core/labels/label_resolver.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
 
 /// Whether the event page lets people register now (Spec #233 Req 14).
@@ -45,6 +46,7 @@ class PublicEvent {
     this.placesRemain = true,
     this.hasCover = false,
     this.labels = const {},
+    this.waysToPay = const [],
     this.contactLine,
   });
 
@@ -89,6 +91,10 @@ class PublicEvent {
       labels: data['labels'] is Map
           ? Map<String, dynamic>.from(data['labels'] as Map)
           : const {},
+      waysToPay: [
+        for (final m in (data['waysToPay'] as List?) ?? const [])
+          ?MoneyMethod.tryParse(m),
+      ],
     );
   }
 
@@ -127,6 +133,10 @@ class PublicEvent {
 
   /// How to reach the organizer, shown once registration closes (#244).
   final LocalText? contactLine;
+
+  /// How families can pay, in order (Spec #321 Req 15); empty for an event
+  /// without prices.
+  final List<MoneyMethod> waysToPay;
 
   LabelResolver get words => LabelResolver(labels);
 

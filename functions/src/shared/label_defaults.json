@@ -10,7 +10,7 @@
   "registration": {"one": "Registration", "other": "Registrations", "gu": {"one": "નોંધણી", "other": "નોંધણીઓ"}},
   "customField": {"one": "Custom field", "other": "Custom fields", "gu": {"one": "પ્રશ્ન", "other": "પ્રશ્નો"}},
   "pass": {"one": "Pass", "other": "Passes", "gu": {"one": "પાસ", "other": "પાસ"}},
-  "charge": {"one": "Charge", "other": "Charges", "gu": {"one": "ચાર્જ", "other": "ચાર્જ"}},
+  "fee": {"one": "Fee", "other": "Fees", "gu": {"one": "ફી", "other": "ફી"}},
   "payment": {"one": "Payment", "other": "Payments", "gu": {"one": "ચુકવણી", "other": "ચુકવણીઓ"}},
   "contribution": {"one": "Contribution", "other": "Contributions", "gu": {"one": "યોગદાન", "other": "યોગદાન"}},
   "goal": {"one": "Goal", "other": "Goals", "gu": {"one": "લક્ષ્ય", "other": "લક્ષ્યો"}},

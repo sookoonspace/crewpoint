@@ -23,7 +23,7 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 327 | [Stage 2B: Money record, statuses and Finance recording](issues/0327-stage-2b-money-record-statuses-and-finance-recording.md) | open |
 | 326 | [Stage 2B: Pricing and fees on every registration](issues/0326-stage-2b-pricing-and-fees-on-every-registration.md) | open |
 | 325 | [Stage 2B: Money words and Fees and payments settings](issues/0325-stage-2b-money-words-and-fees-and-payments-settings.md) | open |
-| 324 | [Stage 2B: Gujarati PDF prototype on dev](issues/0324-stage-2b-gujarati-pdf-prototype-on-dev.md) | open |
+| 324 | [Stage 2B: Gujarati PDF prototype on dev](issues/0324-stage-2b-gujarati-pdf-prototype-on-dev.md) | closed |
 | 321 | [Stage 2B: Money](issues/0321-stage-2b-money.md) | open |
 | 255 | [Stage 2A: Release readiness](issues/0255-stage-2a-release-readiness.md) | open |
 | 254 | [Stage 2A: Gujarati across the registration path](issues/0254-stage-2a-gujarati-across-the-registration-path.md) | closed |
@@ -134,10 +134,12 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (214)
+## Pull requests (216)
 
 | # | Title | State |
 | --- | --- | --- |
+| 341 | [feat(pdf): prototype server PDFs with Gujarati shaping on dev](pulls/0341-feat-pdf-prototype-server-pdfs-with-gujarati-shaping-on-dev.md) | merged |
+| 340 | [docs(money): refine the Stage 2B spec and add its work items](pulls/0340-docs-money-refine-the-stage-2b-spec-and-add-its-work-items.md) | merged |
 | 323 | [test(glossary): check the new money terms instead of Charge](pulls/0323-test-glossary-check-the-new-money-terms-instead-of-charge.md) | merged |
 | 322 | [docs(money): add the Stage 2B spec, ledger and money glossary terms](pulls/0322-docs-money-add-the-stage-2b-spec-ledger-and-money-glossary-t.md) | merged |
 | 320 | [docs: add the to-do list with the owner's checks, by stage](pulls/0320-docs-add-the-to-do-list-with-the-owner-s-checks-by-stage.md) | merged |

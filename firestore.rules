@@ -192,6 +192,11 @@ service cloud.firestore {
         // them (#239).
         && request.resource.data.get('settings', {}).get('registration', null)
             == resource.data.get('settings', {}).get('registration', null)
+        // Money settings are checked against the event's categories, sessions
+        // and Stripe account, so only saveMoneySettings changes them
+        // (Spec #321 Technical Decision 1).
+        && request.resource.data.get('settings', {}).get('money', null)
+            == resource.data.get('settings', {}).get('money', null)
         // Archived events only allow a restore, by changing status.
         && (resource.data.get('status', 'active') != 'archived'
             || request.resource.data.diff(resource.data).affectedKeys()

@@ -21,7 +21,7 @@ This is every open to-do for CrewPoint, by stage, with step-by-step instructions
 These six checks block the registration release; everything else in 2A is built and tested on dev. All of them use dev (`crewpoint-dev.web.app`) and the test event at `crewpoint-dev.web.app/e/checks-2026`. Never use a password or real card anywhere in these checks. If the page says registration is closed, tell me and I'll reopen it first.
 
 - [ ] **Proofread all Gujarati** (You, about 3–4 hours, can be split over days). Done:
-    1. Print `docs/i18n/gujarati-review.pdf` (870 lines), or open it on a tablet. Each line shows the English beside the Gujarati, with an OK box and a space for a correction.
+    1. Print `docs/i18n/gujarati-review.pdf` (975 lines, regenerated Dec 8 with the Fees and payments screen), or open it on a tablet. Each line shows the English beside the Gujarati, with an OK box and a space for a correction.
     2. For each line, tick OK, or write the correct Gujarati in the space. Check spelling, the formal "you" (તમે), and that it reads naturally to an older family member.
     3. Parts 1 and 4 (63 key words and 56 event words) matter most: they repeat everywhere. Do those first.
     4. Send me the corrections: a photo of each marked page, or type them as "line number: correct Gujarati". Then mark this done.
@@ -131,7 +131,7 @@ These are the next stages to build, so their decisions come soonest. Each starts
     On a test event on live, pay $1 by card, check the receipt email and PDF, then refund it from the registration page and check the refund receipt.
 - [ ] **Enter the convention's money settings** (You, or me with your numbers). Done:
 
-    Prices, ways to pay, Zelle and check details, refund policy, donation suggestions, pay-by date (or none), legal name, address, EIN and receipt prefix, in Fees and payments.
+    Prices, ways to pay, Zelle and check details, refund policy, donation suggestions, pay-by date (or none), legal name, address, EIN and receipt prefix, in Event settings › Fees and payments (built Dec 8, #325; on dev once deployed).
 - [ ] **Refunds, waivers, tax and countries (D7)** (You, before 2B). Done:
     1. The default refund rule (for example full refund until 30 days before, none after).
     2. Whether prices include tax, and which countries to launch in (today: US, Canada and UK).
@@ -240,6 +240,7 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 8, 2026 | Fees and payments settings built (#325) | Claude | Prices, ways to pay, paying rules, donation, refund policy and receipt details; card waits for Stripe (#329) |
 | Dec 8, 2026 | Gujarati receipt PDF checked on a phone (#324) | You | ક્ષ, શ્ર and દેરોદ correct; the server PDF renderer is approved for receipts and reports |
 | Dec 8, 2026 | Stage 2B money spec reviewed and split into work items | Claude, you | 17 fixes applied to #321; 16 work items #324–#339, the Gujarati PDF prototype (#324) first |
 | Dec 7, 2026 | Stage 2B money spec written | Claude | GitHub issue #321, 42 decisions |

@@ -13,6 +13,7 @@ import 'package:crewpoint_app/app/core/format/event_time.dart';
 import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/budget/domain/models/balance_ledger.dart';
 import 'package:crewpoint_app/app/features/dashboard/data/event_repository.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
@@ -614,6 +615,19 @@ class _ModuleHub extends ConsumerWidget {
           CpIcons.placesFull,
           context.strings.waitlist.title,
           context.strings.waitlist.hubSubtitle,
+        ),
+      // Fees and payments for money.refund holders (the Finance role), who
+      // cannot open Event settings (Spec #321 Req 44, #325).
+      if (event.can(me, 'money.refund') &&
+          !event.can(me, 'event.manage') &&
+          moneyCurrencySupported(event.currency))
+        _HubTile(
+          key: const Key('events.hub.money'),
+          icon: CpIcons.budget,
+          label: context.strings.moneySettings.title,
+          subtitle: context.strings.moneySettings.hubSubtitle,
+          onTap: () =>
+              context.push('/dashboard/event/${event.id}/settings/money'),
         ),
       // Photo consent needs photoConsent.read (Spec #233 Req 30, #247).
       if (event.can(me, 'photoConsent.read'))

@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:crewpoint_app/app/core/design/theme/cp_theme.dart';
+import 'package:crewpoint_app/app/features/money/presentation/money_settings_screen.dart';
 import 'package:crewpoint_app/app/features/participants/presentation/group_entry_screen.dart';
 import 'package:crewpoint_app/app/features/participants/presentation/photo_consent_screen.dart';
 import 'package:crewpoint_app/app/features/counts/presentation/counts_screen.dart';
@@ -308,6 +309,13 @@ class RolesHarness {
                 builder: (_, _) => EventGuard(
                   eventId: eventId,
                   child: (event) => ExpenseAccessScreen(event: event),
+                ),
+              ),
+              GoRoute(
+                path: 'settings/money',
+                builder: (_, _) => EventGuard(
+                  eventId: eventId,
+                  child: (event) => MoneySettingsScreen(event: event),
                 ),
               ),
               GoRoute(

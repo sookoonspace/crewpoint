@@ -13,6 +13,7 @@ class EventTemplateInfo {
     required this.fastPath,
     this.baseTemplateId,
     this.registration = const {},
+    this.money = const {},
   });
 
   /// Reads one template file, refusing a damaged one.
@@ -38,6 +39,10 @@ class EventTemplateInfo {
       baseTemplateId: json['baseTemplateId'] as String?,
       registration: switch (json['settings']) {
         {'registration': final Map<String, dynamic> r} => r,
+        _ => const {},
+      },
+      money: switch (json['settings']) {
+        {'money': final Map<String, dynamic> m} => m,
         _ => const {},
       },
     );
@@ -67,6 +72,10 @@ class EventTemplateInfo {
   /// Its registration defaults (#239), which an event without its own
   /// reads, as the server does.
   final Map<String, dynamic> registration;
+
+  /// Which ways to pay it turns on (Spec #321 Req 15), which an event
+  /// without its own choice reads, as the server does.
+  final Map<String, dynamic> money;
 
   String name(String language) => names[language] ?? names['en'] ?? id;
 

@@ -212,6 +212,18 @@ Families register through a public link, or answer a personal RSVP link, and org
 - Organizers create links for every group at once, email invitations, remind those who haven't answered, export the list, and see each link as Not sent, Sent, Opened or Answered.
 - A link can be replaced or turned off at any time.
 
+## Fees and payments
+
+Stage 2B (money) is being built. Organizers can now set up how their event charges; groups cannot pay through CrewPoint yet.
+
+- **Fees and payments** in Event settings, which Finance also reaches from the event's page: a price per person by age band, a price for anyone without an age band, a price per group, a cap per group, dated price tiers such as early-bird, and paid add-ons per session.
+- **Ways to pay:** card (with Apple Pay and Google Pay, offered once the event's Stripe account is connected), Zelle, check, cash ("Pay cash at check-in") and pay at check-in. Templates turn sensible ones on: Convention offers card, Zelle, check and pay at check-in; Cricket and Golf offer card, Zelle and check. Templates never set prices.
+- **Also set there:** help with processing fees, "Payment needed to confirm" (needs Stripe), a pay-by date, part payments with a minimum, a donation box with suggested amounts, a refund policy by dates, and receipt details (legal name, address, EIN, 501(c)(3), receipt number prefix). Gujarati boxes appear for the donation text and tier names when the event offers Gujarati.
+- **Who:** only people who handle refunds (Finance, Admins and the Owner) change them; other organizers can read them.
+- **Families:** the event page lists the ways to pay once prices are set.
+- **Currency:** an event's currency locks once it has prices or any money. Fees and payments is offered in US, Canadian and Australian dollars, euros, pounds and rupees.
+- **Next:** fees on each registration, Zelle and check reports, card payments, donations and receipts.
+
 ## Gujarati
 
 The whole registration path works in Gujarati, from the event page to "My registration", including its emails. Organizer screens outside registration are still English.
@@ -222,7 +234,7 @@ The whole registration path works in Gujarati, from the event page to "My regist
 - **Font:** the Gujarati font downloads only for people who choose Gujarati, so English users load less.
 - **Still English:** the first page that appears before the app loads, link previews, and PDF exports.
 - **Gujarati PDFs on the server (first step for 2B):** the server can now turn a page into a PDF with Gujarati letters joined correctly (ક્ષ, શ્ર, દેરોદ). It is a test on dev that makes a sample receipt in English and in Gujarati and a sample finance report; payment receipts and finance reports will use it. The owner checked the Gujarati sample on a phone on Dec 8, 2026. The app's own PDF exports stay as they are until Stage 3.
-- **Review pending:** a native speaker's review of all 870 Gujarati items is the next release step.
+- **Review pending:** a native speaker's review of all 975 Gujarati items is the next release step.
 
 ## Offline, speed, safety and upkeep
 
@@ -235,7 +247,7 @@ The phone apps keep working without a connection, and the server protects privat
 - **Privacy:** people see only what their role allows; private details are hidden from everyone else. Money is kept apart from what everyone reads. Crash reports never include who the user is.
 - **Abuse protection:** public pages and sign-in check that requests come from the real app and limit how often one address can try.
 - **Backups and alerts:** daily backups kept for 14 days on all three setups, with recovery to any recent moment on dev and live (a restore was rehearsed on Nov 12). Server errors and outages email the team, and an hourly check outside Google emails both alert addresses if billing stops.
-- **Tested every change:** about 2,050 app tests, 1,879 server tests and 89 real-life scenarios run automatically before anything merges.
+- **Tested every change:** about 2,080 app tests, 1,961 server tests and 89 real-life scenarios run automatically before anything merges.
 
 ## Not yet built or not yet checked
 
@@ -243,7 +255,7 @@ Registration is built but not released: it waits on the checks below. The later 
 
 **Release checks still open for registration**
 
-- [ ] A native speaker reviews all 870 Gujarati items
+- [ ] A native speaker reviews all 975 Gujarati items
 - [ ] Sign-in codes reach a Canadian and a UK phone number
 - [ ] Sign-in links work on an iPhone, with and without the app (needs a macOS and Xcode update first)
 - [ ] The event page and sign-in work on a real Android phone (a blank screen was seen on an emulator)
@@ -273,6 +285,7 @@ Each feature or fix adds a line here, newest first.
 
 | Date | Change | Area |
 | --- | --- | --- |
+| Dec 8, 2026 | Fees and payments settings: prices, ways to pay, paying rules, donation box, refund policy and receipt details; the event page lists ways to pay | Money |
 | Dec 8, 2026 | The server makes PDFs with Gujarati shown correctly: a test on dev with sample receipts and a sample report, measured for speed and memory | Gujarati, money |
 | Dec 7, 2026 | Email confirmed reaching Gmail and Yahoo inboxes, with Gujarati shown correctly | Release checks |
 | Dec 7, 2026 | A family's change log names committee members instead of showing account IDs | Registration |

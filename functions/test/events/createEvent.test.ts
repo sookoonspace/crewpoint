@@ -182,7 +182,7 @@ describe('createEvent from a template (Req 62, 63a, 38a)', () => {
     await call('me', input({templateId: 'convention'}));
     const saved = (await eventDoc()).data()!;
     expect(saved.templateId).toBe('convention');
-    expect(saved.templateVersion).toBe(4);
+    expect(saved.templateVersion).toBe(5);
     expect(saved.labels.group).toEqual({
       one: 'Family', other: 'Families', gu: {one: 'પરિવાર', other: 'પરિવારો'},
     });

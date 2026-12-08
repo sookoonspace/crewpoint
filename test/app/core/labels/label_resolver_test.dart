@@ -130,7 +130,7 @@ void main() {
         'registration',
         'customField',
         'pass',
-        'charge',
+        'fee',
         'payment',
         'contribution',
         'goal',

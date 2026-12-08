@@ -37,6 +37,39 @@ const view = (e = event(), r = registration(), used = 0): any =>
   publicEventView({event: e, registration: r, placesUsed: used, now: NOW});
 
 describe('publicEventView', () => {
+  describe('ways to pay (Spec #321 Req 15, #325)', () => {
+    const money = (methods: object, prices: object = {byCategory: {adult: 15000}}) =>
+      event({settings: {money: {prices, methods}}});
+
+    test('none while the event has no prices', () => {
+      expect(view(money({cash: {on: true}}, {})).waysToPay).toEqual([]);
+    });
+
+    test('in order, with cash for "Pay cash at check-in"', () => {
+      const e = money({zelle: {on: true}, check: {on: true}, cash: {on: true}, atCheckIn: {on: true}});
+      expect(view(e).waysToPay).toEqual(['zelle', 'check', 'cash', 'atCheckIn']);
+    });
+
+    test('card only while the Stripe account is Ready', () => {
+      const e = money({card: {on: true}, cash: {on: true}});
+      expect(view(e).waysToPay).toEqual(['cash']);
+      const ready: any = publicEventView({event: e, registration: registration(), placesUsed: 0, now: NOW, cardReady: true});
+      expect(ready.waysToPay).toEqual(['card', 'cash']);
+    });
+
+    test("a template's ways to pay apply once there are prices", () => {
+      const e = event({templateId: 'convention', settings: {money: {prices: {byCategory: {adult: 15000}}}}});
+      expect(view(e).waysToPay).toEqual(['zelle', 'check', 'atCheckIn']);
+    });
+
+    test('the Zelle address, payee and amounts never show', () => {
+      const e = money({zelle: {on: true, to: 'treasurer@example.org', name: 'Sample'}});
+      const text = JSON.stringify(view(e));
+      expect(text).not.toContain('treasurer');
+      expect(text).not.toContain('15000');
+    });
+  });
+
   test('#244: carries the contact line for the closed page', () => {
     expect(view(event(), registration({contactLine: {en: 'Call Nilesh'}})).contactLine).toEqual({en: 'Call Nilesh'});
     expect(view().contactLine).toBeNull();
@@ -62,6 +95,7 @@ describe('publicEventView', () => {
       placesRemain: true,
       hasCover: true,
       labels: {group: {one: 'Family', other: 'Families'}},
+      waysToPay: [],
     });
     // Never the ID, members, money or counts.
     const text = JSON.stringify(v);

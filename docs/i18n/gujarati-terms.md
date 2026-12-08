@@ -81,7 +81,7 @@ Then add the same row to the table below.
 | Glossary terms | Crew | ટીમ | — | exact |
 | Glossary terms | Custom field | પ્રશ્ન | — | exact |
 | Glossary terms | Pass | પાસ | — | exact |
-| Glossary terms | Charge | ચાર્જ | — | exact |
+| Glossary terms | Fee | ફી | — | exact |
 | Glossary terms | Payment | ચુકવણી | — | exact |
 | Glossary terms | Contribution | યોગદાન | — | exact |
 | Glossary terms | Goal | લક્ષ્ય | — | exact |
