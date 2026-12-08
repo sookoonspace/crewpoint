@@ -205,9 +205,9 @@
  {
   "id": "C-01",
   "title": "$150-per-adult rule for every family matches §4 (F4 and F11 $150, F5 $450, Neel/Rohan age boundary).",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #326: the server prices every group by the pure pricing rules (category prices by age on the event's first day, children free) and stores the fee on the registration; F3 $600 with Neel (17 on the first day) a kid, F4 $150, F5 $450 with Rohan (18) an adult, F11 $150.",
+  "tested": true
  },
  {
   "id": "C-02",

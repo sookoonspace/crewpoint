@@ -13,6 +13,7 @@ import 'package:crewpoint_app/app/core/format/event_time.dart';
 import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
+import 'package:crewpoint_app/app/features/money/domain/price_summary.dart';
 import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
 import 'package:crewpoint_app/app/core/web/ssr_handoff.dart';
 import 'package:crewpoint_app/app/core/widgets/language_switch.dart';
@@ -310,6 +311,28 @@ class _EventDetails extends ConsumerWidget {
             ),
           ),
         ],
+        // A short price summary in the reader's language (Spec #321 Req
+        // 12), never how many have paid.
+        if (event.price case final price?) ...[
+          CpSectionHeader(title: strings.priceHeading),
+          CpCard(
+            padding: EdgeInsets.all(cp.space.lg),
+            child: Text(
+              priceSummary(
+                price,
+                _PriceWords(strings),
+                group: words.one('group').toLowerCase(),
+                tierLabel: (t) =>
+                    (language == 'gu' ? t.label.gu : null) ?? t.label.en,
+                date: (until) => DateFormat.MMMd(
+                  locale,
+                ).format(inEventZone(until, event.timeZone)),
+              ),
+              key: const Key('events.page.price'),
+              style: cp.type.bodyLarge.copyWith(color: cp.colors.text),
+            ),
+          ),
+        ],
         // How to pay, for an event with prices (Spec #321 Req 15); the
         // details come with the form and My registration.
         if (event.waysToPay.isNotEmpty) ...[
@@ -456,4 +479,32 @@ class _VenueRow extends ConsumerWidget {
           : () => ref.read(urlLauncherProvider).launch(link),
     );
   }
+}
+
+/// The event page's words for the price summary (Spec #321 Req 12).
+class _PriceWords implements PriceSummaryWords {
+  const _PriceWords(this.s);
+
+  final EventPageStrings s;
+
+  @override
+  String per(String amount, String who) => s.pricePer(amount, who);
+  @override
+  String free(String who) => s.priceFree(who);
+  @override
+  String agesFrom(int min) => s.priceAgesFrom(min);
+  @override
+  String agesUpTo(int max) => s.priceAgesUpTo(max);
+  @override
+  String agesBetween(int min, int max) => s.priceAgesBetween(min, max);
+  @override
+  String anyoneElse(String amount) => s.priceAnyoneElse(amount);
+  @override
+  String perGroup(String amount, String group) =>
+      s.pricePerGroup(amount, group);
+  @override
+  String cap(String amount, String group) => s.priceCap(amount, group);
+  @override
+  String tier(String label, String date, String prices) =>
+      s.priceTier(label, date, prices);
 }

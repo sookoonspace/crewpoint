@@ -86,3 +86,39 @@ export function formMoneyOf(event: FirebaseFirestore.DocumentData, cardReady: bo
     refundPolicy: money.refundPolicy,
   };
 }
+
+/**
+ * The price summary in English (Req 12), as the app's `priceSummary` words
+ * it, for the server-rendered first page: for example "$150 per Adult
+ * (18+), Child (up to 17) free; Early-bird until Mar 1: $125 per Adult
+ * (18+)". [group] is the event's word for a group, lower case.
+ */
+export function priceSummaryEn(
+  price: NonNullable<ReturnType<typeof publicPricesOf>>,
+  group: string,
+  timeZone: string
+): string {
+  const money = (cents: number) => new Intl.NumberFormat("en-US", {
+    style: "currency", currency: price.currency,
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
+  }).format(cents / 100);
+  const who = (c: PricedCategory) => {
+    const ages = c.minAge !== undefined && c.maxAge !== undefined ? `${c.minAge}–${c.maxAge}` :
+      c.minAge !== undefined ? `${c.minAge}+` : c.maxAge !== undefined ? `up to ${c.maxAge}` : null;
+    return ages === null ? c.name : `${c.name} (${ages})`;
+  };
+  const byCategory = (amounts: Record<string, number>) => price.categories
+    .filter((c) => amounts[c.id] !== undefined)
+    .map((c) => amounts[c.id] === 0 ? `${who(c)} free` : `${money(amounts[c.id])} per ${who(c)}`)
+    .join(", ");
+  const date = (ms: number) =>
+    new Intl.DateTimeFormat("en-US", {month: "short", day: "numeric", timeZone}).format(new Date(ms));
+  const p = price.prices;
+  return [
+    byCategory(p.byCategory),
+    p.uncategorised !== null && p.uncategorised > 0 ? `${money(p.uncategorised)} for anyone else` : "",
+    p.perGroup !== null && p.perGroup > 0 ? `${money(p.perGroup)} per ${group}` : "",
+    p.groupCap !== null ? `at most ${money(p.groupCap)} per ${group}` : "",
+    ...p.tiers.map((t) => `${t.label.en} until ${date(t.until)}: ${byCategory(t.byCategory)}`),
+  ].filter(Boolean).join("; ");
+}

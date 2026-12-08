@@ -5,6 +5,7 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/expense_acces
 import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/role.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
+import 'package:crewpoint_app/app/features/money/domain/pricing.dart';
 import 'package:crewpoint_app/app/features/registration/domain/public_event.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
@@ -761,6 +762,20 @@ class FakeMemberCalls implements MemberCalls {
 
   /// Answers as `submitRegistration` does: a repeat with the same
   /// `submissionId` returns the first result and adds nothing.
+  /// What `quoteFee` answers (Spec #321 Req 13): a fee in the server's
+  /// shape, or null for an event without prices.
+  Map<String, Object?>? quote;
+
+  /// Payloads sent to `quoteFee`.
+  final List<Map<String, Object?>> quotes = [];
+
+  @override
+  Future<Fee?> quoteFee(Map<String, Object?> payload) async {
+    quotes.add(payload);
+    _maybeFail();
+    return feeFromMap(quote)?.fee;
+  }
+
   @override
   Future<SubmitResult> submitRegistration(Map<String, Object?> payload) async {
     final id = payload['submissionId'] as String;

@@ -3982,5 +3982,175 @@
   "eventPageWayAtCheckIn": "Pay at check-in",
   "@eventPageWayAtCheckIn": {
     "description": "A way to pay on the event page."
+  },
+  "eventPagePriceHeading": "Price",
+  "@eventPagePriceHeading": {
+    "description": "Heading of the price summary on the public event page."
+  },
+  "eventPagePricePer": "{amount} per {who}",
+  "@eventPagePricePer": {
+    "description": "A price in the summary; who is a category with its ages, such as Adult (18+).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPagePriceFree": "{who} free",
+  "@eventPagePriceFree": {
+    "description": "A free category in the summary; who is a category with its ages.",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPagePriceAgesFrom": "{min}+",
+  "@eventPagePriceAgesFrom": {
+    "description": "Ages from min up, such as 18+.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "eventPagePriceAgesUpTo": "up to {max}",
+  "@eventPagePriceAgesUpTo": {
+    "description": "Ages up to max, such as up to 17.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "eventPagePriceAgesBetween": "{min}–{max}",
+  "@eventPagePriceAgesBetween": {
+    "description": "Ages between min and max, such as 5–17.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "eventPagePriceAnyoneElse": "{amount} for anyone else",
+  "@eventPagePriceAnyoneElse": {
+    "description": "The price for someone in no category.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPagePricePerGroup": "{amount} per {group}",
+  "@eventPagePricePerGroup": {
+    "description": "A flat price per group; group is the event's word, lower case.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPagePriceCap": "at most {amount} per {group}",
+  "@eventPagePriceCap": {
+    "description": "The most a group pays; group is the event's word, lower case.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPagePriceTier": "{label} until {date}: {prices}",
+  "@eventPagePriceTier": {
+    "description": "A date tier such as early-bird; prices is its prices by category.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "prices": {
+        "type": "String"
+      }
+    }
+  },
+  "registerFormFeeSoFar": "Fee so far",
+  "@registerFormFeeSoFar": {
+    "description": "Heading of the running fee on the form."
+  },
+  "registerFormFeeTitle": "Fee",
+  "@registerFormFeeTitle": {
+    "description": "Heading of the fee on Review."
+  },
+  "registerFormFeeTotal": "Total fee",
+  "@registerFormFeeTotal": {
+    "description": "The total row of the fee."
+  },
+  "registerFormFeeGroupPrice": "{group} price",
+  "@registerFormFeeGroupPrice": {
+    "description": "The flat group price row; group is the event's word.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "registerFormFeeCap": "Most a {group} pays",
+  "@registerFormFeeCap": {
+    "description": "The row taking off what the cap saves; group is the event's word, lower case.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "registerFormFeeAddOn": "{session} for {name}",
+  "@registerFormFeeAddOn": {
+    "description": "An add-on row: a sign-up session's price for one person.",
+    "placeholders": {
+      "session": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "registerFormFeeAdjustments": "Adjustments",
+  "@registerFormFeeAdjustments": {
+    "description": "The row of the organizer's adjustments."
+  },
+  "registerFormFeeNoCategory": "No {category} yet",
+  "@registerFormFeeNoCategory": {
+    "description": "Shown for a person without a category; category is the event's word, lower case.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "registerFormFeeFree": "Free",
+  "@registerFormFeeFree": {
+    "description": "A person's line that costs nothing."
+  },
+  "registerFormFeeChecking": "Checking the fee…",
+  "@registerFormFeeChecking": {
+    "description": "Shown on Review while the server works the fee out."
+  },
+  "registerFormFeeHelp": "Worked out from the event's prices. You'll see how to pay after you submit.",
+  "@registerFormFeeHelp": {
+    "description": "Note under the fee on Review."
   }
 }

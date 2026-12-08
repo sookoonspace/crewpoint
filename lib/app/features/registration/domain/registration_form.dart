@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
+import 'package:crewpoint_app/app/features/money/domain/pricing.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/custom_field.dart';
 import 'package:crewpoint_app/app/features/registration/domain/form_conditions.dart';
@@ -351,6 +353,8 @@ class RegistrationFormSpec {
     this.contactLine,
     this.waivers = const [],
     this.completing = false,
+    this.money,
+    this.storedFee,
   });
 
   factory RegistrationFormSpec.fromMap(Map<String, Object?> data) {
@@ -453,6 +457,8 @@ class RegistrationFormSpec {
           ?Waiver.tryParse(raw),
       ],
       completing: data['completing'] == true,
+      money: FormMoney.tryParse(data['money']),
+      storedFee: feeFromMap(data['fee']),
     );
   }
 
@@ -501,7 +507,38 @@ class RegistrationFormSpec {
   /// people, sent as a new registration with `completeRegistrationId`.
   final bool completing;
 
+  /// The event's prices and ways to pay (Spec #321 Req 13); null for an
+  /// event without prices.
+  final FormMoney? money;
+
+  /// The fee the server stored for the caller's registration or the group
+  /// being completed (#326), with its first pricing's rules.
+  final ({Fee fee, FeeRules? rules})? storedFee;
+
   bool get editing => current != null && !completing;
+
+  /// "Fee so far" (Req 13): the fee worked out on the device from the same
+  /// rules as the server, people already registered keeping their stored
+  /// lines; null without prices. The server's fee wins where they differ.
+  Fee? feeSoFar(RegistrationDraft draft, DateTime now) {
+    final m = money;
+    if (m == null) return null;
+    return repriceGroup(
+      m.prices,
+      [
+        for (final (i, p) in draft.people.indexed)
+          PricedPerson(
+            id: p.id ?? 'new-$i',
+            categoryId: categoryOf(p)?.id,
+            pricedOn: now,
+            addOns: [...p.signUps],
+          ),
+      ],
+      now: now,
+      stored: storedFee?.fee,
+      rules: storedFee?.rules,
+    );
+  }
 
   bool has(RegistrationBlock block) => blocks.contains(block);
 
@@ -704,4 +741,41 @@ class RegistrationFormSpec {
     final applies = {for (final w in waiversFor(person)) w.id};
     return person.acceptWaivers.where(applies.contains).toList()..sort();
   }
+}
+
+/// What the form shows of the event's money (Spec #321 Req 13): its
+/// currency, prices and ways to pay, as `getRegistrationForm` sends them.
+@immutable
+class FormMoney {
+  const FormMoney({
+    required this.currency,
+    required this.prices,
+    this.methods = const [],
+    this.payBy,
+  });
+
+  static FormMoney? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    return FormMoney(
+      currency: raw['currency'] as String? ?? 'USD',
+      prices: MoneySettings.fromMaps({'prices': raw['prices']}, null),
+      methods: [
+        for (final m in (raw['methods'] as List?) ?? const [])
+          ?MoneyMethod.tryParse(m),
+      ],
+      payBy: raw['payBy'] is num
+          ? DateTime.fromMillisecondsSinceEpoch(
+              (raw['payBy']! as num).toInt(),
+              isUtc: true,
+            )
+          : null,
+    );
+  }
+
+  final String currency;
+
+  /// The price rules; only the prices part is set.
+  final MoneySettings prices;
+  final List<MoneyMethod> methods;
+  final DateTime? payBy;
 }
