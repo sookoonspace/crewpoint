@@ -1,4 +1,8 @@
 import {onCall, HttpsError, CallableRequest} from "firebase-functions/v2/https";
+import {feeToStore, moneyDoc} from "../money/fees";
+import {moneyOf} from "../money/moneyOf";
+import {hasPrices} from "../money/settings";
+import {clock} from "../utils/clock";
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
 import {withStructuredLogs} from "../utils/logging";
 import {enqueueEmail, normaliseEmail} from "../mail/outbox";
@@ -151,9 +155,10 @@ export async function submitCompletion(
     }
     const {ref: regRef, data: completion} = await readCompletion(tx, eventRef, completeId, request.auth);
     const groupRef = eventRef.collection("groups").doc(String(completion.groupId));
-    const [group, existing] = await Promise.all([
+    const [group, existing, moneySnap] = await Promise.all([
       tx.get(groupRef),
       tx.get(eventRef.collection("participants").where("groupId", "==", groupRef.id)),
+      tx.get(moneyDoc(regRef)),
     ]);
     if (!group.exists || group.data()!.registrationId) {
       throw new HttpsError("failed-precondition", "This group has already registered.", {reason: "completionUsed"});
@@ -237,6 +242,21 @@ export async function submitCompletion(
       ...(consent ? {consent: {...consent, at: now}} : {}),
     }, {merge: true});
     tx.set(regRef.collection("changes").doc(), {at: now, by: uid, action: "submitted", status: decision.status});
+    // Everyone in the group is priced as any registration is (Spec #321
+    // Req 11, #326); a fee the group already had keeps its lines.
+    const money = moneyOf(event);
+    const fee = feeToStore({
+      prices: money.prices, priced: hasPrices(money), money: moneySnap.data(), now: clock.now(),
+      people: [
+        ...form.people.map((p, i) => ({id: personRefs[i].id, categoryId: p.categoryId, addOns: p.signUps})),
+        ...others.map((d) => ({
+          id: d.id,
+          categoryId: typeof d.data().categoryId === "string" ? d.data().categoryId : null,
+          addOns: Array.isArray(d.data().signUps) ? d.data().signUps.map(String) : [],
+        })),
+      ],
+    });
+    if (fee) tx.set(moneyDoc(regRef), {fee, updatedAt: now}, {merge: true});
     tx.set(tallyRef, {
       placesUsed: decision.placesUsed,
       nextWaitlist: waitlistPosition === null ? nextWaitlist : nextWaitlist + 1,

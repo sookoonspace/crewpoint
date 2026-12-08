@@ -1,4 +1,8 @@
 import {onCall, HttpsError} from "firebase-functions/v2/https";
+import {feeToStore, moneyDoc} from "../money/fees";
+import {moneyOf} from "../money/moneyOf";
+import {hasPrices} from "../money/settings";
+import {clock} from "../utils/clock";
 import {FieldValue, getFirestore, Timestamp} from "firebase-admin/firestore";
 import {withStructuredLogs} from "../utils/logging";
 import {enqueueEmail, normaliseEmail} from "../mail/outbox";
@@ -234,6 +238,14 @@ export const submitRegistration = onCall({timeoutSeconds: 60}, async (request) =
       tx.set(registrationRef.collection("changes").doc(), {
         at: now, by: uid, action: "submitted", status: decision.status,
       });
+      // The fee, worked out by the server at that day's prices (Spec #321
+      // Req 8, #326); amounts never go on the registration or group.
+      const money = moneyOf(event);
+      const fee = feeToStore({
+        prices: money.prices, priced: hasPrices(money), money: undefined, now: clock.now(),
+        people: form.people.map((p, i) => ({id: personRefs[i].id, categoryId: p.categoryId, addOns: p.signUps})),
+      });
+      if (fee) tx.set(moneyDoc(registrationRef), {fee, updatedAt: now}, {merge: true});
       tx.set(tallyRef, {
         placesUsed: decision.placesUsed,
         nextWaitlist: waitlistPosition === null ? nextWaitlist : nextWaitlist + 1,

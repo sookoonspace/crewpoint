@@ -125,6 +125,7 @@ async function seed(
     await setDoc(doc(db, `${E}/registrations/r1`), {groupId: 'g1', contactUid: 'stranger', status: 'submitted'});
     await setDoc(doc(db, `${E}/registrations/r1/changes/c1`), {by: 'stranger', action: 'submitted'});
     await setDoc(doc(db, `${E}/registrationTally/current`), {placesUsed: 1});
+    await setDoc(doc(db, `${E}/registrations/r1/money/current`), {fee: {total: 15000}});
     await setDoc(doc(db, `${E}/participants/registered`), {
       name: 'Rani', sortName: 'rani', groupId: 'g1', isChild: false, createdBy: 'owner', status: 'active',
       registrationId: 'r1', registrationStatus: 'submitted',
@@ -260,6 +261,16 @@ describe.each(ROLES)('%s', (role) => {
     await assertFails(getDoc(doc(as(role), 'eventSlugs/fest-2027')));
     await assertFails(setDoc(doc(as(role), 'eventSlugs/mine'), {eventId: 'matrix'}));
     await assertFails(deleteDoc(doc(as(role), 'eventSlugs/fest-2027')));
+  });
+
+  test(`a registration's money: ${holds(role, 'money.read') ? 'reads it' : 'cannot read it'}, and nobody writes it (#326)`, async () => {
+    const ref = doc(as(role), `${E}/registrations/r1/money/current`);
+    if (holds(role, 'money.read')) await assertSucceeds(getDoc(ref));
+    else await assertFails(getDoc(ref));
+    await assertFails(setDoc(ref, {fee: {total: 0}}));
+    // The registration's own contact reads it only through getMyRegistration.
+    await assertSucceeds(getDoc(doc(as('stranger'), `${E}/registrations/r1`)));
+    await assertFails(getDoc(doc(as('stranger'), `${E}/registrations/r1/money/current`)));
   });
 
   test('money settings: only the server, even for money.refund (Spec #321, #325)', async () => {

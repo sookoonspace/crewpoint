@@ -62,11 +62,11 @@ describe('publicEventView', () => {
       expect(view(e).waysToPay).toEqual(['zelle', 'check', 'atCheckIn']);
     });
 
-    test('the Zelle address, payee and amounts never show', () => {
+    test('the Zelle address and payee never show; prices do, for the summary (Req 12)', () => {
       const e = money({zelle: {on: true, to: 'treasurer@example.org', name: 'Sample'}});
-      const text = JSON.stringify(view(e));
-      expect(text).not.toContain('treasurer');
-      expect(text).not.toContain('15000');
+      const v = view(e);
+      expect(JSON.stringify(v)).not.toContain('treasurer');
+      expect(v.price.prices.byCategory).toEqual({adult: 15000});
     });
   });
 
@@ -96,6 +96,7 @@ describe('publicEventView', () => {
       hasCover: true,
       labels: {group: {one: 'Family', other: 'Families'}},
       waysToPay: [],
+      price: null,
     });
     // Never the ID, members, money or counts.
     const text = JSON.stringify(v);
