@@ -4,10 +4,26 @@ A local copy of every issue (specs, work items, bugs) and pull request
 (descriptions and comments, not code) in this repository's GitHub project,
 made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 
-## Issues (109)
+## Issues (125)
 
 | # | Title | State |
 | --- | --- | --- |
+| 339 | [Stage 2B: Readiness for taking payments](issues/0339-stage-2b-readiness-for-taking-payments.md) | open |
+| 338 | [Stage 2B: Deleted accounts and money record keeping](issues/0338-stage-2b-deleted-accounts-and-money-record-keeping.md) | open |
+| 337 | [Stage 2B: Money screen, exports and nightly check](issues/0337-stage-2b-money-screen-exports-and-nightly-check.md) | open |
+| 336 | [Stage 2B: Reminders, pay at check-in and Finance alerts](issues/0336-stage-2b-reminders-pay-at-check-in-and-finance-alerts.md) | open |
+| 335 | [Stage 2B: Payment needed to confirm](issues/0335-stage-2b-payment-needed-to-confirm.md) | open |
+| 334 | [Stage 2B: Disputes and refunds made in Stripe](issues/0334-stage-2b-disputes-and-refunds-made-in-stripe.md) | open |
+| 333 | [Stage 2B: Refunds and cancellations](issues/0333-stage-2b-refunds-and-cancellations.md) | open |
+| 332 | [Stage 2B: Receipts](issues/0332-stage-2b-receipts.md) | open |
+| 331 | [Stage 2B: Donations](issues/0331-stage-2b-donations.md) | open |
+| 330 | [Stage 2B: Card payments](issues/0330-stage-2b-card-payments.md) | open |
+| 329 | [Stage 2B: Stripe connection](issues/0329-stage-2b-stripe-connection.md) | open |
+| 328 | [Stage 2B: Zelle and check reports and My registration Payments](issues/0328-stage-2b-zelle-and-check-reports-and-my-registration-payment.md) | open |
+| 327 | [Stage 2B: Money record, statuses and Finance recording](issues/0327-stage-2b-money-record-statuses-and-finance-recording.md) | open |
+| 326 | [Stage 2B: Pricing and fees on every registration](issues/0326-stage-2b-pricing-and-fees-on-every-registration.md) | open |
+| 325 | [Stage 2B: Money words and Fees and payments settings](issues/0325-stage-2b-money-words-and-fees-and-payments-settings.md) | open |
+| 324 | [Stage 2B: Gujarati PDF prototype on dev](issues/0324-stage-2b-gujarati-pdf-prototype-on-dev.md) | open |
 | 321 | [Stage 2B: Money](issues/0321-stage-2b-money.md) | open |
 | 255 | [Stage 2A: Release readiness](issues/0255-stage-2a-release-readiness.md) | open |
 | 254 | [Stage 2A: Gujarati across the registration path](issues/0254-stage-2a-gujarati-across-the-registration-path.md) | closed |
@@ -118,10 +134,12 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (212)
+## Pull requests (214)
 
 | # | Title | State |
 | --- | --- | --- |
+| 323 | [test(glossary): check the new money terms instead of Charge](pulls/0323-test-glossary-check-the-new-money-terms-instead-of-charge.md) | merged |
+| 322 | [docs(money): add the Stage 2B spec, ledger and money glossary terms](pulls/0322-docs-money-add-the-stage-2b-spec-ledger-and-money-glossary-t.md) | merged |
 | 320 | [docs: add the to-do list with the owner's checks, by stage](pulls/0320-docs-add-the-to-do-list-with-the-owner-s-checks-by-stage.md) | merged |
 | 319 | [docs(registration): record B-08 staying in the event-day stage](pulls/0319-docs-registration-record-b-08-staying-in-the-event-day-stage.md) | merged |
 | 318 | [docs: save the convention message and announcement locally](pulls/0318-docs-save-the-convention-message-and-announcement-locally.md) | merged |
