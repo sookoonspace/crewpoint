@@ -1,6 +1,6 @@
 {
   "id": "convention",
-  "version": 4,
+  "version": 5,
   "name": {
     "en": "Convention"
   },
@@ -93,6 +93,14 @@
       },
       "registrationRoleId": "participant",
       "offerHours": 72
+    },
+    "money": {
+      "methods": {
+        "card": true,
+        "zelle": true,
+        "check": true,
+        "atCheckIn": true
+      }
     }
   },
   "fields": [

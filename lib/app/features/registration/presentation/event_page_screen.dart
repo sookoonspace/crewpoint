@@ -12,6 +12,7 @@ import 'package:crewpoint_app/app/core/env/app_flavor.dart';
 import 'package:crewpoint_app/app/core/format/event_time.dart';
 import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
 import 'package:crewpoint_app/app/core/web/ssr_handoff.dart';
 import 'package:crewpoint_app/app/core/widgets/language_switch.dart';
@@ -306,6 +307,40 @@ class _EventDetails extends ConsumerWidget {
               included,
               key: const Key('events.page.included'),
               style: cp.type.bodyLarge.copyWith(color: cp.colors.text),
+            ),
+          ),
+        ],
+        // How to pay, for an event with prices (Spec #321 Req 15); the
+        // details come with the form and My registration.
+        if (event.waysToPay.isNotEmpty) ...[
+          CpSectionHeader(title: strings.waysToPay),
+          CpCard(
+            key: const Key('events.page.waysToPay'),
+            child: CpRowGroup(
+              children: [
+                for (final way in event.waysToPay)
+                  CpListRow(
+                    key: Key('events.page.waysToPay.${way.name}'),
+                    leading: Icon(
+                      switch (way) {
+                        MoneyMethod.card => CpIcons.paymentGeneric,
+                        MoneyMethod.zelle => CpIcons.paymentZelle,
+                        MoneyMethod.check => CpIcons.paymentGeneric,
+                        MoneyMethod.cash ||
+                        MoneyMethod.atCheckIn => CpIcons.paymentCash,
+                      },
+                      size: cp.sizes.iconMd,
+                      color: cp.colors.accent,
+                    ),
+                    title: switch (way) {
+                      MoneyMethod.card => strings.wayCard,
+                      MoneyMethod.zelle => strings.wayZelle,
+                      MoneyMethod.check => strings.wayCheck,
+                      MoneyMethod.cash => strings.wayCash,
+                      MoneyMethod.atCheckIn => strings.wayAtCheckIn,
+                    },
+                  ),
+              ],
             ),
           ),
         ],

@@ -34,9 +34,10 @@ export async function findPublicEvent(rawSlug: string, now = Date.now()): Promis
   const id = mapping.data()?.eventId;
   if (typeof id !== "string") return null;
   const eventRef = db.collection("events").doc(id);
-  const [eventDoc, tally] = await Promise.all([
+  const [eventDoc, tally, account] = await Promise.all([
     eventRef.get(),
     eventRef.collection("registrationTally").doc("current").get(),
+    eventRef.collection("moneyAccount").doc("current").get(),
   ]);
   if (!eventDoc.exists) return null;
   const event = eventDoc.data()!;
@@ -52,6 +53,7 @@ export async function findPublicEvent(rawSlug: string, now = Date.now()): Promis
       registration,
       placesUsed: typeof used === "number" ? used : 0,
       now,
+      cardReady: account.data()?.status === "ready",
     }),
   };
 }

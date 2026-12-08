@@ -108,6 +108,10 @@ void main() {
                 builder: (_, _) => const Text('registration settings screen'),
               ),
               GoRoute(
+                path: '/dashboard/event/:eventId/settings/money',
+                builder: (_, _) => const Text('money settings screen'),
+              ),
+              GoRoute(
                 path: '/',
                 builder: (context, _) => Scaffold(
                   body: TextButton(
@@ -273,6 +277,36 @@ void main() {
       await tester.tap(entry);
       await tester.pumpAndSettle();
       expect(find.text('registration settings screen'), findsOneWidget);
+    });
+  });
+
+  group('fees and payments (Spec #321 Req 3, 44; #325)', () {
+    testWidgets('opens its screen', (tester) async {
+      await pump(tester);
+      final entry = find.byKey(_key('money'));
+      await tester.ensureVisible(entry);
+      expect(
+        find.descendant(of: entry, matching: find.text('Fees and payments')),
+        findsOneWidget,
+      );
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(find.text('money settings screen'), findsOneWidget);
+    });
+
+    testWidgets('is hidden for a currency without cents', (tester) async {
+      await pump(
+        tester,
+        event: const EventModel(
+          id: 'evt',
+          title: 'Convention',
+          creatorId: 'owner',
+          adminIds: ['owner', 'admin'],
+          memberIds: ['owner', 'admin', 'member'],
+          currency: 'JPY',
+        ),
+      );
+      expect(find.byKey(_key('money')), findsNothing);
     });
   });
 

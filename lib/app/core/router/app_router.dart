@@ -40,6 +40,7 @@ import 'package:crewpoint_app/app/features/registration/presentation/registratio
 import 'package:crewpoint_app/app/features/registration/presentation/accept_group_invite_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/my_registration_screen.dart';
 import 'package:crewpoint_app/app/features/auth/presentation/email_link_screen.dart';
+import 'package:crewpoint_app/app/features/money/presentation/money_settings_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/registration_settings_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/waiver_editor_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/waitlist_screen.dart';
@@ -391,6 +392,14 @@ GoRouter createRouter({
                               eventId: _resolveEventId(state),
                               child: (event) =>
                                   ExpenseAccessScreen(event: event),
+                            ),
+                          ),
+                          GoRoute(
+                            path: 'money',
+                            builder: (_, state) => EventGuard(
+                              eventId: _resolveEventId(state),
+                              child: (event) =>
+                                  MoneySettingsScreen(event: event),
                             ),
                           ),
                           GoRoute(

@@ -17,7 +17,7 @@ import {offerOnwardNow} from "./offers";
 const db = getFirestore();
 
 /** JSON with object keys sorted, so key order never makes two values differ. */
-function stableJson(value: unknown): string {
+export function stableJson(value: unknown): string {
   return JSON.stringify(value, (_, v) =>
     v && typeof v === "object" && !Array.isArray(v) ?
       Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) :

@@ -45,6 +45,7 @@ abstract class AppStrings {
   InviteStrings get invites;
   RegistrationSettingsStrings get registrationSettings;
   EventPageStrings get eventPage;
+  MoneySettingsStrings get moneySettings;
   LightSignInStrings get lightSignIn;
   RegisterFormStrings get registerForm;
   MyRegistrationStrings get myRegistration;
@@ -832,6 +833,9 @@ class _LocalizedStrings extends _EnglishStrings {
   EventPageStrings get eventPage => EventPageStrings(_l);
 
   @override
+  MoneySettingsStrings get moneySettings => MoneySettingsStrings(_l);
+
+  @override
   LightSignInStrings get lightSignIn => LightSignInStrings(_l);
 
   @override
@@ -967,6 +971,10 @@ class _EnglishStrings extends AppStrings {
   @override
   EventPageStrings get eventPage =>
       EventPageStrings(lookupAppLocalizations(const Locale('en')));
+
+  @override
+  MoneySettingsStrings get moneySettings =>
+      MoneySettingsStrings(lookupAppLocalizations(const Locale('en')));
 
   @override
   LightSignInStrings get lightSignIn =>
@@ -5812,6 +5820,12 @@ class EventPageStrings {
   String get failed => _l.eventPageFailed;
   String get failedHelp => _l.eventPageFailedHelp;
   String get notOpen => _l.eventPageNotOpen;
+  String get waysToPay => _l.eventPageWaysToPay;
+  String get wayCard => _l.eventPageWayCard;
+  String get wayZelle => _l.eventPageWayZelle;
+  String get wayCheck => _l.eventPageWayCheck;
+  String get wayCash => _l.eventPageWayCash;
+  String get wayAtCheckIn => _l.eventPageWayAtCheckIn;
   String get notOpenHelp => _l.eventPageNotOpenHelp;
   String get closed => _l.eventPageClosed;
   String get placesRemain => _l.eventPagePlacesRemain;
@@ -6488,4 +6502,116 @@ class _LocalizedAuthStrings extends _EnglishAuthStrings {
   String get continueWithGoogle => _l.authContinueGoogle;
   @override
   String get continueWithApple => _l.authContinueApple;
+}
+
+/// Fees and payments (Spec #321 Req 44, #325), translated (ARB).
+class MoneySettingsStrings {
+  const MoneySettingsStrings(this._l);
+
+  final AppLocalizations _l;
+
+  String get title => _l.moneySettingsTitle;
+  String get entryHelp => _l.moneySettingsEntryHelp;
+  String intro(String currency, String groups) =>
+      _l.moneySettingsIntro(currency, groups);
+  String get readOnly => _l.moneySettingsReadOnly;
+  String unsupported(String currency) => _l.moneySettingsUnsupported(currency);
+  String get cardHeading => _l.moneySettingsCardHeading;
+  String get stripeNotConnected => _l.moneySettingsStripeNotConnected;
+  String get stripeHelp => _l.moneySettingsStripeHelp;
+  String get pricesHeading => _l.moneySettingsPricesHeading;
+  String get pricesHelp => _l.moneySettingsPricesHelp;
+  String pricePer(String category) => _l.moneySettingsPricePer(category);
+  String priceNoCategory(String category) =>
+      _l.moneySettingsPriceNoCategory(category);
+  String priceNoCategoryHelp(String category) =>
+      _l.moneySettingsPriceNoCategoryHelp(category);
+  String pricePerGroup(String group) => _l.moneySettingsPricePerGroup(group);
+  String get pricePerGroupHelp => _l.moneySettingsPricePerGroupHelp;
+  String groupCap(String group) => _l.moneySettingsGroupCap(group);
+  String groupCapHelp(String group) => _l.moneySettingsGroupCapHelp(group);
+  String get amountInvalid => _l.moneySettingsAmountInvalid;
+  String get tiersHeading => _l.moneySettingsTiersHeading;
+  String get tiersHelp => _l.moneySettingsTiersHelp;
+  String get tierName => _l.moneySettingsTierName;
+  String get tierUntil => _l.moneySettingsTierUntil;
+  String tierPrice(String category) => _l.moneySettingsTierPrice(category);
+  String get addTier => _l.moneySettingsAddTier;
+  String get removeTier => _l.moneySettingsRemoveTier;
+  String get tierNameMissing => _l.moneySettingsTierNameMissing;
+  String get tierOrder => _l.moneySettingsTierOrder;
+  String get chooseDate => _l.moneySettingsChooseDate;
+  String addOnsHeading(String session) =>
+      _l.moneySettingsAddOnsHeading(session);
+  String addOnsHelp(String session) => _l.moneySettingsAddOnsHelp(session);
+  String get methodsHeading => _l.moneySettingsMethodsHeading;
+  String get card => _l.moneySettingsCard;
+  String get cardHelp => _l.moneySettingsCardHelp;
+  String get notAvailable => _l.moneySettingsNotAvailable;
+  String get zelle => _l.moneySettingsZelle;
+  String zelleHelp(String groups) => _l.moneySettingsZelleHelp(groups);
+  String get zelleTo => _l.moneySettingsZelleTo;
+  String get zelleName => _l.moneySettingsZelleName;
+  String get zelleMissing => _l.moneySettingsZelleMissing;
+  String get check => _l.moneySettingsCheck;
+  String checkHelp(String groups) => _l.moneySettingsCheckHelp(groups);
+  String get checkPayee => _l.moneySettingsCheckPayee;
+  String get checkAddress => _l.moneySettingsCheckAddress;
+  String get checkMissing => _l.moneySettingsCheckMissing;
+  String get cash => _l.moneySettingsCash;
+  String cashHelp(String groups) => _l.moneySettingsCashHelp(groups);
+  String get atCheckIn => _l.moneySettingsAtCheckIn;
+  String atCheckInHelp(String group) => _l.moneySettingsAtCheckInHelp(group);
+  String get processingHelp => _l.moneySettingsProcessingHelp;
+  String get processingHelpHelp => _l.moneySettingsProcessingHelpHelp;
+  String get payingHeading => _l.moneySettingsPayingHeading;
+  String get paymentToConfirm => _l.moneySettingsPaymentToConfirm;
+  String get paymentToConfirmHelp => _l.moneySettingsPaymentToConfirmHelp;
+  String get payBy => _l.moneySettingsPayBy;
+  String get payByHelp => _l.moneySettingsPayByHelp;
+  String get noPayBy => _l.moneySettingsNoPayBy;
+  String get clear => _l.moneySettingsClear;
+  String get partPayments => _l.moneySettingsPartPayments;
+  String partPaymentsHelp(String groups) =>
+      _l.moneySettingsPartPaymentsHelp(groups);
+  String get partMinimum => _l.moneySettingsPartMinimum;
+  String get partMinimumMissing => _l.moneySettingsPartMinimumMissing;
+  String get donationHeading => _l.moneySettingsDonationHeading;
+  String get donationOn => _l.moneySettingsDonationOn;
+  String get donationOnHelp => _l.moneySettingsDonationOnHelp;
+  String get donationTitle => _l.moneySettingsDonationTitle;
+  String get donationNote => _l.moneySettingsDonationNote;
+  String get suggested => _l.moneySettingsSuggested;
+  String get suggestedHelp => _l.moneySettingsSuggestedHelp;
+  String get suggestedInvalid => _l.moneySettingsSuggestedInvalid;
+  String get donationHeadingMissing => _l.moneySettingsDonationHeadingMissing;
+  String get refundHeading => _l.moneySettingsRefundHeading;
+  String get refundOn => _l.moneySettingsRefundOn;
+  String get refundOnHelp => _l.moneySettingsRefundOnHelp;
+  String get refundPercent => _l.moneySettingsRefundPercent;
+  String get addRefundStep => _l.moneySettingsAddRefundStep;
+  String get removeRefundStep => _l.moneySettingsRemoveRefundStep;
+  String get refundAfter => _l.moneySettingsRefundAfter;
+  String get keepCardFee => _l.moneySettingsKeepCardFee;
+  String get keepCardFeeHelp => _l.moneySettingsKeepCardFeeHelp;
+  String get refundOrder => _l.moneySettingsRefundOrder;
+  String get percentInvalid => _l.moneySettingsPercentInvalid;
+  String get receiptHeading => _l.moneySettingsReceiptHeading;
+  String get legalName => _l.moneySettingsLegalName;
+  String get orgAddress => _l.moneySettingsOrgAddress;
+  String get ein => _l.moneySettingsEin;
+  String get einHelp => _l.moneySettingsEinHelp;
+  String get einInvalid => _l.moneySettingsEinInvalid;
+  String get charity => _l.moneySettingsCharity;
+  String get charityHelp => _l.moneySettingsCharityHelp;
+  String get charityMissing => _l.moneySettingsCharityMissing;
+  String get prefix => _l.moneySettingsPrefix;
+  String get prefixHelp => _l.moneySettingsPrefixHelp;
+  String get prefixInvalid => _l.moneySettingsPrefixInvalid;
+  String get save => _l.moneySettingsSave;
+  String get saved => _l.moneySettingsSaved;
+  String get saveFailed => _l.moneySettingsSaveFailed;
+  String get stripeNotReady => _l.moneySettingsStripeNotReady;
+  String get fixProblems => _l.moneySettingsFixProblems;
+  String get hubSubtitle => _l.moneySettingsHubSubtitle;
 }

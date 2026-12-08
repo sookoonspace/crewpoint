@@ -23,6 +23,7 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/create_event_screen.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/roles/role_views.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/widgets/event_status_label.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
 
 /// Parses a positive whole number. Empty gives null, and anything else invalid
@@ -744,6 +745,18 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                             '/dashboard/event/${widget.event.id}/settings/registration',
                           ),
                         ),
+                        // Prices and ways to pay (Spec #321 Req 44), only
+                        // in a currency money can use (Req 3).
+                        if (moneyCurrencySupported(widget.event.currency))
+                          link(
+                            key: 'money',
+                            icon: CpIcons.budget,
+                            title: context.strings.moneySettings.title,
+                            subtitle: context.strings.moneySettings.entryHelp,
+                            onTap: () => context.push(
+                              '/dashboard/event/${widget.event.id}/settings/money',
+                            ),
+                          ),
                         link(
                           key: 'expenseAccess',
                           icon: CpIcons.lock,

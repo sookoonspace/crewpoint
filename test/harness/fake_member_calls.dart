@@ -4,6 +4,7 @@ import 'package:crewpoint_app/app/features/dashboard/data/member_calls.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/expense_access.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/role.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/registration/domain/public_event.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
@@ -776,6 +777,35 @@ class FakeMemberCalls implements MemberCalls {
 
   /// Link names other events hold, refused as the server does.
   final Set<String> takenSlugs = {};
+
+  /// Whether the event's Stripe account is Ready, for the
+  /// `stripeNotReady` refusal (#325); none is until #329.
+  bool stripeReady = false;
+
+  /// Settings sent to `saveMoneySettings`, newest last.
+  final List<MoneySettings> savedMoneySettings = [];
+
+  /// Saves as `saveMoneySettings` does, refusing "Payment needed to
+  /// confirm" without a Ready Stripe account.
+  @override
+  Future<void> saveMoneySettings({
+    required String eventId,
+    required MoneySettings settings,
+  }) async {
+    calls.add('saveMoneySettings:$eventId');
+    _maybeFail();
+    if (settings.paymentToConfirm && !stripeReady) {
+      throw FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: 'Payment needed to confirm needs a Ready Stripe account.',
+        details: const {'reason': 'stripeNotReady'},
+      );
+    }
+    savedMoneySettings.add(settings);
+    if (firestore == null) return;
+    await _event(eventId).update({'settings.money': FieldValue.delete()});
+    await _event(eventId).update({'settings.money': settings.toMap()});
+  }
 
   /// Saves as `saveRegistrationSettings` does, keeping the slug.
   @override

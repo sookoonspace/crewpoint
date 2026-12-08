@@ -21,7 +21,7 @@ covers all of it.
 
 | Step | Result | Date | Notes |
 | --- | --- | --- | --- |
-| Sheet generated from `main` | ✅ | Dec 6, 2026 | 870 items: 63 key words, screen text, 12 emails, 56 event words |
+| Sheet generated from `main` | ✅ | Dec 8, 2026 | 975 items: 63 key words (Fee ફી replacing Charge), screen text including Fees and payments, 12 emails, 56 event words; first made Dec 6 with 870 |
 | Every line marked OK or corrected by the reviewer | Not yet | | |
 | Corrections made in the ARB, email templates, label defaults and templates | Not yet | | |
 | Corrected spellings added to `docs/i18n/gujarati_terms.json` (with the wrong spelling under `wrong`), `"reviewed": true` | Not yet | | |

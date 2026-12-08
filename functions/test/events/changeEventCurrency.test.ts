@@ -34,10 +34,25 @@ describe('changeEventCurrency', () => {
     expect(await currency()).toBe('EUR');
   });
 
-  test.each(['expenses', 'charges'])('it is refused once the event has any of %s', async (sub) => {
-    await getAdminDb().doc(`${E}/${sub}/x`).set({amount: 1});
-    await expect(call('owner')).rejects.toEqual(rejected('failed-precondition'));
+  test.each(['expenses', 'ledger', 'paymentReports', 'receipts'])(
+    'it is refused with moneyExists once the event has any of %s', async (sub) => {
+      await getAdminDb().doc(`${E}/${sub}/x`).set({amount: 1});
+      await expect(call('owner')).rejects.toEqual(
+        expect.objectContaining({code: 'failed-precondition', details: {reason: 'moneyExists'}}));
+      expect(await currency()).toBe('USD');
+    });
+
+  test('it is refused with moneyExists once the event has prices, a $0 price included (Spec #321 Req 3)', async () => {
+    await getAdminDb().doc(E).update({'settings.money': {prices: {byCategory: {child: 0}}}});
+    await expect(call('owner')).rejects.toEqual(
+      expect.objectContaining({code: 'failed-precondition', details: {reason: 'moneyExists'}}));
     expect(await currency()).toBe('USD');
+  });
+
+  test('ways to pay without prices do not lock the currency', async () => {
+    await getAdminDb().doc(E).update({'settings.money': {methods: {cash: {on: true}}}});
+    await call('owner');
+    expect(await currency()).toBe('EUR');
   });
 
   test.each(['member', 'stranger'])('%s is refused', async (uid) => {

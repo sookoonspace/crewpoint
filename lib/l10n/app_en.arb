@@ -3479,5 +3479,508 @@
   "authContinueApple": "Continue with Apple",
   "@authContinueApple": {
     "description": "Sign-in button."
+  },
+  "moneySettingsTitle": "Fees and payments",
+  "@moneySettingsTitle": {
+    "description": "Title of the Fees and payments screen and its entry in Event settings."
+  },
+  "moneySettingsEntryHelp": "Prices, ways to pay, refunds and receipts",
+  "@moneySettingsEntryHelp": {
+    "description": "Subtitle of the Fees and payments entry."
+  },
+  "moneySettingsIntro": "Amounts are in {currency}. {groups} see the prices and ways to pay on the event page and the form.",
+  "@moneySettingsIntro": {
+    "description": "Help at the top; currency is a code such as USD; groups is the event's word for groups, plural.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsReadOnly": "Only people who handle refunds can change fees and payments.",
+  "@moneySettingsReadOnly": {
+    "description": "Shown to someone who may see but not change the settings."
+  },
+  "moneySettingsUnsupported": "Fees and payments aren't available for events in {currency}.",
+  "@moneySettingsUnsupported": {
+    "description": "Shown when the event's currency cannot take payments.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsCardHeading": "Card payments",
+  "@moneySettingsCardHeading": {
+    "description": "Section heading for the Stripe status."
+  },
+  "moneySettingsStripeNotConnected": "Not connected",
+  "@moneySettingsStripeNotConnected": {
+    "description": "Status of the event's Stripe account."
+  },
+  "moneySettingsStripeHelp": "Card, Apple Pay and Google Pay start once the Owner connects the event's Stripe account.",
+  "@moneySettingsStripeHelp": {
+    "description": "Explains when card payments become available."
+  },
+  "moneySettingsPricesHeading": "Prices",
+  "@moneySettingsPricesHeading": {
+    "description": "Section heading."
+  },
+  "moneySettingsPricesHelp": "Leave a price empty for none. 0 means free.",
+  "@moneySettingsPricesHelp": {
+    "description": "Help under the prices heading."
+  },
+  "moneySettingsPricePer": "Price per person: {category}",
+  "@moneySettingsPricePer": {
+    "description": "Label of a category's price; category is its name, such as Adult.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsPriceNoCategory": "Price per person with no {category}",
+  "@moneySettingsPriceNoCategory": {
+    "description": "Label; category is the event's word for category, lower case.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsPriceNoCategoryHelp": "For someone whose age fits no {category}. Empty means free.",
+  "@moneySettingsPriceNoCategoryHelp": {
+    "description": "Help; category is the event's word, lower case.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsPricePerGroup": "Price per {group}",
+  "@moneySettingsPricePerGroup": {
+    "description": "Label; group is the event's word for group, lower case.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsPricePerGroupHelp": "Added once, whatever its size.",
+  "@moneySettingsPricePerGroupHelp": {
+    "description": "Help under the group price."
+  },
+  "moneySettingsGroupCap": "Most one {group} pays",
+  "@moneySettingsGroupCap": {
+    "description": "Label of the cap; group is the event's word, lower case.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsGroupCapHelp": "Caps the people's prices and the {group} price. Add-ons come on top.",
+  "@moneySettingsGroupCapHelp": {
+    "description": "Help under the cap.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsAmountInvalid": "Enter an amount such as 150 or 150.50, up to 100,000.",
+  "@moneySettingsAmountInvalid": {
+    "description": "Shown beside an amount that is not one."
+  },
+  "moneySettingsTiersHeading": "Price tiers",
+  "@moneySettingsTiersHeading": {
+    "description": "Heading of the date tiers."
+  },
+  "moneySettingsTiersHelp": "For example early-bird: other prices for people added on or before a date.",
+  "@moneySettingsTiersHelp": {
+    "description": "Help under the tiers heading."
+  },
+  "moneySettingsTierName": "Tier name",
+  "@moneySettingsTierName": {
+    "description": "Label of a tier's name, such as Early-bird."
+  },
+  "moneySettingsTierUntil": "Until",
+  "@moneySettingsTierUntil": {
+    "description": "Label of a tier's last date."
+  },
+  "moneySettingsTierPrice": "{category} in this tier",
+  "@moneySettingsTierPrice": {
+    "description": "Label of a category's price in a tier; category is its name.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsAddTier": "Add price tier",
+  "@moneySettingsAddTier": {
+    "description": "Button."
+  },
+  "moneySettingsRemoveTier": "Remove tier",
+  "@moneySettingsRemoveTier": {
+    "description": "Button."
+  },
+  "moneySettingsTierNameMissing": "Give the tier a name.",
+  "@moneySettingsTierNameMissing": {
+    "description": "Shown beside a tier without a name."
+  },
+  "moneySettingsTierOrder": "Tiers must be in date order, earliest first.",
+  "@moneySettingsTierOrder": {
+    "description": "Shown when tiers are out of order."
+  },
+  "moneySettingsChooseDate": "Choose a date",
+  "@moneySettingsChooseDate": {
+    "description": "Placeholder of a date field."
+  },
+  "moneySettingsAddOnsHeading": "{session} add-ons",
+  "@moneySettingsAddOnsHeading": {
+    "description": "Heading; session is the event's word for session.",
+    "placeholders": {
+      "session": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsAddOnsHelp": "A price per person for signing up to a {session}, on top of the cap.",
+  "@moneySettingsAddOnsHelp": {
+    "description": "Help; session is the event's word, lower case.",
+    "placeholders": {
+      "session": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsMethodsHeading": "Ways to pay",
+  "@moneySettingsMethodsHeading": {
+    "description": "Section heading."
+  },
+  "moneySettingsCard": "Card, Apple Pay and Google Pay",
+  "@moneySettingsCard": {
+    "description": "Switch."
+  },
+  "moneySettingsCardHelp": "Offered once the event's Stripe account is ready.",
+  "@moneySettingsCardHelp": {
+    "description": "Help under the card switch."
+  },
+  "moneySettingsNotAvailable": "Not available yet",
+  "@moneySettingsNotAvailable": {
+    "description": "Tag beside card payments before Stripe is ready."
+  },
+  "moneySettingsZelle": "Zelle",
+  "@moneySettingsZelle": {
+    "description": "Switch; a product name."
+  },
+  "moneySettingsZelleHelp": "{groups} send it from their bank app and tell you they paid.",
+  "@moneySettingsZelleHelp": {
+    "description": "Help; groups is the event's word, plural.",
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsZelleTo": "Zelle email or phone",
+  "@moneySettingsZelleTo": {
+    "description": "Label."
+  },
+  "moneySettingsZelleName": "Name shown in Zelle",
+  "@moneySettingsZelleName": {
+    "description": "Label."
+  },
+  "moneySettingsZelleMissing": "Zelle needs the email or phone and the name.",
+  "@moneySettingsZelleMissing": {
+    "description": "Shown when Zelle details are missing."
+  },
+  "moneySettingsCheck": "Check",
+  "@moneySettingsCheck": {
+    "description": "Switch: paying by check."
+  },
+  "moneySettingsCheckHelp": "{groups} mail a check and tell you its number.",
+  "@moneySettingsCheckHelp": {
+    "description": "Help; groups is the event's word, plural.",
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsCheckPayee": "Make checks payable to",
+  "@moneySettingsCheckPayee": {
+    "description": "Label."
+  },
+  "moneySettingsCheckAddress": "Mailing address",
+  "@moneySettingsCheckAddress": {
+    "description": "Label."
+  },
+  "moneySettingsCheckMissing": "Checks need who to pay and where to mail them.",
+  "@moneySettingsCheckMissing": {
+    "description": "Shown when check details are missing."
+  },
+  "moneySettingsCash": "Cash",
+  "@moneySettingsCash": {
+    "description": "Switch."
+  },
+  "moneySettingsCashHelp": "{groups} see \"Pay cash at check-in\", and it is recorded when received.",
+  "@moneySettingsCashHelp": {
+    "description": "Help; groups is the event's word, plural.",
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsAtCheckIn": "Pay at check-in",
+  "@moneySettingsAtCheckIn": {
+    "description": "Switch."
+  },
+  "moneySettingsAtCheckInHelp": "A {group} may choose to pay at the door, and gets no reminders until then.",
+  "@moneySettingsAtCheckInHelp": {
+    "description": "Help; group is the event's word, lower case.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsProcessingHelp": "Help with processing fees",
+  "@moneySettingsProcessingHelp": {
+    "description": "Switch."
+  },
+  "moneySettingsProcessingHelpHelp": "Review offers an optional box to add a little toward card fees, as a donation. It is never ticked for them.",
+  "@moneySettingsProcessingHelpHelp": {
+    "description": "Help under the switch."
+  },
+  "moneySettingsPayingHeading": "Paying",
+  "@moneySettingsPayingHeading": {
+    "description": "Section heading."
+  },
+  "moneySettingsPaymentToConfirm": "Payment needed to confirm",
+  "@moneySettingsPaymentToConfirm": {
+    "description": "Switch."
+  },
+  "moneySettingsPaymentToConfirmHelp": "A place is kept only while the card payment finishes. Needs a ready Stripe account.",
+  "@moneySettingsPaymentToConfirmHelp": {
+    "description": "Help under the switch."
+  },
+  "moneySettingsPayBy": "Pay by",
+  "@moneySettingsPayBy": {
+    "description": "Label of the pay-by date."
+  },
+  "moneySettingsPayByHelp": "Shown on reminders and receipts. Nothing happens automatically after it.",
+  "@moneySettingsPayByHelp": {
+    "description": "Help under the pay-by date."
+  },
+  "moneySettingsNoPayBy": "No pay-by date",
+  "@moneySettingsNoPayBy": {
+    "description": "Placeholder."
+  },
+  "moneySettingsClear": "Clear",
+  "@moneySettingsClear": {
+    "description": "Clears a date."
+  },
+  "moneySettingsPartPayments": "Part payments",
+  "@moneySettingsPartPayments": {
+    "description": "Switch."
+  },
+  "moneySettingsPartPaymentsHelp": "{groups} may pay part of what they owe, at least the minimum.",
+  "@moneySettingsPartPaymentsHelp": {
+    "description": "Help; groups is the event's word, plural.",
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsPartMinimum": "Smallest part payment",
+  "@moneySettingsPartMinimum": {
+    "description": "Label."
+  },
+  "moneySettingsPartMinimumMissing": "Enter a minimum above 0.",
+  "@moneySettingsPartMinimumMissing": {
+    "description": "Shown when the minimum is missing."
+  },
+  "moneySettingsDonationHeading": "Donation",
+  "@moneySettingsDonationHeading": {
+    "description": "Section heading."
+  },
+  "moneySettingsDonationOn": "Ask for a donation",
+  "@moneySettingsDonationOn": {
+    "description": "Switch."
+  },
+  "moneySettingsDonationOnHelp": "A Donation step before Review. \"No, thank you\" is chosen until someone picks an amount.",
+  "@moneySettingsDonationOnHelp": {
+    "description": "Help under the switch."
+  },
+  "moneySettingsDonationTitle": "Heading",
+  "@moneySettingsDonationTitle": {
+    "description": "Label of the donation step's heading."
+  },
+  "moneySettingsDonationNote": "Note",
+  "@moneySettingsDonationNote": {
+    "description": "Label of the donation step's note."
+  },
+  "moneySettingsSuggested": "Suggested amounts",
+  "@moneySettingsSuggested": {
+    "description": "Label."
+  },
+  "moneySettingsSuggestedHelp": "Separated by commas, for example 25, 51, 101, 251. Up to six.",
+  "@moneySettingsSuggestedHelp": {
+    "description": "Help."
+  },
+  "moneySettingsSuggestedInvalid": "Use up to six amounts above 0, separated by commas.",
+  "@moneySettingsSuggestedInvalid": {
+    "description": "Shown when the amounts are not valid."
+  },
+  "moneySettingsDonationHeadingMissing": "Give the donation step a heading.",
+  "@moneySettingsDonationHeadingMissing": {
+    "description": "Shown when the heading is missing."
+  },
+  "moneySettingsRefundHeading": "Refund policy",
+  "@moneySettingsRefundHeading": {
+    "description": "Section heading."
+  },
+  "moneySettingsRefundOn": "Set a refund policy",
+  "@moneySettingsRefundOn": {
+    "description": "Switch."
+  },
+  "moneySettingsRefundOnHelp": "Shown on Review and receipts. Without one, receipts don't mention refunds.",
+  "@moneySettingsRefundOnHelp": {
+    "description": "Help under the switch."
+  },
+  "moneySettingsRefundPercent": "Percent of the fee refunded",
+  "@moneySettingsRefundPercent": {
+    "description": "Label of a step's percent."
+  },
+  "moneySettingsAddRefundStep": "Add a date",
+  "@moneySettingsAddRefundStep": {
+    "description": "Button."
+  },
+  "moneySettingsRemoveRefundStep": "Remove date",
+  "@moneySettingsRemoveRefundStep": {
+    "description": "Button."
+  },
+  "moneySettingsRefundAfter": "Percent refunded after the last date",
+  "@moneySettingsRefundAfter": {
+    "description": "Label."
+  },
+  "moneySettingsKeepCardFee": "Keep the card fee",
+  "@moneySettingsKeepCardFee": {
+    "description": "Switch."
+  },
+  "moneySettingsKeepCardFeeHelp": "Card refunds give back what was paid less the card company's fee.",
+  "@moneySettingsKeepCardFeeHelp": {
+    "description": "Help under the switch."
+  },
+  "moneySettingsRefundOrder": "Dates must be in order, earliest first.",
+  "@moneySettingsRefundOrder": {
+    "description": "Shown when steps are out of order."
+  },
+  "moneySettingsPercentInvalid": "Enter a whole number from 0 to 100.",
+  "@moneySettingsPercentInvalid": {
+    "description": "Shown beside a percent that is not one."
+  },
+  "moneySettingsReceiptHeading": "Receipts",
+  "@moneySettingsReceiptHeading": {
+    "description": "Section heading."
+  },
+  "moneySettingsLegalName": "Organization's legal name",
+  "@moneySettingsLegalName": {
+    "description": "Label."
+  },
+  "moneySettingsOrgAddress": "Organization's address",
+  "@moneySettingsOrgAddress": {
+    "description": "Label."
+  },
+  "moneySettingsEin": "EIN",
+  "@moneySettingsEin": {
+    "description": "Label: the US Employer Identification Number."
+  },
+  "moneySettingsEinHelp": "For example 12-3456789.",
+  "@moneySettingsEinHelp": {
+    "description": "Help."
+  },
+  "moneySettingsEinInvalid": "An EIN looks like 12-3456789.",
+  "@moneySettingsEinInvalid": {
+    "description": "Shown beside a wrong EIN."
+  },
+  "moneySettingsCharity": "501(c)(3) organization",
+  "@moneySettingsCharity": {
+    "description": "Switch."
+  },
+  "moneySettingsCharityHelp": "Receipts add the US tax wording to donation lines.",
+  "@moneySettingsCharityHelp": {
+    "description": "Help."
+  },
+  "moneySettingsCharityMissing": "A 501(c)(3) needs its legal name and EIN.",
+  "@moneySettingsCharityMissing": {
+    "description": "Shown when the name or EIN is missing."
+  },
+  "moneySettingsPrefix": "Receipt number prefix",
+  "@moneySettingsPrefix": {
+    "description": "Label."
+  },
+  "moneySettingsPrefixHelp": "For example DGC-2027, giving receipt numbers such as DGC-2027-0042.",
+  "@moneySettingsPrefixHelp": {
+    "description": "Help."
+  },
+  "moneySettingsPrefixInvalid": "Use letters, numbers and hyphens, up to 20.",
+  "@moneySettingsPrefixInvalid": {
+    "description": "Shown beside a wrong prefix."
+  },
+  "moneySettingsSave": "Save",
+  "@moneySettingsSave": {
+    "description": "Save button."
+  },
+  "moneySettingsSaved": "Fees and payments saved.",
+  "@moneySettingsSaved": {
+    "description": "Snack bar after saving."
+  },
+  "moneySettingsSaveFailed": "Couldn't save. Try again.",
+  "@moneySettingsSaveFailed": {
+    "description": "Error after a failed save."
+  },
+  "moneySettingsStripeNotReady": "\"Payment needed to confirm\" needs a ready Stripe account.",
+  "@moneySettingsStripeNotReady": {
+    "description": "Error when the server refuses with stripeNotReady."
+  },
+  "moneySettingsFixProblems": "Fix the highlighted fields, then save.",
+  "@moneySettingsFixProblems": {
+    "description": "Shown when Save finds problems."
+  },
+  "moneySettingsHubSubtitle": "Prices and ways to pay",
+  "@moneySettingsHubSubtitle": {
+    "description": "Subtitle of the hub entry."
+  },
+  "eventPageWaysToPay": "Ways to pay",
+  "@eventPageWaysToPay": {
+    "description": "Heading on the public event page."
+  },
+  "eventPageWayCard": "Card, Apple Pay or Google Pay",
+  "@eventPageWayCard": {
+    "description": "A way to pay on the event page."
+  },
+  "eventPageWayZelle": "Zelle",
+  "@eventPageWayZelle": {
+    "description": "A way to pay on the event page; a product name."
+  },
+  "eventPageWayCheck": "Check by mail",
+  "@eventPageWayCheck": {
+    "description": "A way to pay on the event page."
+  },
+  "eventPageWayCash": "Pay cash at check-in",
+  "@eventPageWayCash": {
+    "description": "A way to pay on the event page."
+  },
+  "eventPageWayAtCheckIn": "Pay at check-in",
+  "@eventPageWayAtCheckIn": {
+    "description": "A way to pay on the event page."
   }
 }
