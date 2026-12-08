@@ -397,6 +397,8 @@ Decision: No fees or donations on personal RSVP links in 2B-1.
 
 Status: current
 
+Note: the name replacement is superseded by L44 ("Deleted user").
+
 Question: Keeping payment records when an account is deleted (Z-06)?
 
 Recommended Answer: Payment, refund and donation records are kept for 7 years even if the account is deleted; the name on them is replaced by the receipt number, keeping amounts, dates and methods. The privacy policy gains a line for the lawyer to confirm.
@@ -540,3 +542,33 @@ Question: Grounding corrections to the owner's brief.
 Answer: The convention is Jul 16–19, 2027 with about 350–400 people; registration opens February 2027; the platform is designed for 5,000 and tested at 2,000. Firestore fields stay camelCase, matching the codebase, not snake_case. Registration money joins the existing registration, tally, outbox, permission and seam patterns.
 
 Decision: Follow existing conventions (camelCase fields, server-only writes, callables, seams); design for 5,000 and test at 2,000.
+
+### L43
+
+Status: current
+
+Question: Spec review (Dec 8, 2026): apply the 17 recommended changes from the refinement pass?
+
+Answer: Approved all 17 (Finance access, Amount to pay, pricing order, hold race, phone return, card-only holds, money-only document, Stripe tags, Stripe-side refunds, new status paths, callables, Pay states, currency lock, paging, deleted accounts, attachments, small fixes).
+
+Decision: The Spec carries all 17 changes (Requirements 2, 3, 7a, 13, 15, 16, 16a, 17, 23, 25a, 25b, 26, 29a, 29b, 33a–33c, 41, 43, 44, 46–48, 50; Technical Decisions 1, 3, 4, 8, 10; Testing Strategy 2, 6).
+
+### L44
+
+Status: current
+
+Question: Owner addition to the account-deletion fix: what do rebuilt receipts show?
+
+Answer: Rebuilding receipt PDFs must preserve the original receipt number, date and amounts, replace only the name with "Deleted user", and must not re-email the receipt.
+
+Decision: Deleted people show as "Deleted user" on money records and rebuilt receipts; numbers, dates, amounts and methods stay; nothing is re-sent. Supersedes L30's "name replaced by the receipt number".
+
+### L45
+
+Status: current
+
+Question: Owner addition: which Work Item comes first?
+
+Answer: Make the server-side Gujarati PDF shaping prototype Work Item #1, to validate Cloud Functions memory and rendering on dev before building the rest of the money flows.
+
+Decision: The first 2B-1 Work Item is the PDF rendering prototype on dev with the owner's shaping check; the receipt and report Work Items are blocked by it.

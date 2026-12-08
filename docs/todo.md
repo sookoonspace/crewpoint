@@ -236,6 +236,7 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 8, 2026 | Stage 2B money spec reviewed and split into work items | Claude, you | 17 fixes applied to #321; 16 work items #324–#339, the Gujarati PDF prototype (#324) first |
 | Dec 7, 2026 | Stage 2B money spec written | Claude | GitHub issue #321, 42 decisions |
 | Dec 7, 2026 | Payment provider (D6) | You | Stripe Connect, Standard accounts |
 | Dec 7, 2026 | How CrewPoint makes money (D5) | You | No CrewPoint fee |
