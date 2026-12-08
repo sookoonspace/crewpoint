@@ -1,0 +1,304 @@
+{
+  "_comment": "Spec #321 Req 7, 7a, 9, 10 (#326): fee cases run by functions/src/money/pricing.ts (functions/test/money/pricing.test.ts) and lib/app/features/money/domain/pricing.dart (test/app/features/money/pricing_test.dart). Amounts are cents. Times are ISO instants. A person gives categoryId, or birthDate with the case's categories and firstDay, from which both sides work out the category by age on the event's first day. Expected lines keep the people's order.",
+  "cases": [
+    {
+      "name": "a price per person by category",
+      "prices": {"byCategory": {"adult": 15000, "child": 0}},
+      "people": [
+        {"id": "amit", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"},
+        {"id": "riya", "categoryId": "child", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "amit", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false},
+          {"personId": "riya", "categoryId": "child", "pricedOn": "2027-02-10T12:00:00Z", "amount": 0, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 15000
+      }
+    },
+    {
+      "name": "categories by age on the event's first day: 17 on the first day is a child even if 18 later in the event",
+      "categories": [
+        {"id": "child", "name": "Child", "maxAge": 17},
+        {"id": "adult", "name": "Adult", "minAge": 18}
+      ],
+      "firstDay": "2027-07-16",
+      "prices": {"byCategory": {"adult": 15000, "child": 5000}},
+      "people": [
+        {"id": "nearly", "birthDate": "2009-07-17", "pricedOn": "2027-02-10T12:00:00Z"},
+        {"id": "just", "birthDate": "2009-07-16", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "nearly", "categoryId": "child", "pricedOn": "2027-02-10T12:00:00Z", "amount": 5000, "tier": null, "uncategorised": false},
+          {"personId": "just", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 20000
+      }
+    },
+    {
+      "name": "someone with no category pays the default price and is flagged",
+      "prices": {"byCategory": {"adult": 15000}, "uncategorised": 10000},
+      "people": [
+        {"id": "unknown", "categoryId": null, "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "unknown", "categoryId": null, "pricedOn": "2027-02-10T12:00:00Z", "amount": 10000, "tier": null, "uncategorised": true}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 10000
+      }
+    },
+    {
+      "name": "with no default price, someone with no category pays $0 and is still flagged",
+      "categories": [{"id": "adult", "name": "Adult", "minAge": 18}],
+      "firstDay": "2027-07-16",
+      "prices": {"byCategory": {"adult": 15000}},
+      "people": [
+        {"id": "toddler", "birthDate": "2025-01-01", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "toddler", "categoryId": null, "pricedOn": "2027-02-10T12:00:00Z", "amount": 0, "tier": null, "uncategorised": true}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 0
+      }
+    },
+    {
+      "name": "a category without a price is free",
+      "prices": {"byCategory": {"adult": 15000}},
+      "people": [
+        {"id": "riya", "categoryId": "child", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "riya", "categoryId": "child", "pricedOn": "2027-02-10T12:00:00Z", "amount": 0, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 0
+      }
+    },
+    {
+      "name": "a flat price per group is added once",
+      "prices": {"byCategory": {"adult": 10000}, "perGroup": 2500},
+      "people": [
+        {"id": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"},
+        {"id": "b", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 10000, "tier": null, "uncategorised": false},
+          {"personId": "b", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 10000, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 2500, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 22500
+      }
+    },
+    {
+      "name": "the cap covers people and the group price",
+      "prices": {"byCategory": {"adult": 15000, "child": 5000}, "perGroup": 2000, "groupCap": 30000},
+      "people": [
+        {"id": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"},
+        {"id": "b", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"},
+        {"id": "c", "categoryId": "child", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false},
+          {"personId": "b", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false},
+          {"personId": "c", "categoryId": "child", "pricedOn": "2027-02-10T12:00:00Z", "amount": 5000, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 2000, "capApplied": 7000, "addOns": [], "adjustments": 0, "total": 30000
+      }
+    },
+    {
+      "name": "a group under the cap pays its own sum",
+      "prices": {"byCategory": {"adult": 15000}, "groupCap": 60000},
+      "people": [
+        {"id": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 15000
+      }
+    },
+    {
+      "name": "each person's tier comes from their own pricing date; the last day of a tier is in it",
+      "prices": {
+        "byCategory": {"adult": 15000, "child": 5000},
+        "tiers": [
+          {"until": "2027-03-01T05:59:59Z", "label": {"en": "Early-bird", "gu": "વહેલી નોંધણી"}, "byCategory": {"adult": 12500}}
+        ]
+      },
+      "people": [
+        {"id": "early", "categoryId": "adult", "pricedOn": "2027-03-01T05:59:59Z"},
+        {"id": "late", "categoryId": "adult", "pricedOn": "2027-03-01T06:00:00Z"},
+        {"id": "kid", "categoryId": "child", "pricedOn": "2027-02-01T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "early", "categoryId": "adult", "pricedOn": "2027-03-01T05:59:59Z", "amount": 12500, "tier": "Early-bird", "uncategorised": false},
+          {"personId": "late", "categoryId": "adult", "pricedOn": "2027-03-01T06:00:00Z", "amount": 15000, "tier": null, "uncategorised": false},
+          {"personId": "kid", "categoryId": "child", "pricedOn": "2027-02-01T12:00:00Z", "amount": 5000, "tier": "Early-bird", "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 32500
+      }
+    },
+    {
+      "name": "with several tiers the earliest still open applies",
+      "prices": {
+        "byCategory": {"adult": 15000},
+        "tiers": [
+          {"until": "2027-02-01T00:00:00Z", "label": {"en": "Super early"}, "byCategory": {"adult": 10000}},
+          {"until": "2027-04-01T00:00:00Z", "label": {"en": "Early-bird"}, "byCategory": {"adult": 12500}}
+        ]
+      },
+      "people": [
+        {"id": "jan", "categoryId": "adult", "pricedOn": "2027-01-15T12:00:00Z"},
+        {"id": "mar", "categoryId": "adult", "pricedOn": "2027-03-15T12:00:00Z"},
+        {"id": "may", "categoryId": "adult", "pricedOn": "2027-05-15T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "jan", "categoryId": "adult", "pricedOn": "2027-01-15T12:00:00Z", "amount": 10000, "tier": "Super early", "uncategorised": false},
+          {"personId": "mar", "categoryId": "adult", "pricedOn": "2027-03-15T12:00:00Z", "amount": 12500, "tier": "Early-bird", "uncategorised": false},
+          {"personId": "may", "categoryId": "adult", "pricedOn": "2027-05-15T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 37500
+      }
+    },
+    {
+      "name": "a tier without a price for a category keeps the usual price",
+      "prices": {
+        "byCategory": {"adult": 15000, "child": 5000},
+        "tiers": [{"until": "2027-04-01T00:00:00Z", "label": {"en": "Early-bird"}, "byCategory": {"adult": 12500}}]
+      },
+      "people": [
+        {"id": "kid", "categoryId": "child", "pricedOn": "2027-03-01T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "kid", "categoryId": "child", "pricedOn": "2027-03-01T12:00:00Z", "amount": 5000, "tier": "Early-bird", "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 5000
+      }
+    },
+    {
+      "name": "add-ons come on top of the cap",
+      "prices": {"byCategory": {"adult": 15000}, "groupCap": 20000, "addOns": {"golf": 2500, "dinner": 1000}},
+      "people": [
+        {"id": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "addOns": ["golf", "dinner"]},
+        {"id": "b", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "addOns": ["golf", "unpriced"]}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false},
+          {"personId": "b", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 10000,
+        "addOns": [
+          {"personId": "a", "sessionId": "golf", "amount": 2500},
+          {"personId": "a", "sessionId": "dinner", "amount": 1000},
+          {"personId": "b", "sessionId": "golf", "amount": 2500}
+        ],
+        "adjustments": 0, "total": 26000
+      }
+    },
+    {
+      "name": "Finance's adjustments are added after the cap",
+      "prices": {"byCategory": {"adult": 15000}, "groupCap": 15000},
+      "people": [
+        {"id": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"},
+        {"id": "b", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "adjustments": [{"amount": -5000, "reason": "Volunteer discount"}, {"amount": 1000, "reason": "Late form"}],
+      "expected": {
+        "lines": [
+          {"personId": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false},
+          {"personId": "b", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 15000, "addOns": [], "adjustments": -4000, "total": 11000
+      }
+    },
+    {
+      "name": "a fee is never below $0",
+      "prices": {"byCategory": {"adult": 15000}},
+      "people": [
+        {"id": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "adjustments": [{"amount": -20000, "reason": "Speaker"}],
+      "expected": {
+        "lines": [
+          {"personId": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": -20000, "total": 0
+      }
+    },
+    {
+      "name": "No fee keeps the lines and owes nothing",
+      "prices": {"byCategory": {"adult": 15000}, "perGroup": 1000},
+      "people": [
+        {"id": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "noFee": true,
+      "expected": {
+        "lines": [
+          {"personId": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 1000, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 0
+      }
+    },
+    {
+      "name": "removing a person removes exactly their line and the cap is applied again",
+      "prices": {"byCategory": {"adult": 15000, "child": 5000}, "groupCap": 30000},
+      "people": [
+        {"id": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"},
+        {"id": "c", "categoryId": "child", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false},
+          {"personId": "c", "categoryId": "child", "pricedOn": "2027-02-10T12:00:00Z", "amount": 5000, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 20000
+      }
+    },
+    {
+      "name": "a person added later is priced at that day's rules; the others keep theirs",
+      "prices": {
+        "byCategory": {"adult": 15000},
+        "tiers": [{"until": "2027-03-01T06:00:00Z", "label": {"en": "Early-bird"}, "byCategory": {"adult": 12500}}]
+      },
+      "people": [
+        {"id": "first", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"},
+        {"id": "added", "categoryId": "adult", "pricedOn": "2027-05-02T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "first", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 12500, "tier": "Early-bird", "uncategorised": false},
+          {"personId": "added", "categoryId": "adult", "pricedOn": "2027-05-02T12:00:00Z", "amount": 15000, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 27500
+      }
+    },
+    {
+      "name": "a group with nobody left pays no group price",
+      "prices": {"byCategory": {"adult": 15000}, "perGroup": 2500},
+      "people": [],
+      "expected": {"lines": [], "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 0}
+    },
+    {
+      "name": "an event without prices costs nothing",
+      "prices": {},
+      "people": [
+        {"id": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z"}
+      ],
+      "expected": {
+        "lines": [
+          {"personId": "a", "categoryId": "adult", "pricedOn": "2027-02-10T12:00:00Z", "amount": 0, "tier": null, "uncategorised": false}
+        ],
+        "groupPrice": 0, "capApplied": 0, "addOns": [], "adjustments": 0, "total": 0
+      }
+    }
+  ]
+}

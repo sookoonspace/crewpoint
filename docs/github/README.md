@@ -22,7 +22,7 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 328 | [Stage 2B: Zelle and check reports and My registration Payments](issues/0328-stage-2b-zelle-and-check-reports-and-my-registration-payment.md) | open |
 | 327 | [Stage 2B: Money record, statuses and Finance recording](issues/0327-stage-2b-money-record-statuses-and-finance-recording.md) | open |
 | 326 | [Stage 2B: Pricing and fees on every registration](issues/0326-stage-2b-pricing-and-fees-on-every-registration.md) | open |
-| 325 | [Stage 2B: Money words and Fees and payments settings](issues/0325-stage-2b-money-words-and-fees-and-payments-settings.md) | open |
+| 325 | [Stage 2B: Money words and Fees and payments settings](issues/0325-stage-2b-money-words-and-fees-and-payments-settings.md) | closed |
 | 324 | [Stage 2B: Gujarati PDF prototype on dev](issues/0324-stage-2b-gujarati-pdf-prototype-on-dev.md) | closed |
 | 321 | [Stage 2B: Money](issues/0321-stage-2b-money.md) | open |
 | 255 | [Stage 2A: Release readiness](issues/0255-stage-2a-release-readiness.md) | open |
@@ -134,10 +134,11 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (216)
+## Pull requests (217)
 
 | # | Title | State |
 | --- | --- | --- |
+| 342 | [feat(money): add Fees and payments settings and the fee word](pulls/0342-feat-money-add-fees-and-payments-settings-and-the-fee-word.md) | merged |
 | 341 | [feat(pdf): prototype server PDFs with Gujarati shaping on dev](pulls/0341-feat-pdf-prototype-server-pdfs-with-gujarati-shaping-on-dev.md) | merged |
 | 340 | [docs(money): refine the Stage 2B spec and add its work items](pulls/0340-docs-money-refine-the-stage-2b-spec-and-add-its-work-items.md) | merged |
 | 323 | [test(glossary): check the new money terms instead of Charge](pulls/0323-test-glossary-check-the-new-money-terms-instead-of-charge.md) | merged |
