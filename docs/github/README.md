@@ -4,10 +4,11 @@ A local copy of every issue (specs, work items, bugs) and pull request
 (descriptions and comments, not code) in this repository's GitHub project,
 made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 
-## Issues (108)
+## Issues (109)
 
 | # | Title | State |
 | --- | --- | --- |
+| 321 | [Stage 2B: Money](issues/0321-stage-2b-money.md) | open |
 | 255 | [Stage 2A: Release readiness](issues/0255-stage-2a-release-readiness.md) | open |
 | 254 | [Stage 2A: Gujarati across the registration path](issues/0254-stage-2a-gujarati-across-the-registration-path.md) | closed |
 | 253 | [Stage 2A: Personal link delivery and reminders](issues/0253-stage-2a-personal-link-delivery-and-reminders.md) | closed |
@@ -117,10 +118,11 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (211)
+## Pull requests (212)
 
 | # | Title | State |
 | --- | --- | --- |
+| 320 | [docs: add the to-do list with the owner's checks, by stage](pulls/0320-docs-add-the-to-do-list-with-the-owner-s-checks-by-stage.md) | merged |
 | 319 | [docs(registration): record B-08 staying in the event-day stage](pulls/0319-docs-registration-record-b-08-staying-in-the-event-day-stage.md) | merged |
 | 318 | [docs: save the convention message and announcement locally](pulls/0318-docs-save-the-convention-message-and-announcement-locally.md) | merged |
 | 317 | [docs: keep local copies of every issue, pull request and online doc](pulls/0317-docs-keep-local-copies-of-every-issue-pull-request-and-onlin.md) | merged |

@@ -20,9 +20,13 @@ CrewPoint serves any event type and size, so code uses only these general terms.
 - **Waiver:** Text a person must accept, with a version.
 - **Custom field:** A question the organizer defines.
 - **Pass:** A token that proves entry.
-- **Charge:** What is owed.
-- **Payment:** What is paid.
+- **Fee:** What a registration owes. The card transaction at the payment provider is a charge, a word people never see.
+- **Payment:** Money received toward a fee, by any method: card, Zelle, check, cash or at check-in.
+- **Refund:** Money returned against a payment.
+- **Balance due:** A fee minus its payments plus its refunds.
+- **Expense:** An organizer's own cost, shared among members and settled up between them. Never a fee or a payment.
 - **Contribution:** Money or goods offered.
+- **Donation:** A contribution of money given with a registration, kept apart from its fee.
 - **Goal:** What contributions fund.
 - **Update:** A live change sent to everyone.
 - **Incident:** A reported problem.
@@ -46,7 +50,7 @@ These words appear only in template data and labels, never in code.
 | **Waiver** | Waiver | Player waiver | Liability release | Usually off | Usually off |
 | **Custom field** | Diet, T-shirt | Batting role | Handicap | Meal choice, side | Bringing what? |
 | **Pass** | Family QR | Team QR | Player QR | Guest QR | Usually off |
-| **Charge / Payment** | Family fee | Team fee | Entry, cart | Usually off | Usually off |
+| **Fee / Payment** | Family fee | Team fee | Entry, cart | Usually off | Usually off |
 | **Contribution** | Sponsorship | Sponsor | Hole sponsor | Gift | Potluck dish |
 | **Goal** | Dinner, $7,000 | Trophy | Hole 7 | Honeymoon fund | Dessert |
 | **Update** | Lunch moved | Rain delay | Frost delay | Venue change | Time change |

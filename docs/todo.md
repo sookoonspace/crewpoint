@@ -80,7 +80,7 @@ Staging and live still run the app from early November. Everything since (Stage 
 - [ ] **A lawyer approves the privacy policy** (You). Done:
     1. Send the lawyer `docs/legal/privacy-policy.md` (version 1.1). It covers children entered by parents, Canada (PIPEDA and Quebec), account linking and deleted accounts.
     2. Each "Counsel to confirm" note in it is a question for them, including the minimum account age.
-    3. Send me their changes; I update the policy and the app's copy. Nothing reaches live until this is done.
+    3. Also ask them to confirm the new line on keeping payment records for 7 years after an account is deleted (added with Stage 2B). Send me their changes; I update the policy and the app's copy. Nothing reaches live until this is done.
 - [ ] **Move everything to staging** (Claude, with your go-ahead for each step). Done:
 
     The permissions move on staging (runbook `docs/ops/permissions-cutover.md`), then functions, rules, indexes and the web app, then the minimum app version. I ask before each deploy.
@@ -108,12 +108,26 @@ Staging and live still run the app from early November. Everything since (Stage 
 
 These are the next stages to build, so their decisions come soonest. Each starts with a short interview where I ask the questions below one at a time.
 
-- [ ] **How CrewPoint makes money (D5)** (You, before 2B). Done:
+- [x] **How CrewPoint makes money (D5)** (You, before 2B). Done: Dec 7, 2026
 
-    Free, a subscription for organizers, or a small fee per paid registration? This decides whether CrewPoint adds its own fee to payments. Free for the convention is a fine answer for now.
-- [ ] **Payment provider (D6)** (You, before 2B). Done:
+    Decided: CrewPoint takes no fee on any event for now. Stripe bills each organizer directly.
+- [x] **Payment provider (D6)** (You, before 2B). Done: Dec 7, 2026
 
-    I recommend Stripe Connect: each organizer is paid straight into their own bank account and CrewPoint never holds money. Confirm it suits the convention's nonprofit; you'll need to create the nonprofit's Stripe account yourself (I can't enter bank or tax details).
+    Decided: Stripe Connect with Standard accounts. Each organizer owns their Stripe account and is paid directly; refunds, chargebacks and tax forms are theirs. Full Stage 2B spec: GitHub issue #321.
+- [ ] **Create Sookoon LLC's Stripe platform account** (You, 30 minutes, before 2B testing on dev). Done:
+    1. Sign up at stripe.com as Sookoon LLC (company and identity details; only you can enter them).
+    2. In the Stripe dashboard, turn on Connect (Settings › Connect) and choose that connected accounts use their own Stripe dashboard and pay Stripe's fees themselves.
+    3. Tell me when it's done; I add its test-mode keys to dev and staging and its live keys to live, as server secrets. Never paste keys in chat: I'll show you where to enter them.
+- [ ] **The convention's nonprofit connects its Stripe account** (You, with the nonprofit's treasurer, by January 15, 2027). Done:
+    1. Once 2B is on live, the event Owner opens Event settings › Fees and payments › Connect Stripe.
+    2. The treasurer signs up with the nonprofit's legal name, EIN and bank account. Stripe verifies it, usually within a few days.
+    3. Fees and payments then shows "Ready".
+- [ ] **One real $1 payment and refund on live** (You and Claude, before registration opens). Done:
+
+    On a test event on live, pay $1 by card, check the receipt email and PDF, then refund it from the registration page and check the refund receipt.
+- [ ] **Enter the convention's money settings** (You, or me with your numbers). Done:
+
+    Prices, ways to pay, Zelle and check details, refund policy, donation suggestions, pay-by date (or none), legal name, address, EIN and receipt prefix, in Fees and payments.
 - [ ] **Refunds, waivers, tax and countries (D7)** (You, before 2B). Done:
     1. The default refund rule (for example full refund until 30 days before, none after).
     2. Whether prices include tax, and which countries to launch in (today: US, Canada and UK).
@@ -222,6 +236,9 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 7, 2026 | Stage 2B money spec written | Claude | GitHub issue #321, 42 decisions |
+| Dec 7, 2026 | Payment provider (D6) | You | Stripe Connect, Standard accounts |
+| Dec 7, 2026 | How CrewPoint makes money (D5) | You | No CrewPoint fee |
 | Dec 7, 2026 | B-08 (directory opt-in) stays in Stage 5 | You | Recorded in the test records |
 | Dec 7, 2026 | Email reaches a Yahoo inbox | You | Inbox, English and Gujarati |
 | Dec 7, 2026 | Gujarati email reads correctly | You | Correct in Gmail and Yahoo |
