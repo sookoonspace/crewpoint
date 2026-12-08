@@ -115,7 +115,7 @@ These are the next stages to build, so their decisions come soonest. Each starts
 
     Decided: Stripe Connect with Standard accounts. Each organizer owns their Stripe account and is paid directly; refunds, chargebacks and tax forms are theirs. Full Stage 2B spec: GitHub issue #321.
 - [ ] **Check the Gujarati receipt PDF on your phone** (You, 5 minutes, before receipts and reports are built). Done:
-    1. The PDF prototype is on dev (#324). Open Firebase console › crewpoint-dev › Storage › pdfPrototype › receipt-gu.pdf on your phone (the English receipt and the report are beside it).
+    1. The PDF prototype is on dev (#324). On your phone, open the "Gujarati PDF Check" page (<https://claude.ai/artifact/RnrBgXWs25j7sVQErLbwhn>) and tap Gujarati receipt (the English receipt and the report are there too). The Firebase console's download doesn't work for these files.
     2. Open it on your phone and check that ક્ષ (in શિક્ષણ), શ્ર (in શ્રી) and દેરોદ look right, and that the English tax line and the amounts read correctly.
     3. Tell me it's right, or send a photo of what's wrong.
 - [ ] **Create Sookoon LLC's Stripe platform account** (You, 30 minutes, before 2B testing on dev). Done:

@@ -12,6 +12,7 @@ When a document online changes, update its copy here in the same change.
 | [Wave 1 boot smoke](https://claude.ai/artifact/WRsDX2y7FcapH2UAHqPPrL) (checklist page) | [`wave-1-boot-smoke.md`](wave-1-boot-smoke.md) | Spec #16, Work Item #17 |
 | [Derod Gaam Convention 2027 – Message to All Families](https://claude.ai/artifact/TzBTXCFuSkZKSHcXEMEHbi) (Claude Doc) | [`convention-2027-message-to-families.md`](convention-2027-message-to-families.md) | Draft message and sponsorship tables |
 | [Derod Gaam Convention 2027 Announcement](https://claude.ai/artifact/EYLJCzHc987eyAu52AmQLf) (design canvas) | [`convention-2027-announcement/`](convention-2027-announcement/) | The 1080×1080 social post (`Main.dc.html`) and four Gujarati font options; `canvas.json` is the layout. Opens only on the canvas, not as plain HTML |
+| [Gujarati PDF Check](https://claude.ai/artifact/RnrBgXWs25j7sVQErLbwhn) (published page) | the PDFs come from `renderPdfPrototype` on dev; the page is a link list (`docs/ops/pdf-rendering.md`) | Temporary; for the owner's phone check in #324 |
 | GitHub issues and pull requests (specs, work items, bugs) | [`../github/`](../github/README.md) | Copied by `scripts/mirror_github.py`; rerun after any change on GitHub |
 
 Specs, interview ledgers and work item lists are also kept in `ai_specs/`.
