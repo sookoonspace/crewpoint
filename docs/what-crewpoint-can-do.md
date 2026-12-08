@@ -1,6 +1,6 @@
 # What CrewPoint Can Do
 
-As of Dec 7, 2026
+As of Dec 8, 2026
 
 > Copy of the Claude Doc "What CrewPoint Can Do"
 > (<https://claude.ai/artifact/AjRxavgkUBfmpgqZVsdSmd>). Update both together
@@ -8,7 +8,7 @@ As of Dec 7, 2026
 
 ## About this document
 
-This is what CrewPoint can do as of December 7, 2026, in plain English. Each section covers one area of the app: what organizers can do, what guests and families see, and any limits.
+This is what CrewPoint can do as of December 8, 2026, in plain English. Each section covers one area of the app: what organizers can do, what guests and families see, and any limits.
 
 It is updated whenever a feature is added or a fix lands. Each update gets a dated line in the change log at the end, and the date at the top moves forward. Anything built but not yet checked on real phones or inboxes is listed under "Not yet built or not yet checked".
 
@@ -221,6 +221,7 @@ The whole registration path works in Gujarati, from the event page to "My regist
 - **Approved spellings:** key words (for example સંમતિપત્ર for waiver, દેરોદ for Derod) are checked automatically on every change.
 - **Font:** the Gujarati font downloads only for people who choose Gujarati, so English users load less.
 - **Still English:** the first page that appears before the app loads, link previews, and PDF exports.
+- **Gujarati PDFs on the server (first step for 2B):** the server can now turn a page into a PDF with Gujarati letters joined correctly (ક્ષ, શ્ર, દેરોદ). It is a test on dev that makes a sample receipt in English and in Gujarati and a sample finance report; payment receipts and finance reports will use it. The owner checked the Gujarati sample on a phone on Dec 8, 2026. The app's own PDF exports stay as they are until Stage 3.
 - **Review pending:** a native speaker's review of all 870 Gujarati items is the next release step.
 
 ## Offline, speed, safety and upkeep
@@ -234,7 +235,7 @@ The phone apps keep working without a connection, and the server protects privat
 - **Privacy:** people see only what their role allows; private details are hidden from everyone else. Money is kept apart from what everyone reads. Crash reports never include who the user is.
 - **Abuse protection:** public pages and sign-in check that requests come from the real app and limit how often one address can try.
 - **Backups and alerts:** daily backups kept for 14 days on all three setups, with recovery to any recent moment on dev and live (a restore was rehearsed on Nov 12). Server errors and outages email the team, and an hourly check outside Google emails both alert addresses if billing stops.
-- **Tested every change:** about 2,050 app tests, 1,865 server tests and 89 real-life scenarios run automatically before anything merges.
+- **Tested every change:** about 2,050 app tests, 1,879 server tests and 89 real-life scenarios run automatically before anything merges.
 
 ## Not yet built or not yet checked
 
@@ -272,6 +273,7 @@ Each feature or fix adds a line here, newest first.
 
 | Date | Change | Area |
 | --- | --- | --- |
+| Dec 8, 2026 | The server makes PDFs with Gujarati shown correctly: a test on dev with sample receipts and a sample report, measured for speed and memory | Gujarati, money |
 | Dec 7, 2026 | Email confirmed reaching Gmail and Yahoo inboxes, with Gujarati shown correctly | Release checks |
 | Dec 7, 2026 | A family's change log names committee members instead of showing account IDs | Registration |
 | Dec 7, 2026 | First version of this document | All |

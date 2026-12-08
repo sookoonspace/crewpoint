@@ -114,6 +114,10 @@ These are the next stages to build, so their decisions come soonest. Each starts
 - [x] **Payment provider (D6)** (You, before 2B). Done: Dec 7, 2026
 
     Decided: Stripe Connect with Standard accounts. Each organizer owns their Stripe account and is paid directly; refunds, chargebacks and tax forms are theirs. Full Stage 2B spec: GitHub issue #321.
+- [x] **Check the Gujarati receipt PDF on your phone** (You, 5 minutes, before receipts and reports are built). Done: Dec 8, 2026
+    1. The PDF prototype is on dev (#324). On your phone, open the "Gujarati PDF Check" page (<https://claude.ai/artifact/RnrBgXWs25j7sVQErLbwhn>) and tap Gujarati receipt (the English receipt and the report are there too). The Firebase console's download doesn't work for these files.
+    2. Open it on your phone and check that ક્ષ (in શિક્ષણ), શ્ર (in શ્રી) and દેરોદ look right, and that the English tax line and the amounts read correctly.
+    3. Tell me it's right, or send a photo of what's wrong.
 - [ ] **Create Sookoon LLC's Stripe platform account** (You, 30 minutes, before 2B testing on dev). Done:
     1. Sign up at stripe.com as Sookoon LLC (company and identity details; only you can enter them).
     2. In the Stripe dashboard, turn on Connect (Settings › Connect) and choose that connected accounts use their own Stripe dashboard and pay Stripe's fees themselves.
@@ -236,6 +240,7 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 8, 2026 | Gujarati receipt PDF checked on a phone (#324) | You | ક્ષ, શ્ર and દેરોદ correct; the server PDF renderer is approved for receipts and reports |
 | Dec 8, 2026 | Stage 2B money spec reviewed and split into work items | Claude, you | 17 fixes applied to #321; 16 work items #324–#339, the Gujarati PDF prototype (#324) first |
 | Dec 7, 2026 | Stage 2B money spec written | Claude | GitHub issue #321, 42 decisions |
 | Dec 7, 2026 | Payment provider (D6) | You | Stripe Connect, Standard accounts |

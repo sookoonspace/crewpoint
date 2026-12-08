@@ -11,7 +11,8 @@ const bannedWords = {
   'tee',
 };
 
-/// Exceptions beyond comments, Riverpod's `.family` and `fontFamily`, as
+/// Exceptions beyond comments, Riverpod's `.family`, `fontFamily` and CSS's
+/// `font-family`, as
 /// `{file path: {words}}`. Template data is outside the scanned folders, so it
 /// needs no entry here. Add an entry only with a reason beside it.
 const Map<String, Set<String>> listedExceptions = {};
@@ -61,9 +62,10 @@ List<BannedWordHit> findBannedWords(
   return hits;
 }
 
-/// Blanks `.family` and `fontFamily`, keeping line numbers.
+/// Blanks `.family`, `fontFamily` and CSS's `font-family` (server PDF
+/// templates), keeping line numbers.
 String _withoutExemptNames(String code) => code.replaceAllMapped(
-  RegExp(r'\.\s*family\b|\bfontFamily(?:Fallback)?\b'),
+  RegExp(r'\.\s*family\b|\bfontFamily(?:Fallback)?\b|\bfont-family\b'),
   (m) => m[0]!.replaceAll(RegExp(r'[^\n]'), ' '),
 );
 
