@@ -5,6 +5,7 @@ import 'package:crewpoint_app/app/features/registration/domain/public_event.dart
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
+import 'package:crewpoint_app/app/features/money/domain/pricing.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
 import 'package:crewpoint_app/app/features/registration/domain/rsvp.dart';
 import 'package:crewpoint_app/app/features/registration/domain/committee.dart';
@@ -247,6 +248,11 @@ abstract interface class MemberCalls {
   /// `submissionId` returns the first result.
   Future<SubmitResult> submitRegistration(Map<String, Object?> payload);
 
+  /// The fee the server would store for the form as typed (Spec #321 Req
+  /// 13, #326): the same payload as Submit; null for an event without
+  /// prices. Writes nothing.
+  Future<Fee?> quoteFee(Map<String, Object?> payload);
+
   /// "My registration" for [slug] (#242): the caller's registration, as
   /// its contact or a linked adult, or none.
   Future<MyRegistrationView> getMyRegistration(String slug);
@@ -429,10 +435,7 @@ abstract interface class MemberCalls {
   /// Emails the invitation to [groupId] (again, if sent before), or with
   /// none to every group with an email not yet sent one. Refusals for one
   /// group carry `details.reason`: `noLink`, `noEmail`.
-  Future<RsvpSendResult> sendRsvpInvitations(
-    String eventId, {
-    String? groupId,
-  });
+  Future<RsvpSendResult> sendRsvpInvitations(String eventId, {String? groupId});
 
   /// "Remind those who haven't answered" (Req 50).
   Future<RsvpSendResult> remindRsvp(String eventId);
@@ -753,6 +756,10 @@ class FirebaseMemberCalls implements MemberCalls {
   @override
   Future<SubmitResult> submitRegistration(Map<String, Object?> payload) async =>
       SubmitResult.fromMap(await _call('submitRegistration', payload));
+
+  @override
+  Future<Fee?> quoteFee(Map<String, Object?> payload) async =>
+      feeFromMap((await _call('quoteFee', payload))['fee'])?.fee;
 
   @override
   Future<MyRegistrationView> getMyRegistration(String slug) async =>

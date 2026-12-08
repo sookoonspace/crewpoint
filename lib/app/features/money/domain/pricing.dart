@@ -181,3 +181,125 @@ Fee priceGroup(
     total: total,
   );
 }
+
+/// The group price and cap of a stored fee's first pricing, kept so later
+/// price changes never change it.
+@immutable
+class FeeRules {
+  const FeeRules({this.perGroup, this.groupCap});
+
+  final int? perGroup;
+  final int? groupCap;
+}
+
+/// A fee as the server sends it (`money/current.fee`, `quoteFee`), with
+/// its [rules] when stored; null when [raw] is not one.
+({Fee fee, FeeRules? rules})? feeFromMap(Object? raw) {
+  if (raw is! Map || raw['lines'] is! List) return null;
+  int amount(Object? v) => v is num ? v.toInt() : 0;
+  final rules = raw['rules'];
+  return (
+    fee: Fee(
+      lines: [
+        for (final l
+            in (raw['lines'] as List).whereType<Map<Object?, Object?>>())
+          FeeLine(
+            personId: '${l['personId']}',
+            categoryId: l['categoryId'] as String?,
+            pricedOn: DateTime.fromMillisecondsSinceEpoch(
+              amount(l['pricedOn']),
+              isUtc: true,
+            ),
+            amount: amount(l['amount']),
+            tier: l['tier'] as String?,
+            uncategorised: l['uncategorised'] == true,
+          ),
+      ],
+      groupPrice: amount(raw['groupPrice']),
+      capApplied: amount(raw['capApplied']),
+      addOns: [
+        for (final a
+            in ((raw['addOns'] as List?) ?? const [])
+                .whereType<Map<Object?, Object?>>())
+          FeeAddOn(
+            '${a['personId']}',
+            '${a['sessionId']}',
+            amount(a['amount']),
+          ),
+      ],
+      adjustments: amount(raw['adjustments']),
+      total: amount(raw['total']),
+    ),
+    rules: rules is Map
+        ? FeeRules(
+            perGroup: (rules['perGroup'] as num?)?.toInt(),
+            groupCap: (rules['groupCap'] as num?)?.toInt(),
+          )
+        : null,
+  );
+}
+
+/// A group's fee worked out again when its people change, as the server's
+/// `repriceGroup` does (`functions/src/money/fees.ts`): people already
+/// priced keep their line unless their category changed (then priced again
+/// on their own date), new people are priced at [now], chosen add-ons keep
+/// their price, and the group price and cap keep [rules]. Without a
+/// [stored] fee it is [priceGroup] at [now].
+Fee repriceGroup(
+  MoneySettings prices,
+  List<PricedPerson> people, {
+  required DateTime now,
+  Fee? stored,
+  FeeRules? rules,
+}) {
+  final storedLine = {
+    for (final l in stored?.lines ?? const <FeeLine>[]) l.personId: l,
+  };
+  final kept = MoneySettings.fromMaps({
+    'prices': {
+      ...(prices.toMap()['prices']! as Map<String, Object?>),
+      if (rules != null) 'perGroup': rules.perGroup,
+      if (rules != null) 'groupCap': rules.groupCap,
+    },
+  }, null);
+  final fresh = priceGroup(kept, [
+    for (final p in people)
+      PricedPerson(
+        id: p.id,
+        categoryId: p.categoryId,
+        pricedOn: storedLine[p.id]?.pricedOn ?? now,
+      ),
+  ]);
+  final lines = [
+    for (final line in fresh.lines)
+      if (storedLine[line.personId] case final old?
+          when old.categoryId == line.categoryId)
+        old
+      else
+        line,
+  ];
+  final storedAddOn = {
+    for (final a in stored?.addOns ?? const <FeeAddOn>[])
+      '${a.personId}/${a.sessionId}': a.amount,
+  };
+  final addOns = [
+    for (final p in people)
+      for (final sessionId in p.addOns)
+        if (storedAddOn['${p.id}/$sessionId'] ?? prices.addOns[sessionId]
+            case final amount?)
+          FeeAddOn(p.id, sessionId, amount),
+  ];
+  final subtotal =
+      lines.fold<int>(0, (sum, l) => sum + l.amount) + fresh.groupPrice;
+  final cap = kept.groupCap;
+  final capApplied = cap != null && subtotal > cap ? subtotal - cap : 0;
+  final owed =
+      subtotal - capApplied + addOns.fold<int>(0, (s, a) => s + a.amount);
+  return Fee(
+    lines: lines,
+    groupPrice: fresh.groupPrice,
+    capApplied: capApplied,
+    addOns: addOns,
+    total: owed < 0 ? 0 : owed,
+  );
+}

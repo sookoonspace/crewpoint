@@ -1,8 +1,8 @@
 # Derod Gaam Convention 2027: Test Report (v4)
 
-**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Nov 27, 2026, at the end of Stage 1, on `main` at `6f2cb8f` · **First run:** Nov 3, 2026
+**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Dec 8, 2026, at the end of Stage 1, on `main` at `344d9e5` · **First run:** Nov 3, 2026
 
-**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 50 pass, 19 are partial, 0 fails, 52 are not built, 81 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
+**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 51 pass, 19 are partial, 0 fails, 52 are not built, 80 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
 
 **What Stage 1 changed for this event:**
 
@@ -21,7 +21,7 @@
 
 **How far to trust this:**
 
-- 122 acceptance tests ran against the real app and backend code: 112 passed and 10 failed. A failure is a planned gap for a later stage unless the scenario is on the finished list, which CI protects.
+- 123 acceptance tests ran against the real app and backend code: 113 passed and 10 failed. A failure is a planned gap for a later stage unless the scenario is on the finished list, which CI protects.
 - The tests run on emulators with mocked push, and no message was sent. Live checks were made on dev, with throwaway data: the Stage 1 rollout, Google and Apple sign-in and linking (L-01, L-02), crash reporting on iOS, Android and web (O-02), both alert emails reaching both inboxes (O-01, O-02), and a restore (O-03).
 - Timings come from a Mac and local emulators ([load baselines](load-baselines.md)). Expect phones to be slower, and real delivery times are unmeasured.
 - NOT BUILT comes from reading and searching the code. Those scenarios are registered as skipped tests, with the reason.
@@ -53,7 +53,7 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | A: Event setup | 4 | · | · | 2 | · | · | · | 6 |
 | L: Login | 7 | · | · | · | · | · | · | 7 |
 | B: Registration | 11 | 4 | · | 1 | · | · | · | 16 |
-| C: Fees and payments | · | · | · | · | 20 | · | · | 20 |
+| C: Fees and payments | 1 | · | · | · | 19 | · | · | 20 |
 | D: Sponsorships | · | · | · | · | 16 | · | · | 16 |
 | BG: Budget and sponsorship list | · | · | · | · | 7 | · | 1 | 8 |
 | H: Committee | 5 | · | · | 2 | · | · | · | 7 |
@@ -71,7 +71,7 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | O: Operations | 3 | · | · | 3 | · | 2 | · | 8 |
 | U: Accessibility | · | 4 | · | · | · | 1 | · | 5 |
 | N: Notifications | 3 | 7 | · | 8 | 14 | · | · | 32 |
-| **Total** | **50** | **19** | **0** | **52** | **81** | **3** | **1** | **206** |
+| **Total** | **51** | **19** | **0** | **52** | **80** | **3** | **1** | **206** |
 
 ### 2.1 Cost (S-08)
 
@@ -110,7 +110,7 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | B-14 | Caterer count freeze: admin locks meal counts on a date; later changes are listed as a… | PASS | `B-14` tests (2 pass) | Built in #84: freezeCounts keeps the numbers with the date; the counts screen lists later changes and exports them for the caterer. | · | P2 |
 | B-15 | After the Jul 3 hotel cutoff: the booking link is replaced by "call the hotel" and… | PARTIAL | `B-15` tests (1 pass) | Built in #242: from its date, the replacement note ("call the hotel") shows instead of the booking link. Hotel reminders (Stage 3) and a hotel sub-team list are not built. | Stage 3 | P1 |
 | B-16 | Cancelled F8 is excluded from every count, list, drawing and reminder. | PARTIAL | `B-16` tests (1 pass) | Built in #242 and #249: a cancelled registration is kept with its reason and left out of Counts, sessions, the waitlist, the waiver and closing reminders and the roster export; the Registration summary shows it as cancelled, and People lists it only tagged Cancelled for the committee, with a filter for it. Drawings are a later stage. | Stage 2 | P0 |
-| C-01 | $150-per-adult rule for every family matches §4 (F4 and F11 $150, F5 $450, Neel/Rohan… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
+| C-01 | $150-per-adult rule for every family matches §4 (F4 and F11 $150, F5 $450, Neel/Rohan… | PASS | `C-01` tests (1 pass) | Built in #326: the server prices every group by the pure pricing rules (category prices by age on the event's first day, children free) and stores the fee on the registration; F3 $600 with Neel (17 on the first day) a kid, F4 $150, F5 $450 with Rohan (18) an adult, F11 $150. | · | P0 |
 | C-02 | Card payment in app (sandbox) → paid + receipt. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
 | C-03 | Zelle: family marks "sent by Zelle" → status **pending**; finance confirms → **paid**… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
 | C-04 | Check (#1043) and cash recorded by finance with method and reference. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |

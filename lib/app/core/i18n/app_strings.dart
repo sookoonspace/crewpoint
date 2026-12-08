@@ -5826,6 +5826,16 @@ class EventPageStrings {
   String get wayCheck => _l.eventPageWayCheck;
   String get wayCash => _l.eventPageWayCash;
   String get wayAtCheckIn => _l.eventPageWayAtCheckIn;
+  String get priceHeading => _l.eventPagePriceHeading;
+  String pricePer(String amount, String who) => _l.eventPagePricePer(amount, who);
+  String priceFree(String who) => _l.eventPagePriceFree(who);
+  String priceAgesFrom(int min) => _l.eventPagePriceAgesFrom(min);
+  String priceAgesUpTo(int max) => _l.eventPagePriceAgesUpTo(max);
+  String priceAgesBetween(int min, int max) => _l.eventPagePriceAgesBetween(min, max);
+  String priceAnyoneElse(String amount) => _l.eventPagePriceAnyoneElse(amount);
+  String pricePerGroup(String amount, String group) => _l.eventPagePricePerGroup(amount, group);
+  String priceCap(String amount, String group) => _l.eventPagePriceCap(amount, group);
+  String priceTier(String label, String date, String prices) => _l.eventPagePriceTier(label, date, prices);
   String get notOpenHelp => _l.eventPageNotOpenHelp;
   String get closed => _l.eventPageClosed;
   String get placesRemain => _l.eventPagePlacesRemain;
@@ -5902,6 +5912,17 @@ class RegisterFormStrings {
 
   String stepOf(int step, int total) => _l.registerFormStepOf(step, total);
   String get peopleTitle => _l.registerFormPeopleTitle;
+  String get feeSoFar => _l.registerFormFeeSoFar;
+  String get feeTitle => _l.registerFormFeeTitle;
+  String get feeTotal => _l.registerFormFeeTotal;
+  String feeGroupPrice(String group) => _l.registerFormFeeGroupPrice(group);
+  String feeCap(String group) => _l.registerFormFeeCap(group);
+  String feeAddOn(String session, String name) => _l.registerFormFeeAddOn(session, name);
+  String get feeAdjustments => _l.registerFormFeeAdjustments;
+  String feeNoCategory(String category) => _l.registerFormFeeNoCategory(category);
+  String get feeFree => _l.registerFormFeeFree;
+  String get feeChecking => _l.registerFormFeeChecking;
+  String get feeHelp => _l.registerFormFeeHelp;
   String groupName(String group) => _l.registerFormGroupName(group);
   String person(int number) => _l.registerFormPerson(number);
   String get name => _l.registerFormName;

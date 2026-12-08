@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:crewpoint_app/app/core/labels/label_resolver.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
+import 'package:crewpoint_app/app/features/money/domain/price_summary.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
 
 /// Whether the event page lets people register now (Spec #233 Req 14).
@@ -47,6 +48,7 @@ class PublicEvent {
     this.hasCover = false,
     this.labels = const {},
     this.waysToPay = const [],
+    this.price,
     this.contactLine,
   });
 
@@ -95,6 +97,7 @@ class PublicEvent {
         for (final m in (data['waysToPay'] as List?) ?? const [])
           ?MoneyMethod.tryParse(m),
       ],
+      price: PublicPrice.tryParse(data['price']),
     );
   }
 
@@ -137,6 +140,9 @@ class PublicEvent {
   /// How families can pay, in order (Spec #321 Req 15); empty for an event
   /// without prices.
   final List<MoneyMethod> waysToPay;
+
+  /// The prices for the summary (Spec #321 Req 12); null without prices.
+  final PublicPrice? price;
 
   LabelResolver get words => LabelResolver(labels);
 

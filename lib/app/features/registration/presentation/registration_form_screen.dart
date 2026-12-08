@@ -17,6 +17,8 @@ import 'package:crewpoint_app/app/core/labels/label_resolver.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
 import 'package:crewpoint_app/app/features/auth/application/auth_provider.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_format.dart';
+import 'package:crewpoint_app/app/features/money/domain/pricing.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/custom_field.dart';
 import 'package:crewpoint_app/app/features/participants/presentation/widgets/answer_input.dart';
 import 'package:crewpoint_app/app/features/registration/application/event_page_provider.dart';
@@ -170,6 +172,11 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
 
   /// Edits saved (#244).
   bool _saved = false;
+
+  /// The server's fee for the form as typed, fetched on Review (Spec #321
+  /// Req 13); it wins over the device's "Fee so far".
+  Fee? _quote;
+  bool _quoting = false;
 
   /// Whether the server holds the latest draft (#243); null before the
   /// first save is tried.
@@ -341,6 +348,9 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
   void _go(int step) {
     setState(() => _step = step);
     if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_steps[step].id == FormStep.review && _spec.money != null) {
+      unawaited(_fetchQuote());
+    }
     // Moving between steps saves at once (Req 24).
     if (_saveTimer?.isActive ?? false) unawaited(_saveToServer());
   }
@@ -350,6 +360,54 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
   FormProblem? _problem(String step, String key, {int? person}) => _problems
       .where((p) => p.step == step && p.key == key && p.person == person)
       .firstOrNull;
+
+  /// Asks the server for the fee as typed; on failure the device's own
+  /// figure stays.
+  Future<void> _fetchQuote() async {
+    setState(() {
+      _quoting = true;
+      _quote = null;
+    });
+    try {
+      final quote = await ref.read(memberCallsProvider).quoteFee({
+        ..._spec.toSubmitMap(_draft),
+        'completeRegistrationId': ?widget.complete,
+      });
+      if (mounted) setState(() => _quote = quote);
+    } catch (e, st) {
+      log('fee quote failed', error: e, stackTrace: st, name: 'reg');
+    } finally {
+      if (mounted) setState(() => _quoting = false);
+    }
+  }
+
+  /// The fee card for [fee], naming people, categories and sessions.
+  Widget _feeCard(BuildContext context, Fee fee, {required bool review}) {
+    final s = context.strings.registerForm;
+    final words = LabelResolver(_spec.labels, language: context.languageCode);
+    final names = {
+      for (final (i, p) in _draft.people.indexed)
+        p.id ?? 'new-$i': _personName(context, i),
+    };
+    final sessions = {
+      for (final group in _spec.choices)
+        for (final c in group) c.id: c.title,
+    };
+    return _FeeCard(
+      key: Key(review ? '$_k.review.fee' : '$_k.fee'),
+      title: review ? s.feeTitle : s.feeSoFar,
+      fee: fee,
+      currency: _spec.money!.currency,
+      checking: review && _quoting,
+      help: review ? s.feeHelp : null,
+      personName: (id) => names[id] ?? '',
+      categoryName: (id) =>
+          _spec.categories.where((c) => c.id == id).firstOrNull?.name ??
+          s.feeNoCategory(words.one('category').toLowerCase()),
+      sessionName: (id) => sessions[id] ?? id,
+      group: words.one('group'),
+    );
+  }
 
   Future<void> _submit() async {
     final problems = _spec.problems(_draft);
@@ -607,6 +665,9 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
               _changed();
             },
           ),
+          // "Fee so far" as people are added (Spec #321 Req 13).
+          if (_spec.feeSoFar(_draft, DateTime.now()) case final fee?)
+            _feeCard(context, fee, review: false),
           // A group of one sees no group words (Req 2).
           if (_draft.people.length > 1)
             CpCard(
@@ -768,6 +829,9 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
               onEdit: () => _go(i),
               rows: _reviewRows(context, _steps[i]),
             ),
+          // The server's fee wins over the device's (Req 13).
+          if (_quote ?? _spec.feeSoFar(_draft, DateTime.now()) case final fee?)
+            _feeCard(context, fee, review: true),
         ];
       default:
         final section = step.section!;
@@ -1627,6 +1691,151 @@ class _ContactOnlyNote extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A group's fee, line by line (Spec #321 Req 13): each person with their
+/// category, the group price, what the cap saves, add-ons, adjustments and
+/// the total.
+class _FeeCard extends StatelessWidget {
+  const _FeeCard({
+    super.key,
+    required this.title,
+    required this.fee,
+    required this.currency,
+    required this.personName,
+    required this.categoryName,
+    required this.sessionName,
+    required this.group,
+    this.checking = false,
+    this.help,
+  });
+
+  final String title;
+  final Fee fee;
+  final String currency;
+  final String Function(String personId) personName;
+  final String Function(String? categoryId) categoryName;
+  final String Function(String sessionId) sessionName;
+  final String group;
+  final bool checking;
+  final String? help;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings.registerForm;
+    final cp = context.cp;
+    String money(int cents) =>
+        cents == 0 ? s.feeFree : formatMoney(cents, currency);
+    Widget row(
+      String key,
+      String label,
+      String value, {
+      String? sub,
+      bool bold = false,
+    }) {
+      final style = (bold ? cp.type.titleSmall : cp.type.bodyMedium).copyWith(
+        color: cp.colors.text,
+      );
+      final labelColumn = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: style),
+          if (sub != null)
+            Text(
+              sub,
+              style: cp.type.bodySmall.copyWith(color: cp.colors.textMuted),
+            ),
+        ],
+      );
+      final amount = Text(value, key: Key('$key.amount'), style: style);
+      return LayoutBuilder(
+        key: Key(key),
+        builder: (context, box) {
+          final scale = MediaQuery.textScalerOf(context).scale(1);
+          // Side by side only where the text fits (Req 53).
+          return box.maxWidth / scale < 260
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: cp.space.xs,
+                  children: [labelColumn, amount],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: cp.space.md,
+                  children: [
+                    Expanded(child: labelColumn),
+                    amount,
+                  ],
+                );
+        },
+      );
+    }
+
+    const k = 'registration.form.fee';
+    return CpCard(
+      padding: EdgeInsets.all(cp.space.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: cp.space.md,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: cp.type.titleMedium.copyWith(color: cp.colors.text),
+            ),
+          ),
+          for (final (i, l) in fee.lines.indexed)
+            row(
+              '$k.line.$i',
+              personName(l.personId),
+              money(l.amount),
+              sub: l.uncategorised
+                  ? categoryName(null)
+                  : categoryName(l.categoryId),
+            ),
+          if (fee.groupPrice > 0)
+            row('$k.groupPrice', s.feeGroupPrice(group), money(fee.groupPrice)),
+          if (fee.capApplied > 0)
+            row(
+              '$k.cap',
+              s.feeCap(group.toLowerCase()),
+              '-${formatMoney(fee.capApplied, currency)}',
+            ),
+          for (final (i, a) in fee.addOns.indexed)
+            row(
+              '$k.addOn.$i',
+              s.feeAddOn(sessionName(a.sessionId), personName(a.personId)),
+              money(a.amount),
+            ),
+          if (fee.adjustments != 0)
+            row(
+              '$k.adjustments',
+              s.feeAdjustments,
+              formatMoney(fee.adjustments, currency),
+            ),
+          Divider(color: cp.colors.border, height: cp.sizes.hairline),
+          row(
+            '$k.total',
+            s.feeTotal,
+            formatMoney(fee.total, currency),
+            bold: true,
+          ),
+          if (checking)
+            Text(
+              s.feeChecking,
+              key: const Key('$k.checking'),
+              style: cp.type.bodySmall.copyWith(color: cp.colors.textMuted),
+            ),
+          if (help != null)
+            Text(
+              help!,
+              style: cp.type.bodySmall.copyWith(color: cp.colors.textMuted),
+            ),
         ],
       ),
     );

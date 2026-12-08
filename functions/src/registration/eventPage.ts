@@ -1,4 +1,5 @@
 import {onCall, onRequest, HttpsError} from "firebase-functions/v2/https";
+import {priceSummaryEn} from "../money/moneyOf";
 import {logger} from "firebase-functions/v2";
 import {getFirestore} from "firebase-admin/firestore";
 import {getStorage} from "firebase-admin/storage";
@@ -136,6 +137,10 @@ export function renderEventPage({view, slug, origin}: {
   const place = shown?.venues.map((v) => v.name).filter(Boolean).join(" · ") ?? "";
   const url = `${origin}/e/${encodeURIComponent(slug)}`;
   const summary = [dates, place].filter(Boolean).join(" · ");
+  // The price summary in English (Spec #321 Req 12), never who has paid.
+  const groupWord = (shown?.labels as {group?: {one?: unknown}} | undefined)?.group?.one;
+  const price = shown?.price ?
+    priceSummaryEn(shown.price, (typeof groupWord === "string" ? groupWord : "Group").toLowerCase(), shown.timeZone) : "";
   const meta = shown ? [
     `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${escape(shown.title)}">`,
@@ -151,6 +156,7 @@ export function renderEventPage({view, slug, origin}: {
     <h1>${escape(shown.title)}</h1>
     ${dates ? `<p>${escape(dates)}</p>` : ""}
     ${place ? `<p>${escape(place)}</p>` : ""}
+    ${price ? `<p class="cp-price">${escape(price)}</p>` : ""}
     ${register}
   </div></main>
   <script id="cp-event" type="application/json">${jsonForScript(shown)}</script>` : "";

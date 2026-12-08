@@ -196,6 +196,60 @@ void main() {
     await finish(tester);
   });
 
+  for (final (locale, summary) in [
+    (
+      null,
+      r'Child (up to 17) free, $150 per Adult (18+); '
+          r'Early-bird until Mar 1: $125 per Adult (18+)',
+    ),
+    (
+      const Locale('gu'),
+      r'Child (17 સુધી) મફત, $150 પ્રતિ Adult (18+); '
+          r'વહેલી નોંધણી 1 માર્ચ સુધી: $125 પ્રતિ Adult (18+)',
+    ),
+  ]) {
+    testWidgets('Spec #321 Req 12 (#326): a short price summary, never who has '
+        'paid (${locale?.languageCode ?? 'en'})', (tester) async {
+      await open(
+        tester,
+        locale: locale,
+        page: PublicEvent.fromMap({
+          'state': 'open',
+          'slug': slug,
+          'title': 'Convention 2027',
+          'timeZone': 'America/Chicago',
+          'mode': 'open',
+          'labels': const {
+            'group': {'one': 'Family', 'other': 'Families'},
+          },
+          'price': {
+            'currency': 'USD',
+            'prices': {
+              'byCategory': const {'adult': 15000, 'child': 0},
+              'tiers': [
+                {
+                  'until': DateTime.utc(2027, 3, 2, 5, 59).millisecondsSinceEpoch,
+                  'label': const {'en': 'Early-bird', 'gu': 'વહેલી નોંધણી'},
+                  'byCategory': const {'adult': 12500},
+                },
+              ],
+            },
+            'categories': const [
+              {'id': 'child', 'name': 'Child', 'maxAge': 17},
+              {'id': 'adult', 'name': 'Adult', 'minAge': 18},
+            ],
+          },
+        }),
+      );
+      await tester.ensureVisible(find.byKey(const Key('events.page.price')));
+      expect(
+        tester.widget<Text>(find.byKey(const Key('events.page.price'))).data,
+        summary,
+      );
+      await finish(tester);
+    });
+  }
+
   testWidgets('Req 69 the details the server put in the first page show at '
       'once, with no call that waits on App Check', (tester) async {
     await open(

@@ -134,10 +134,13 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (217)
+## Pull requests (220)
 
 | # | Title | State |
 | --- | --- | --- |
+| 345 | [feat(money): price groups added by hand, imported or at the door](pulls/0345-feat-money-price-groups-added-by-hand-imported-or-at-the-doo.md) | merged |
+| 344 | [feat(money): store each registration's fee on the server](pulls/0344-feat-money-store-each-registration-s-fee-on-the-server.md) | merged |
+| 343 | [feat(money): add pricing rules with shared cases on both sides](pulls/0343-feat-money-add-pricing-rules-with-shared-cases-on-both-sides.md) | merged |
 | 342 | [feat(money): add Fees and payments settings and the fee word](pulls/0342-feat-money-add-fees-and-payments-settings-and-the-fee-word.md) | merged |
 | 341 | [feat(pdf): prototype server PDFs with Gujarati shaping on dev](pulls/0341-feat-pdf-prototype-server-pdfs-with-gujarati-shaping-on-dev.md) | merged |
 | 340 | [docs(money): refine the Stage 2B spec and add its work items](pulls/0340-docs-money-refine-the-stage-2b-spec-and-add-its-work-items.md) | merged |
