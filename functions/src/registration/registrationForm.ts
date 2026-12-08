@@ -1,4 +1,6 @@
 import {eventGujarati} from "../events/eventText";
+import {moneyDoc, storedFeeOf} from "../money/fees";
+import {formMoneyOf} from "../money/moneyOf";
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {getFirestore, Timestamp} from "firebase-admin/firestore";
 import {fieldGujarati} from "./fieldText";
@@ -68,10 +70,11 @@ export const getRegistrationForm = onCall({timeoutSeconds: 30}, async (request) 
     const settings = registrationOf(event);
     if (settings.slug !== slug) throw new HttpsError("not-found", "We couldn't find this event.");
 
-    const [fieldSnap, sessionSnap, mine] = await Promise.all([
+    const [fieldSnap, sessionSnap, mine, account] = await Promise.all([
       ref.collection("fields").get(),
       ref.collection("sessions").get(),
       ref.collection("registrations").where("contactUid", "==", uid).limit(1).get(),
+      ref.collection("moneyAccount").doc("current").get(),
     ]);
     // Their registration, as its contact or a linked adult (#244).
     let registered = mine.docs.find((d) => !["draft", "cancelled"].includes(d.data().status));
@@ -164,6 +167,11 @@ export const getRegistrationForm = onCall({timeoutSeconds: 30}, async (request) 
       completing: completing !== null,
       // Waivers to read and accept (#246), with each one's current version.
       waivers: settings.blocks.waivers ? await waiverList(ref) : [],
+      // Prices, ways to pay and the rest the form shows (Spec #321 Req 13).
+      money: formMoneyOf(event, account.data()?.status === "ready"),
+      // The group's own stored fee, when it has one (#326).
+      fee: registered ? storedFeeOf((await moneyDoc(registered.ref).get()).data()) :
+        completing ? storedFeeOf((await moneyDoc(completing).get()).data()) : null,
       // The server copy of the form as typed (#243), to restore when newer.
       draft: isDraft ? {data: mineData!.draft ?? {}, savedAt: mineData!.draftSavedAt ?? 0} : null,
     };

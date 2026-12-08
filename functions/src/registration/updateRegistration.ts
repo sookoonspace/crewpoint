@@ -1,4 +1,8 @@
 import {createHash} from "crypto";
+import {feeToStore, moneyDoc} from "../money/fees";
+import {moneyOf} from "../money/moneyOf";
+import {hasPrices} from "../money/settings";
+import {clock} from "../utils/clock";
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {FieldValue, getFirestore, Timestamp} from "firebase-admin/firestore";
 import {withStructuredLogs} from "../utils/logging";
@@ -92,11 +96,12 @@ export const updateRegistration = onCall({timeoutSeconds: 60}, async (request) =
       // The registration as it stands.
       const groupRef = eventRef.collection("groups").doc(String(reg.groupId));
       const tallyRef = eventRef.collection("registrationTally").doc("current");
-      const [groupDoc, groupPrivate, peopleSnap, tallyDoc] = await Promise.all([
+      const [groupDoc, groupPrivate, peopleSnap, tallyDoc, moneySnap] = await Promise.all([
         tx.get(groupRef),
         tx.get(groupRef.collection("private").doc("details")),
         tx.get(eventRef.collection("participants").where("registrationId", "==", regDoc.id)),
         tx.get(tallyRef),
+        tx.get(moneyDoc(regDoc.ref)),
       ]);
       const privates = await Promise.all(peopleSnap.docs.map((d) => tx.get(d.ref.collection("private").doc("details"))));
       const contactDoc = peopleSnap.docs.find((d) => d.data().uid === reg.contactUid) ?? null;
@@ -241,6 +246,14 @@ export const updateRegistration = onCall({timeoutSeconds: 60}, async (request) =
       tx.set(groupRef.collection("private").doc("details"), {fields: form.group.private, updatedAt: now});
       tx.update(regDoc.ref, {size: form.people.length, updatedAt: now});
       tx.set(regDoc.ref.collection("changes").doc(), {at: now, by: uid, action: "edited", changes: logged(changes)});
+      // The fee follows the people (Spec #321 Req 9, #326): added people at
+      // today's prices, removed people's lines gone, the rest kept.
+      const money = moneyOf(event);
+      const fee = feeToStore({
+        prices: money.prices, priced: hasPrices(money), money: moneySnap.data(), now: clock.now(),
+        people: form.people.map((p, i) => ({id: ids[i], categoryId: p.categoryId, addOns: p.signUps})),
+      });
+      if (fee) tx.set(moneyDoc(regDoc.ref), {fee, updatedAt: now}, {merge: true});
       return {registrationId: regDoc.id, status: reg.status, changed: changes.length};
     });
     // Fewer people free places for the waitlist (Req 32a, #248).

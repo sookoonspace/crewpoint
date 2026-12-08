@@ -9,7 +9,8 @@ import {EventGujarati, eventGujarati} from "../events/eventText";
 import {mapLegacyStatus} from "../events/eventStatus";
 import {LocalText, RegistrationMode, RegistrationSettings} from "./settings";
 import {MoneyMethod} from "../money/settings";
-import {moneyOf, waysToPay} from "../money/moneyOf";
+import {PricedCategory, moneyOf, publicPricesOf, waysToPay} from "../money/moneyOf";
+import {MoneyPrices} from "../money/settings";
 
 export type PublicEventState = "open" | "notOpen" | "closed";
 
@@ -49,6 +50,8 @@ export type PublicEvent =
      * prices. Never an amount anyone has paid.
      */
     waysToPay: MoneyMethod[];
+    /** For the price summary (Spec #321 Req 12); null without prices. */
+    price: {currency: string; prices: MoneyPrices; categories: PricedCategory[]} | null;
   };
 
 const millis = (v: unknown): number | null =>
@@ -98,5 +101,6 @@ export function publicEventView({event, registration, placesUsed, now, cardReady
     hasCover: typeof event.cover?.path === "string",
     labels: typeof event.labels === "object" && event.labels !== null ? event.labels : {},
     waysToPay: waysToPay(moneyOf(event), cardReady),
+    price: publicPricesOf(event),
   };
 }

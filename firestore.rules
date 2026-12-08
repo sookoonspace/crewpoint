@@ -437,6 +437,14 @@ service cloud.firestore {
           allow read: if request.auth != null && can(eventId, 'registrations.manage');
           allow write: if false;
         }
+
+        // A registration's money (Spec #321 Technical Decision 1, #326):
+        // only money.read reads it, never registrations.manage alone;
+        // families get their own through getMyRegistration. Server only.
+        match /money/{docId} {
+          allow read: if request.auth != null && can(eventId, 'money.read');
+          allow write: if false;
+        }
       }
 
       match /registrationTally/{docId} {
