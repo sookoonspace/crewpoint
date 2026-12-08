@@ -57,7 +57,7 @@ For comparison, on a MacBook with the installed Chrome: browser start and first 
 
 ## Tests
 
-`functions/test/pdf/` renders the samples with the machine's own Chrome (`PDF_TEST_CHROME`, else the usual install paths; GitHub's Ubuntu runners have `/usr/bin/google-chrome`, run with `--no-sandbox`) and checks each PDF starts `%PDF-`, has at least one page, and that the Gujarati receipt embeds Noto Sans Gujarati and Inter. `pdfPrototype.test.ts` runs the prototype against the Storage emulator. With no Chrome the rendering tests are skipped and say so. Whether conjuncts shape correctly is checked by eye: ક્ષ (in શિક્ષણ and ક્ષત્રિય), શ્ર (in શ્રી and શ્રોફ) and દેરોદ, on the owner's phone.
+`functions/test/pdf/` renders the samples with the machine's own Chrome (`PDF_TEST_CHROME`, else the usual install paths; GitHub's Ubuntu runners have `/usr/bin/google-chrome`, run with `--no-sandbox`) and checks each PDF starts `%PDF-`, has at least one page, and that the Gujarati receipt embeds Noto Sans Gujarati and Inter. `pdfPrototype.test.ts` runs the prototype against the Storage emulator. With no Chrome the rendering tests are skipped and say so. Whether conjuncts shape correctly is checked by eye: ક્ષ (in શિક્ષણ and ક્ષત્રિય), શ્ર (in શ્રી and શ્રોફ) and દેરોદ. The owner checked the Gujarati receipt made on dev on their phone on Dec 8, 2026 and found it correct.
 
 ## If it fails
 
