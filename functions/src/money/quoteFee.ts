@@ -6,6 +6,7 @@ import {eventBySlug} from "../registration/registrationForm";
 import {loadFormInputs, readForm} from "../registration/submitRegistration";
 import {linkedGroupIds} from "../registration/myGroups";
 import {feeToStore, moneyDoc, StoredFee} from "./fees";
+import {ADDED} from "./groupFees";
 import {moneyOf} from "./moneyOf";
 import {hasPrices} from "./settings";
 
@@ -53,8 +54,8 @@ export const quoteFee = onCall({timeoutSeconds: 30}, async (request) => {
       } else {
         const groupIds = await linkedGroupIds(null, eventRef, uid);
         if (groupIds.length > 0) {
-          const asAdult = await eventRef.collection("registrations").where("groupId", "in", groupIds).limit(1).get();
-          registration = asAdult.docs.find((d) => d.data().status !== "cancelled")?.ref ?? null;
+          const asAdult = await eventRef.collection("registrations").where("groupId", "in", groupIds).limit(5).get();
+          registration = asAdult.docs.find((d) => !["cancelled", ADDED].includes(d.data().status))?.ref ?? null;
         }
       }
     }

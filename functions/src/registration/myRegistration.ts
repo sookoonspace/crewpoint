@@ -1,4 +1,5 @@
 import {eventGujarati} from "../events/eventText";
+import {ADDED} from "../money/groupFees";
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {Timestamp, getFirestore} from "firebase-admin/firestore";
 import {withStructuredLogs} from "../utils/logging";
@@ -55,8 +56,8 @@ export const getMyRegistration = onCall({timeoutSeconds: 30}, async (request) =>
     // A draft (#243) is not sent yet: the form restores it.
     let found = asContact.docs.find((d) => d.data().status !== "draft");
     if (!found && groupIds.length > 0) {
-      const asAdult = await ref.collection("registrations").where("groupId", "in", groupIds).limit(1).get();
-      found = asAdult.docs[0];
+      const asAdult = await ref.collection("registrations").where("groupId", "in", groupIds).limit(5).get();
+      found = asAdult.docs.find((d) => d.data().status !== ADDED);
     }
     const base = {
       title: String(event.title ?? ""),

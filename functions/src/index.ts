@@ -77,3 +77,4 @@ export {sendSignInLink} from "./account/signInLink";
 export {renderPdfPrototype} from "./pdf/pdfPrototype";
 export {saveMoneySettings} from "./money/moneySettings";
 export {quoteFee} from "./money/quoteFee";
+export {onFeePeopleWritten, onPricesSet} from "./money/groupFees";

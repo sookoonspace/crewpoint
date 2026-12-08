@@ -1,4 +1,5 @@
 import {onCall, HttpsError} from "firebase-functions/v2/https";
+import {ADDED} from "../money/groupFees";
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
 import {withStructuredLogs} from "../utils/logging";
 import {requirePermission} from "../events/members";
@@ -50,8 +51,8 @@ export const cancelRegistration = onCall({timeoutSeconds: 60}, async (request) =
         if (!regDoc) {
           const groupIds = await linkedGroupIds(tx, eventRef, uid);
           if (groupIds.length > 0) {
-            const asAdult = await tx.get(eventRef.collection("registrations").where("groupId", "in", groupIds).limit(1));
-            regDoc = asAdult.docs[0];
+            const asAdult = await tx.get(eventRef.collection("registrations").where("groupId", "in", groupIds).limit(5));
+            regDoc = asAdult.docs.find((d) => d.data().status !== ADDED);
           }
         }
         if (!regDoc) throw new HttpsError("not-found", "You haven't registered for this event.");

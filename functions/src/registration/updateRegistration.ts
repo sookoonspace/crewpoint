@@ -1,4 +1,5 @@
 import {createHash} from "crypto";
+import {ADDED} from "../money/groupFees";
 import {feeToStore, moneyDoc} from "../money/fees";
 import {moneyOf} from "../money/moneyOf";
 import {hasPrices} from "../money/settings";
@@ -82,8 +83,8 @@ export const updateRegistration = onCall({timeoutSeconds: 60}, async (request) =
       const asContact = await tx.get(eventRef.collection("registrations").where("contactUid", "==", uid).limit(1));
       let regDoc = asContact.docs.find((d) => d.data().status !== "draft");
       if (!regDoc && groupIds.length > 0) {
-        const asAdult = await tx.get(eventRef.collection("registrations").where("groupId", "in", groupIds).limit(1));
-        regDoc = asAdult.docs[0];
+        const asAdult = await tx.get(eventRef.collection("registrations").where("groupId", "in", groupIds).limit(5));
+        regDoc = asAdult.docs.find((d) => d.data().status !== ADDED);
       }
       if (!regDoc) throw new HttpsError("not-found", "You haven't registered for this event.");
       const reg = regDoc.data();

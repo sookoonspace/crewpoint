@@ -1,4 +1,5 @@
 import {eventGujarati} from "../events/eventText";
+import {ADDED} from "../money/groupFees";
 import {moneyDoc, storedFeeOf} from "../money/fees";
 import {formMoneyOf} from "../money/moneyOf";
 import {onCall, HttpsError} from "firebase-functions/v2/https";
@@ -80,8 +81,8 @@ export const getRegistrationForm = onCall({timeoutSeconds: 30}, async (request) 
     let registered = mine.docs.find((d) => !["draft", "cancelled"].includes(d.data().status));
     const groupIds = registered ? [] : await linkedGroupIds(null, ref, uid);
     if (!registered && groupIds.length > 0) {
-      const asAdult = await ref.collection("registrations").where("groupId", "in", groupIds).limit(1).get();
-      registered = asAdult.docs.find((d) => d.data().status !== "cancelled");
+      const asAdult = await ref.collection("registrations").where("groupId", "in", groupIds).limit(5).get();
+      registered = asAdult.docs.find((d) => !["cancelled", ADDED].includes(d.data().status));
     }
     // Someone registered may still change contact details after the
     // deadline (Req 35); everyone else needs registration open.

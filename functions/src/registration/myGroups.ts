@@ -5,6 +5,7 @@
  * pending or waitlisted group is not a member yet (Req 60), so the
  * member document alone would miss them. At most 10, for an `in` query.
  */
+import {ADDED} from "../money/groupFees";
 
 type Ref = FirebaseFirestore.DocumentReference;
 type Reader = {
@@ -41,6 +42,6 @@ export async function findMyRegistration(
   if (own) return own;
   const groupIds = await linkedGroupIds(tx, eventRef, uid);
   if (groupIds.length === 0) return null;
-  const asAdult = await tx.get(eventRef.collection("registrations").where("groupId", "in", groupIds).limit(1));
-  return asAdult.docs[0] ?? null;
+  const asAdult = await tx.get(eventRef.collection("registrations").where("groupId", "in", groupIds).limit(5));
+  return asAdult.docs.find((d) => d.data().status !== ADDED) ?? null;
 }

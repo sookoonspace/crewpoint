@@ -1,5 +1,6 @@
 import {onCall, HttpsError, CallableRequest} from "firebase-functions/v2/https";
 import {feeToStore, moneyDoc} from "../money/fees";
+import {ADDED} from "../money/groupFees";
 import {moneyOf} from "../money/moneyOf";
 import {hasPrices} from "../money/settings";
 import {clock} from "../utils/clock";
@@ -98,11 +99,15 @@ export const sendCompletionLink = onCall({timeoutSeconds: 60}, async (request) =
       }
       const slug = registrationOf(event).slug;
       if (!slug) throw new HttpsError("failed-precondition", "Choose a link name for the event first.", {reason: "noLink"});
-      const earlier = pending.docs.find((d) => d.data().completion && d.data().status === "draft");
+      // An earlier link, or the quiet registration holding the group's fee
+      // (#326), becomes the completion in place, keeping its money.
+      const earlier = pending.docs.find((d) =>
+        (d.data().completion && d.data().status === "draft") || d.data().status === ADDED);
       const ref = earlier?.ref ?? eventRef.collection("registrations").doc();
       const now = FieldValue.serverTimestamp();
       tx.set(ref, {
         groupId, contactUid: null, status: "draft", completion: {email, by: uid, at: now}, updatedAt: now,
+        ...(earlier?.data().kind === ADDED ? {kind: FieldValue.delete()} : {}),
         ...(earlier ? {} : {createdAt: now}),
       }, {merge: true});
       tx.set(ref.collection("changes").doc(), {at: now, by: uid, action: "completionSent"});
