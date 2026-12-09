@@ -5,12 +5,15 @@
  * registration's fee in `registrations/{id}/money/current`.
  */
 import {clearFirestoreEmulator, getAdminApp, getAdminDb} from '../test/setup';
+import {computePermissions} from '../src/events/permissions';
 
 /* eslint-disable @typescript-eslint/no-var-requires */
 const firebaseFunctionsTest = require('firebase-functions-test');
 const ftest = firebaseFunctionsTest();
 getAdminApp();
 const {submitRegistration} = require('../src/registration/submitRegistration');
+const {updateRegistration} = require('../src/registration/updateRegistration');
+const {recordPayment, applyNewPrices} = require('../src/money/finance');
 /* eslint-enable @typescript-eslint/no-var-requires */
 
 const E = 'derod';
@@ -34,19 +37,34 @@ async function seed() {
     },
   });
   await db().doc(`eventSlugs/${SLUG}`).set({eventId: E});
+  // The treasurer holds the Finance preset and nothing else.
+  await db().doc(`events/${E}/members/treasurer`).set({
+    uid: 'treasurer', roleIds: ['finance'], crewIds: [], permissions: computePermissions(['finance'], {}),
+  });
 }
 
 /** Someone [age] on Jan 1, 2027, so the same age on the event's first day. */
 const aged = (name: string, age: number) => ({name, birthDate: `${2027 - age}-01-01`, answers: {}});
 
-async function register(uid: string, people: object[]) {
+async function registerId(uid: string, people: object[]): Promise<string> {
   const {registrationId} = await ftest.wrap(submitRegistration)({
     auth: {uid, token: {email: `${uid}@example.com`}},
     data: {slug: SLUG, submissionId: `${uid}-1`, groupName: uid, contact: {email: `${uid}@example.com`}, people,
       groupAnswers: {}},
   });
-  return (await db().doc(`events/${E}/registrations/${registrationId}/money/current`).get()).data()!.fee;
+  return registrationId;
 }
+
+const moneyOf = async (id: string) => (await db().doc(`events/${E}/registrations/${id}/money/current`).get()).data()!;
+const tally = async () => (await db().doc(`events/${E}/moneyTally/current`).get()).data()!;
+
+async function register(uid: string, people: object[]) {
+  return (await moneyOf(await registerId(uid, people))).fee;
+}
+
+let keys = 0;
+const treasurer = (fn: unknown, data: object) =>
+  ftest.wrap(fn)({auth: {uid: 'treasurer'}, data: {eventId: E, idempotencyKey: `acceptance-${++keys}`, ...data}});
 
 beforeEach(async () => {
   await clearFirestoreEmulator();
@@ -71,5 +89,72 @@ describe('C — Fees & payments', () => {
     expect([f3.total, f4.total, f5.total, f11.total]).toEqual([60000, 15000, 45000, 15000]);
     expect(f3.lines[4]).toEqual(expect.objectContaining({categoryId: 'child', amount: 0}));
     expect(f5.lines[2]).toEqual(expect.objectContaining({categoryId: 'adult', amount: 15000}));
+  });
+
+  test('C-04 the treasurer records check #1043 and cash, each with its method and reference', async () => {
+    const f5 = await registerId('f5', [aged('Vikram', 47), aged('Anjali', 45), aged('Rohan', 18), aged('Tara', 14)]);
+    await treasurer(recordPayment, {registrationId: f5, amount: 30000, method: 'check', reference: '1043'});
+    expect(await moneyOf(f5)).toEqual(expect.objectContaining({paid: 30000, balanceDue: 15000, status: 'partlyPaid'}));
+    await treasurer(recordPayment, {registrationId: f5, amount: 15000, method: 'cash', reference: 'Desk receipt 7'});
+    expect(await moneyOf(f5)).toEqual(expect.objectContaining({paid: 45000, balanceDue: 0, status: 'paid'}));
+
+    const ledger = (await db().collection(`events/${E}/ledger`).where('registrationId', '==', f5).get()).docs
+      .map((d) => d.data()).sort((a, b) => b.amount - a.amount);
+    expect(ledger).toEqual([
+      expect.objectContaining({kind: 'payment', method: 'check', reference: '1043', amount: 30000, by: 'treasurer'}),
+      expect.objectContaining({kind: 'payment', method: 'cash', reference: 'Desk receipt 7', amount: 15000}),
+    ]);
+    // A check needs its number.
+    await expect(treasurer(recordPayment, {registrationId: f5, amount: 100, method: 'check'}))
+      .rejects.toMatchObject({details: {reason: 'invalid', problems: ['reference']}});
+    // People and group carry the status only, never an amount.
+    const reg = (await db().doc(`events/${E}/registrations/${f5}`).get()).data()!;
+    const group = (await db().doc(`events/${E}/groups/${reg.groupId}`).get()).data()!;
+    expect([reg.paymentStatus, group.paymentStatus]).toEqual(['paid', 'paid']);
+    expect(JSON.stringify(group)).not.toMatch(/45000|30000/);
+  });
+
+  test('C-08 a new price per adult leaves stored fees and paid families alone until Finance applies it to chosen groups', async () => {
+    const f4 = await registerId('f4', [aged('Savita', 74)]);
+    const f11 = await registerId('f11', [aged('Kavita', 38), aged('Ishan', 13), aged('Mira', 7)]);
+    await treasurer(recordPayment, {registrationId: f4, amount: 15000, method: 'cash'});
+    await db().doc(`events/${E}`).update({'settings.money.prices.byCategory': {adult: 17500, child: 0}});
+
+    // Nothing is re-billed by the price change itself.
+    expect([(await moneyOf(f4)).fee.total, (await moneyOf(f11)).fee.total]).toEqual([15000, 15000]);
+    expect(await tally()).toEqual(expect.objectContaining({billed: 30000, paid: 15000, outstanding: 15000}));
+    expect((await moneyOf(f4)).status).toBe('paid');
+
+    // Finance chooses F11 only; paid F4 keeps its fee.
+    expect(await treasurer(applyNewPrices, {registrationIds: [f11]})).toEqual({changed: 1, refused: {}});
+    expect([(await moneyOf(f4)).fee.total, (await moneyOf(f11)).fee.total]).toEqual([15000, 17500]);
+    expect(await tally()).toEqual(expect.objectContaining({billed: 32500, outstanding: 17500}));
+  });
+
+  test('C-11 one person cancels, the family stays, and its places and fee recalculate', async () => {
+    const f3 = await registerId('f3', [
+      aged('Kunal', 44), aged('Meera', 41), aged('Ramesh', 72), aged('Kamla', 70), aged('Asha', 8),
+    ]);
+    expect((await moneyOf(f3)).fee.total).toBe(60000);
+    await treasurer(recordPayment, {registrationId: f3, amount: 60000, method: 'check', reference: '2210'});
+    const places = async () => (await db().doc(`events/${E}/registrationTally/current`).get()).data()!.placesUsed;
+    expect(await places()).toBe(5);
+
+    // Ramesh can't come: the family sends its registration without him.
+    const people = (await db().collection(`events/${E}/participants`).where('registrationId', '==', f3).get()).docs
+      .filter((d) => d.data().name !== 'Ramesh')
+      .map((d) => ({id: d.id, name: d.data().name, birthDate: d.data().isChild ? '2019-01-01' : '1980-01-01', answers: {}}));
+    await ftest.wrap(updateRegistration)({
+      auth: {uid: 'f3', token: {email: 'f3@example.com'}},
+      data: {slug: SLUG, groupName: 'f3', contact: {email: 'f3@example.com'}, groupAnswers: {}, people},
+    });
+
+    expect((await db().doc(`events/${E}/registrations/${f3}`).get()).data()!.status).toBe('submitted');
+    expect(await places()).toBe(4);
+    // $450 now, $600 paid: Refund due shows, and nothing is refunded on its own.
+    expect(await moneyOf(f3)).toEqual(expect.objectContaining({paid: 60000, refundDue: 15000, status: 'paid'}));
+    expect((await moneyOf(f3)).fee.total).toBe(45000);
+    expect((await moneyOf(f3)).refunded ?? 0).toBe(0);
+    expect(await tally()).toEqual(expect.objectContaining({billed: 45000, refundDue: 15000}));
   });
 });

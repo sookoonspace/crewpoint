@@ -184,6 +184,6 @@ describe('the committee', () => {
     // A group added by hand has no registration.
     await db().doc(`events/${E}/groups/hand`).set({name: 'By hand'});
     expect(await ftest.wrap(getGroupRegistration)({auth: {uid: 'owner'}, data: {eventId: E, groupId: 'hand'}}))
-      .toEqual({registration: null});
+      .toEqual({registration: null, money: null});
   });
 });

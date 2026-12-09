@@ -90,10 +90,60 @@ export function feeToStore({prices, priced, people, money, now}: {
 }): StoredFee | null {
   const stored = storedFeeOf(money);
   if (!priced && !stored) return null;
-  const adjustments: FeeAdjustment[] = Array.isArray(money?.adjustments) ?
+  return repriceGroup({prices, people, stored, now, adjustments: adjustmentsOf(money), noFee: money?.noFee === true});
+}
+
+/** Finance's adjustments kept on a money document (#327). */
+export function adjustmentsOf(money: FirebaseFirestore.DocumentData | undefined): FeeAdjustment[] {
+  return Array.isArray(money?.adjustments) ?
     money!.adjustments
       .filter((a: {amount?: unknown}) => typeof a?.amount === "number")
       .map((a: {amount: number; reason?: unknown}) => ({amount: a.amount, reason: String(a.reason ?? "")})) :
     [];
-  return repriceGroup({prices, people, stored, now, adjustments, noFee: money?.noFee === true});
+}
+
+/**
+ * A stored fee with Finance's adjustments and No fee applied again, its
+ * lines, add-ons and rules unchanged (Req 10, #327).
+ */
+export function withFinance(stored: StoredFee, adjustments: FeeAdjustment[], noFee: boolean): StoredFee {
+  const fee = feeFrom({
+    lines: stored.lines, groupPrice: stored.groupPrice, groupCap: stored.rules.groupCap,
+    addOns: stored.addOns, adjustments, noFee,
+  });
+  return {...fee, pricedAt: stored.pricedAt, rules: stored.rules};
+}
+
+/**
+ * "Apply new prices" (Req 9, #327): the group priced by today's rules, each
+ * person on their own pricing date (new people today), with today's group
+ * price, cap and add-ons, keeping Finance's adjustments and No fee.
+ */
+export function feeAtNewPrices({prices, people, stored, now, adjustments, noFee}: {
+  prices: MoneyPrices;
+  people: FeePerson[];
+  stored: StoredFee | null;
+  now: number;
+  adjustments: FeeAdjustment[];
+  noFee: boolean;
+}): StoredFee {
+  const pricedOn = new Map((stored?.lines ?? []).map((l) => [l.personId, l.pricedOn]));
+  const fee = priceGroup({
+    prices, adjustments, noFee,
+    people: people.map((p) => ({...p, pricedOn: pricedOn.get(p.id) ?? now})),
+  });
+  // Lines already stored keep their order, so an unchanged fee compares equal.
+  const order = new Map((stored?.lines ?? []).map((l, i) => [l.personId, i]));
+  fee.lines.sort((x, y) => (order.get(x.personId) ?? Infinity) - (order.get(y.personId) ?? Infinity));
+  return {...fee, pricedAt: now, rules: {perGroup: prices.perGroup, groupCap: prices.groupCap}};
+}
+
+/** The same fee, ignoring when it was worked out (Firestore reorders map keys). */
+export function sameFee(a: StoredFee | null, b: StoredFee): boolean {
+  if (!a) return false;
+  const strip = ({pricedAt: _pricedAt, ...rest}: StoredFee) => rest;
+  const sorted = (v: unknown): string => JSON.stringify(v, (_, x) =>
+    x && typeof x === "object" && !Array.isArray(x) ?
+      Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x);
+  return sorted(strip(a)) === sorted(strip(b));
 }

@@ -1,5 +1,6 @@
 import {onCall, HttpsError, CallableRequest} from "firebase-functions/v2/https";
 import {feeToStore, moneyDoc} from "../money/fees";
+import {mirrorOf, writeMoney} from "../money/record";
 import {ADDED} from "../money/groupFees";
 import {moneyOf} from "../money/moneyOf";
 import {hasPrices} from "../money/settings";
@@ -261,7 +262,16 @@ export async function submitCompletion(
         })),
       ],
     });
-    if (fee) tx.set(moneyDoc(regRef), {fee, updatedAt: now}, {merge: true});
+    if (fee) {
+      writeMoney(tx, {
+        eventRef, regRef, registrationStatus: decision.status, registrationPaymentStatus: completion.paymentStatus ?? null,
+        money: moneySnap.exists ? moneySnap.data() : undefined, group: mirrorOf(group),
+        people: [
+          ...personRefs.map((ref) => ({ref, paymentStatus: known.get(ref.id)?.data().paymentStatus ?? null})),
+          ...others.map(mirrorOf),
+        ],
+      }, {fee});
+    }
     tx.set(tallyRef, {
       placesUsed: decision.placesUsed,
       nextWaitlist: waitlistPosition === null ? nextWaitlist : nextWaitlist + 1,

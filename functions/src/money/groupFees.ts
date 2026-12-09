@@ -17,8 +17,9 @@
 import {onDocumentUpdated, onDocumentWritten} from "firebase-functions/v2/firestore";
 import {FieldValue, Firestore, getFirestore} from "firebase-admin/firestore";
 import {clock} from "../utils/clock";
-import {feeToStore, moneyDoc, storedFeeOf, StoredFee} from "./fees";
+import {FeePerson, feeToStore, moneyDoc, sameFee, storedFeeOf} from "./fees";
 import {moneyOf} from "./moneyOf";
+import {mirrorOf, writeMoney} from "./record";
 import {hasPrices} from "./settings";
 
 /** The kind and status of a quiet registration for a group added by hand. */
@@ -27,15 +28,16 @@ export const ADDED = "added";
 /** The ID of a group's quiet registration. */
 export const addedRegistrationId = (groupId: string) => `added_${groupId}`;
 
-/** The same fee, ignoring when it was worked out. */
-function sameFee(a: StoredFee | null, b: StoredFee): boolean {
-  if (!a) return false;
-  const strip = ({pricedAt: _pricedAt, ...rest}: StoredFee) => rest;
-  // Firestore hands maps back with their keys in its own order.
-  const sorted = (v: unknown): string => JSON.stringify(v, (_, x) =>
-    x && typeof x === "object" && !Array.isArray(x) ?
-      Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x);
-  return sorted(strip(a)) === sorted(strip(b));
+/** A group's active people as priced, in a stable order. */
+export function feePeopleOf(docs: FirebaseFirestore.QueryDocumentSnapshot[]): FeePerson[] {
+  return docs
+    .filter((d) => d.data().status !== "cancelled")
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .map((d) => ({
+      id: d.id,
+      categoryId: typeof d.data().categoryId === "string" ? d.data().categoryId : null,
+      addOns: Array.isArray(d.data().signUps) ? d.data().signUps.map(String) : [],
+    }));
 }
 
 export type PriceOutcome = "priced" | "unchanged" | "skipped";
@@ -82,13 +84,7 @@ export async function priceGroupNow(
     const moneySnap = await tx.get(moneyDoc(regRef));
     const fee = feeToStore({
       prices: money.prices, priced: true, money: moneySnap.data(), now,
-      people: active
-        .sort((a, b) => a.id.localeCompare(b.id))
-        .map((d) => ({
-          id: d.id,
-          categoryId: typeof d.data().categoryId === "string" ? d.data().categoryId : null,
-          addOns: Array.isArray(d.data().signUps) ? d.data().signUps.map(String) : [],
-        })),
+      people: feePeopleOf(active),
     })!;
     // Lines already stored keep their order, so a repeat changes nothing.
     const storedOrder = new Map((storedFeeOf(moneySnap.data())?.lines ?? []).map((l, i) => [l.personId, i]));
@@ -104,7 +100,12 @@ export async function priceGroupNow(
     } else if (registration.data().status === ADDED) {
       tx.update(regRef, {size: active.length, updatedAt: stamp});
     }
-    tx.set(moneyDoc(regRef), {fee, updatedAt: stamp}, {merge: true});
+    writeMoney(tx, {
+      eventRef, regRef, registrationStatus: registration?.data().status ?? ADDED,
+      registrationPaymentStatus: registration?.data().paymentStatus ?? null,
+      money: moneySnap.exists ? moneySnap.data() : undefined, group: mirrorOf(group),
+      people: people.docs.map(mirrorOf),
+    }, {fee});
     return "priced";
   });
 }
