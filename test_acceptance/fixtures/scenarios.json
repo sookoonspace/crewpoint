@@ -219,9 +219,9 @@
  {
   "id": "C-03",
   "title": "Zelle: family marks \"sent by Zelle\" → status **pending**; finance confirms → **paid** + receipt; totals before/after match §4.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PARTIAL",
+  "gap": "Built in #328: the family reports Zelle on My registration, it stays Pending (shown apart, never paid, reminders paused), Finance confirms it as a ledger payment and the group is Paid, with the event's totals moving from pending to paid. The receipt arrives with #332.",
+  "tested": true
  },
  {
   "id": "C-04",
@@ -296,16 +296,16 @@
  {
   "id": "C-14",
   "title": "Zelle never arrives: finance rejects the pending report → the family is told and returns to unpaid.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #328: Finance rejects the pending report with a reason; the contact is emailed paymentReportRejected in their language and the group returns to unpaid.",
+  "tested": true
  },
  {
   "id": "C-15",
   "title": "Zelle amount differs from the fee → finance records the actual amount; the balance shows the difference.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #328: Finance confirms the amount actually received ($400 of a $450 fee); the balance shows the $50 difference.",
+  "tested": true
  },
  {
   "id": "C-16",
@@ -1440,5 +1440,12 @@
   "status": "PLATFORM",
   "gap": "Platform requirement for Stage 3 (scheduled messages and email).",
   "tested": false
+ },
+ {
+  "id": "GAP-WED-15",
+  "title": "No Zelle deep link: families copy the Zelle and check details instead of opening a bank app.",
+  "status": "PASS",
+  "gap": "Built in #328: My registration shows the Zelle address and name and the check payee and address with Copy buttons and no bank link, and \"I paid by Zelle\" reports it as Pending.",
+  "tested": true
  }
 ]

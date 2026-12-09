@@ -1,8 +1,8 @@
 # Derod Gaam Convention 2027: Test Report (v4)
 
-**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Dec 9, 2026, at the end of Stage 1, on `main` at `4f18dc4` · **First run:** Nov 3, 2026
+**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Dec 9, 2026, at the end of Stage 1, on `main` at `57b7f7f` · **First run:** Nov 3, 2026
 
-**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 53 pass, 20 are partial, 0 fails, 52 are not built, 77 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
+**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 55 pass, 21 are partial, 0 fails, 52 are not built, 74 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
 
 **What Stage 1 changed for this event:**
 
@@ -21,7 +21,7 @@
 
 **How far to trust this:**
 
-- 126 acceptance tests ran against the real app and backend code: 116 passed and 10 failed. A failure is a planned gap for a later stage unless the scenario is on the finished list, which CI protects.
+- 130 acceptance tests ran against the real app and backend code: 120 passed and 10 failed. A failure is a planned gap for a later stage unless the scenario is on the finished list, which CI protects.
 - The tests run on emulators with mocked push, and no message was sent. Live checks were made on dev, with throwaway data: the Stage 1 rollout, Google and Apple sign-in and linking (L-01, L-02), crash reporting on iOS, Android and web (O-02), both alert emails reaching both inboxes (O-01, O-02), and a restore (O-03).
 - Timings come from a Mac and local emulators ([load baselines](load-baselines.md)). Expect phones to be slower, and real delivery times are unmeasured.
 - NOT BUILT comes from reading and searching the code. Those scenarios are registered as skipped tests, with the reason.
@@ -53,7 +53,7 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | A: Event setup | 4 | · | · | 2 | · | · | · | 6 |
 | L: Login | 7 | · | · | · | · | · | · | 7 |
 | B: Registration | 11 | 4 | · | 1 | · | · | · | 16 |
-| C: Fees and payments | 3 | 1 | · | · | 16 | · | · | 20 |
+| C: Fees and payments | 5 | 2 | · | · | 13 | · | · | 20 |
 | D: Sponsorships | · | · | · | · | 16 | · | · | 16 |
 | BG: Budget and sponsorship list | · | · | · | · | 7 | · | 1 | 8 |
 | H: Committee | 5 | · | · | 2 | · | · | · | 7 |
@@ -71,7 +71,7 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | O: Operations | 3 | · | · | 3 | · | 2 | · | 8 |
 | U: Accessibility | · | 4 | · | · | · | 1 | · | 5 |
 | N: Notifications | 3 | 7 | · | 8 | 14 | · | · | 32 |
-| **Total** | **53** | **20** | **0** | **52** | **77** | **3** | **1** | **206** |
+| **Total** | **55** | **21** | **0** | **52** | **74** | **3** | **1** | **206** |
 
 ### 2.1 Cost (S-08)
 
@@ -112,7 +112,7 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | B-16 | Cancelled F8 is excluded from every count, list, drawing and reminder. | PARTIAL | `B-16` tests (1 pass) | Built in #242 and #249: a cancelled registration is kept with its reason and left out of Counts, sessions, the waitlist, the waiver and closing reminders and the roster export; the Registration summary shows it as cancelled, and People lists it only tagged Cancelled for the committee, with a filter for it. Drawings are a later stage. | Stage 2 | P0 |
 | C-01 | $150-per-adult rule for every family matches §4 (F4 and F11 $150, F5 $450, Neel/Rohan… | PASS | `C-01` tests (1 pass) | Built in #326: the server prices every group by the pure pricing rules (category prices by age on the event's first day, children free) and stores the fee on the registration; F3 $600 with Neel (17 on the first day) a kid, F4 $150, F5 $450 with Rohan (18) an adult, F11 $150. | · | P0 |
 | C-02 | Card payment in app (sandbox) → paid + receipt. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
-| C-03 | Zelle: family marks "sent by Zelle" → status **pending**; finance confirms → **paid**… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
+| C-03 | Zelle: family marks "sent by Zelle" → status **pending**; finance confirms → **paid**… | PARTIAL | `C-03` tests (1 pass) | Built in #328: the family reports Zelle on My registration, it stays Pending (shown apart, never paid, reminders paused), Finance confirms it as a ledger payment and the group is Paid, with the event's totals moving from pending to paid. The receipt arrives with #332. | Stage 2 | P0 |
 | C-04 | Check (#1043) and cash recorded by finance with method and reference. | PASS | `C-04` tests (1 pass) | Built in #327: Finance's recordPayment records cash and checks (a check's number required) with method and reference in the append-only ledger, splits fee first, and updates the group's balance and payment status; F5's check #1043 and cash. | · | P0 |
 | C-05 | Pay at check-in: F6 shows "$300 due at check-in"; a volunteer at the desk records… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P2 |
 | C-06 | F8 cancels after paying → $300 refund (sandbox) or credit; removed from all counts and… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
@@ -123,8 +123,8 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | C-11 | Partial cancellation: one person cancels, the family stays, counts and fee recalculate. | PASS | `C-11` tests (1 pass) | Built in #326 and #327: removing one person from a registration frees their place and reprices the group, keeping the others' stored lines; the family stays registered, and when it had paid more than the new fee Refund due shows, with nothing refunded on its own. | · | P1 |
 | C-12 | No-show: a family never checks in; pay-at-check-in F6 would stay owing $300 and is… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
 | C-13 | Refund window: the cancellation deadline and refund percentage are settings `[OWNER… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
-| C-14 | Zelle never arrives: finance rejects the pending report → the family is told and… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
-| C-15 | Zelle amount differs from the fee → finance records the actual amount; the balance… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
+| C-14 | Zelle never arrives: finance rejects the pending report → the family is told and… | PASS | `C-14` tests (1 pass) | Built in #328: Finance rejects the pending report with a reason; the contact is emailed paymentReportRejected in their language and the group returns to unpaid. | · | P1 |
+| C-15 | Zelle amount differs from the fee → finance records the actual amount; the balance… | PASS | `C-15` tests (1 pass) | Built in #328: Finance confirms the amount actually received ($400 of a $450 fee); the balance shows the $50 difference. | · | P1 |
 | C-16 | Partial payment: F3 pays $300 of $600 → balance $300; reminders use the new balance. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
 | C-17 | Failed card: the family stays unpaid and is told why; no receipt. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
 | C-18 | Double submit or retried webhook → one charge and one receipt. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
@@ -287,6 +287,14 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | N-30 | Raffle purchase receipt | PLATFORM | · | Platform requirement for Stage 3 (scheduled messages and email). | Stage 3 | P2 |
 | N-31 | Drawing starting soon | PLATFORM | · | Platform requirement for Stage 3 (scheduled messages and email). | Stage 3 | P2 |
 | N-32 | Raffle winner / unclaimed / redraw | PLATFORM | · | Platform requirement for Stage 3 (scheduled messages and email). | Stage 3 | P2 |
+
+### 3.1 Gaps from the testers' guide
+
+Tracked here because a spec asked for it; not counted in the totals above.
+
+| ID | Gap | Status | Evidence | Note |
+|---|---|---|---|---|
+| GAP-WED-15 | No Zelle deep link: families copy the Zelle and check details instead of opening a bank app. | PASS | `GAP-WED-15` tests (1 pass) | Built in #328: My registration shows the Zelle address and name and the check payee and address with Copy buttons and no bank link, and "I paid by Zelle" reports it as Pending. |
 
 ## 4. Priorities by the real calendar
 

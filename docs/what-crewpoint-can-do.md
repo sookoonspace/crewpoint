@@ -214,7 +214,7 @@ Families register through a public link, or answer a personal RSVP link, and org
 
 ## Fees and payments
 
-Stage 2B (money) is being built. Organizers can set up how their event charges, and Finance records cash and checks; groups cannot pay through CrewPoint yet.
+Stage 2B (money) is being built. Organizers can set up how their event charges, Finance records cash and checks, and groups report Zelle and checks they've sent; groups cannot pay by card through CrewPoint yet.
 
 - **Fees and payments** in Event settings, which Finance also reaches from the event's page: a price per person by age band, a price for anyone without an age band, a price per group, a cap per group, dated price tiers such as early-bird, and paid add-ons per session.
 - **Ways to pay:** card (with Apple Pay and Google Pay, offered once the event's Stripe account is connected), Zelle, check, cash ("Pay cash at check-in") and pay at check-in. Templates turn sensible ones on: Convention offers card, Zelle, check and pay at check-in; Cricket and Golf offer card, Zelle and check. Templates never set prices.
@@ -223,11 +223,13 @@ Stage 2B (money) is being built. Organizers can set up how their event charges, 
 - **Families:** the event page shows a short price summary in English or Gujarati (for example "Child (up to 17) free, $150 per Adult (18+); Early-bird until Mar 1: $125 per Adult (18+)") and lists the ways to pay once prices are set; it never shows who has paid.
 - **Fees on every registration:** the registration form shows "Fee so far" for each person as they are added, by age band on the event's first day, and Review shows the fee the server works out, which counts. The server stores each group's fee when it registers, edits or completes its registration, and for groups added by hand, imported or added at the door. Someone added later is priced at that day's prices; someone removed takes their line away; later price changes never change a stored fee. Personal RSVP links stay free.
 - **Finance records money:** on a group's registration page, Finance sees the group's money: its payment status (Unpaid, Payment pending, Partly paid, Paid, Refunded, Disputed or No fee, each with its own icon and colour), what was paid, what's left to pay, the fee person by person, and every payment and change with who made it and when. Finance can record cash or a check (a check needs its number), adjust the fee up or down with a reason, mark a group "No fee" (it owes nothing and gets no reminders) or charge it again, and apply new prices to a group after prices change. Tapping twice, or trying again after a dropped connection, never records a payment twice.
+- **Groups report Zelle and checks:** My registration has a Payments section: the fee person by person (for example "Amit (Adult) $150 · Riya (Child) $0"), any donation and the total, the balance due in large type with its status, each payment with its method, date and status (Paid, Pending, or Rejected with the reason), refunds, and the refund policy in one line. Where the event takes them, it shows the Zelle address and name and the check payee and mailing address, each with a Copy button (no bank app is opened), and "I paid by Zelle" (amount, date and the sender's name if they like) and "I'm mailing a check" (amount, date and check number). A report shows as Pending, is never counted as paid, and pauses payment reminders. The forms refuse $0, more than 10 times what's due and a future date, and need a connection.
+- **Finance confirms or rejects reports:** on the group's registration page, reported payments wait with Confirm and Reject. Confirm records the amount actually received, which may differ from what was reported, and how much of it goes to the donation. Reject takes a reason; the group's contact is emailed it in their language and the group is unpaid again.
 - **Overpaid:** when a group has paid more than its fee (for example after someone drops out), "Refund due" shows the amount. Nothing is refunded on its own; Finance decides.
 - **Price changes:** changing prices never changes what a group already owes. Finance chooses which groups get the new prices, and each person keeps the date they were first priced on.
 - **Who sees money:** only people who can read money (Finance, Admins, Co-owners and the Owner) see amounts. The Registration summary shows them a line such as "$2,550 billed · $1,650 paid · $300 pending · $600 outstanding". People shows each person's payment status with a Payment filter for them only. The registration desk sees registrations but never amounts; Finance sees no registration actions. Money records are kept permanently and are never changed, only added to.
 - **Currency:** an event's currency locks once it has prices or any money. Fees and payments is offered in US, Canadian and Australian dollars, euros, pounds and rupees.
-- **Next:** Zelle and check reports from families, card payments, donations, receipts, refunds and the full Money screen (today a placeholder).
+- **Next:** card payments, donations, receipts, refunds and the full Money screen (today a placeholder).
 
 ## Gujarati
 
@@ -239,7 +241,7 @@ The whole registration path works in Gujarati, from the event page to "My regist
 - **Font:** the Gujarati font downloads only for people who choose Gujarati, so English users load less.
 - **Still English:** the first page that appears before the app loads, link previews, and PDF exports.
 - **Gujarati PDFs on the server (first step for 2B):** the server can now turn a page into a PDF with Gujarati letters joined correctly (ક્ષ, શ્ર, દેરોદ). It is a test on dev that makes a sample receipt in English and in Gujarati and a sample finance report; payment receipts and finance reports will use it. The owner checked the Gujarati sample on a phone on Dec 8, 2026. The app's own PDF exports stay as they are until Stage 3.
-- **Review pending:** a native speaker's review of all 996 Gujarati items is the next release step.
+- **Review pending:** a native speaker's review of all 1,128 Gujarati items is the next release step.
 
 ## Offline, speed, safety and upkeep
 
@@ -260,7 +262,7 @@ Registration is built but not released: it waits on the checks below. The later 
 
 **Release checks still open for registration**
 
-- [ ] A native speaker reviews all 996 Gujarati items
+- [ ] A native speaker reviews all 1,128 Gujarati items
 - [ ] Sign-in codes reach a Canadian and a UK phone number
 - [ ] Sign-in links work on an iPhone, with and without the app (needs a macOS and Xcode update first)
 - [ ] The event page and sign-in work on a real Android phone (a blank screen was seen on an emulator)
@@ -290,6 +292,7 @@ Each feature or fix adds a line here, newest first.
 
 | Date | Change | Area |
 | --- | --- | --- |
+| Dec 9, 2026 | Groups see their fee, payments and balance on My registration and report Zelle or a mailed check; Finance confirms the amount received or rejects with a reason, which emails the group | Money |
 | Dec 9, 2026 | Finance records cash and checks, adjusts fees, marks No fee and applies new prices; payment status on People and each group's registration page; the money line on the Registration summary | Money |
 | Dec 8, 2026 | Fees on every registration: price summary on the event page, "Fee so far" on the form, the server's fee on Review, and fees for groups added by hand or imported | Money |
 | Dec 8, 2026 | Fees and payments settings: prices, ways to pay, paying rules, donation box, refund policy and receipt details; the event page lists ways to pay | Money |

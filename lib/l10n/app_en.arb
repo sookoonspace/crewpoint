@@ -4528,5 +4528,276 @@
   "committeeLogNewPricesApplied": "New prices applied",
   "@committeeLogNewPricesApplied": {
     "description": "Log entry."
+  },
+  "moneyPaymentsHeading": "Payments",
+  "@moneyPaymentsHeading": {
+    "description": "My registration's money section."
+  },
+  "moneyFeeLine": "{name} ({category}) {amount}",
+  "@moneyFeeLine": {
+    "description": "One person's fee.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyFeeLineNoCategory": "{name} {amount}",
+  "@moneyFeeLineNoCategory": {
+    "description": "One person's fee, no age group.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyFeeOther": "Other charges and changes",
+  "@moneyFeeOther": {
+    "description": "Group price, add-ons and adjustments together."
+  },
+  "moneyTotal": "Total",
+  "@moneyTotal": {
+    "description": "The fee with the donation."
+  },
+  "moneyBalanceDue": "Balance due",
+  "@moneyBalanceDue": {
+    "description": "Large figure on My registration."
+  },
+  "moneyNothingDue": "Nothing to pay",
+  "@moneyNothingDue": {
+    "description": "When the balance is paid."
+  },
+  "moneyPaymentLine": "{method} · {date}",
+  "@moneyPaymentLine": {
+    "description": "A payment's method and date.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyReportRejected": "Rejected",
+  "@moneyReportRejected": {
+    "description": "A report Finance rejected."
+  },
+  "moneyRejectedReason": "Reason: {reason}",
+  "@moneyRejectedReason": {
+    "description": "Why a report was rejected.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyNoPayments": "No payments yet",
+  "@moneyNoPayments": {
+    "description": "Empty payments list."
+  },
+  "moneyPaidZelle": "I paid by Zelle",
+  "@moneyPaidZelle": {
+    "description": "Button and sheet title."
+  },
+  "moneyMailingCheck": "I'm mailing a check",
+  "@moneyMailingCheck": {
+    "description": "Button and sheet title."
+  },
+  "moneyPayZelleHeading": "Pay by Zelle",
+  "@moneyPayZelleHeading": {
+    "description": "Zelle details."
+  },
+  "moneyPayZelleHelp": "Send it from your bank's app to:",
+  "@moneyPayZelleHelp": {
+    "description": "Above the Zelle details."
+  },
+  "moneyPayCheckHeading": "Pay by check",
+  "@moneyPayCheckHeading": {
+    "description": "Check details."
+  },
+  "moneyPayCheckHelp": "Make the check out to {payee} and mail it to:",
+  "@moneyPayCheckHelp": {
+    "description": "Above the mailing address.",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyCopy": "Copy",
+  "@moneyCopy": {
+    "description": "Copies a payment detail."
+  },
+  "moneyCopied": "Copied",
+  "@moneyCopied": {
+    "description": "After copying."
+  },
+  "moneyRefundPolicy": "Refunds: {steps}",
+  "@moneyRefundPolicy": {
+    "description": "The refund policy in one line.",
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundStep": "{percent}% until {date}",
+  "@moneyRefundStep": {
+    "description": "One step of the refund policy.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundAfter": "{percent}% after that",
+  "@moneyRefundAfter": {
+    "description": "After the last date.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyReportAmount": "Amount sent",
+  "@moneyReportAmount": {
+    "description": "Report sheet field."
+  },
+  "moneyReportDate": "Date sent",
+  "@moneyReportDate": {
+    "description": "Report sheet field."
+  },
+  "moneyReportSender": "Sender's name (optional)",
+  "@moneyReportSender": {
+    "description": "Zelle sheet field."
+  },
+  "moneyReportSenderHelp": "As your bank shows it, so it can be matched.",
+  "@moneyReportSenderHelp": {
+    "description": "Under the sender field."
+  },
+  "moneyReportSend": "Send",
+  "@moneyReportSend": {
+    "description": "Sends a report."
+  },
+  "moneyReportSent": "Thanks. It shows as Pending until it's confirmed.",
+  "@moneyReportSent": {
+    "description": "After reporting."
+  },
+  "moneyReportTooMuch": "That's more than 10 times what's due. Check the amount.",
+  "@moneyReportTooMuch": {
+    "description": "Amount too large."
+  },
+  "moneyReportFutureDate": "Choose today or an earlier date.",
+  "@moneyReportFutureDate": {
+    "description": "Date in the future."
+  },
+  "moneyReportOffline": "You're offline. Reporting a payment needs a connection.",
+  "@moneyReportOffline": {
+    "description": "Offline."
+  },
+  "moneyReportWaiting": "Waiting to be confirmed",
+  "@moneyReportWaiting": {
+    "description": "Under a pending report."
+  },
+  "moneyReportsHeading": "Reported payments",
+  "@moneyReportsHeading": {
+    "description": "Finance's pending reports."
+  },
+  "moneyReportLine": "{method} {amount} · sent {date}",
+  "@moneyReportLine": {
+    "description": "A pending report for Finance.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyReportFrom": "From {name}",
+  "@moneyReportFrom": {
+    "description": "The Zelle sender's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyConfirm": "Confirm",
+  "@moneyConfirm": {
+    "description": "Confirms a report."
+  },
+  "moneyReject": "Reject",
+  "@moneyReject": {
+    "description": "Rejects a report."
+  },
+  "moneyConfirmTitle": "Confirm payment",
+  "@moneyConfirmTitle": {
+    "description": "Confirm sheet title."
+  },
+  "moneyConfirmHelp": "Enter the amount actually received.",
+  "@moneyConfirmHelp": {
+    "description": "Confirm sheet help."
+  },
+  "moneyReceived": "Amount received",
+  "@moneyReceived": {
+    "description": "Confirm sheet field."
+  },
+  "moneyToDonation": "Of which toward the donation",
+  "@moneyToDonation": {
+    "description": "Confirm sheet field."
+  },
+  "moneyToDonationHelp": "Leave empty to pay the fee first.",
+  "@moneyToDonationHelp": {
+    "description": "Under the donation field."
+  },
+  "moneyDonationTooMuch": "Can't be more than the amount received.",
+  "@moneyDonationTooMuch": {
+    "description": "Donation part too large."
+  },
+  "moneyConfirmed": "Payment confirmed",
+  "@moneyConfirmed": {
+    "description": "After confirming."
+  },
+  "moneyRejectTitle": "Reject this report?",
+  "@moneyRejectTitle": {
+    "description": "Reject sheet title."
+  },
+  "moneyRejectHelp": "The contact is emailed the reason.",
+  "@moneyRejectHelp": {
+    "description": "Reject sheet help."
+  },
+  "moneyRejected": "Report rejected",
+  "@moneyRejected": {
+    "description": "After rejecting."
+  },
+  "committeeLogPaymentReported": "Payment reported",
+  "@committeeLogPaymentReported": {
+    "description": "Log entry."
+  },
+  "committeeLogPaymentReportConfirmed": "Reported payment confirmed",
+  "@committeeLogPaymentReportConfirmed": {
+    "description": "Log entry."
+  },
+  "committeeLogPaymentReportRejected": "Reported payment rejected",
+  "@committeeLogPaymentReportRejected": {
+    "description": "Log entry."
   }
 }

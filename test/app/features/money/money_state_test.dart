@@ -57,7 +57,10 @@ void main() {
         expect(state.outstanding, e['outstanding']);
         expect(state.refundDue, e['refundDue']);
         expect(state.status.name, e['status']);
-        expect(owesReminder(state, atCheckIn: b('atCheckIn')), e['remind']);
+        expect(
+          owesReminder(state, atCheckIn: b('atCheckIn'), pending: n('pending')),
+          e['remind'],
+        );
       });
     }
   });

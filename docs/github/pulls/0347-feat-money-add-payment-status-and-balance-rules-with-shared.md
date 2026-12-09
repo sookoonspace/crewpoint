@@ -1,7 +1,9 @@
 # Pull request #347: feat(money): add payment status and balance rules with shared cases
 
-- **State:** open
+- **State:** merged
 - **Opened:** 2026-12-09 by sookoonspace
+- **Closed:** 2026-12-09
+- **Merged:** 2026-12-09
 - **Branch:** `feat/money-state-rules`
 - **Labels:** enhancement
 - **Link:** https://github.com/sookoonspace/crewpoint/pull/347

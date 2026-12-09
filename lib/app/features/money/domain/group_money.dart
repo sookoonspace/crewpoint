@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:crewpoint_app/app/features/money/domain/my_money.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_state.dart';
 
 /// A group's money as Finance sees it on the registration page (Spec #321
@@ -145,6 +146,7 @@ class GroupMoney {
     this.refundDue = 0,
     this.history = const [],
     this.atNewPrices,
+    this.reports = const [],
   });
 
   static GroupMoney? tryParse(Object? raw) {
@@ -219,6 +221,10 @@ class GroupMoney {
             ),
       ],
       atNewPrices: (raw['atNewPrices'] as num?)?.toInt(),
+      reports: [
+        for (final r in (raw['reports'] as List?) ?? const [])
+          ?PaymentReport.tryParse(r),
+      ],
     );
   }
 
@@ -255,6 +261,9 @@ class GroupMoney {
   /// What "Apply new prices" would make the fee; null when it would not
   /// change.
   final int? atNewPrices;
+
+  /// Zelle and check reports waiting for Finance (#328).
+  final List<PaymentReport> reports;
 
   /// The fee before Finance's adjustments and No fee.
   int get priced =>

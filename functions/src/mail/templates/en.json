@@ -60,5 +60,10 @@
     "text": "Hello,\n\nWe haven't had your answer yet for {{eventTitle}} on {{date}}.\n\nPlease let us know who's coming, with no account needed:\n\n{{link}}\n\nPlease answer {{closes}}.\n\nCrewPoint",
     "push": "Please answer for {{eventTitle}} on {{date}}.",
     "button": "Answer the invitation"
+  },
+  "paymentReportRejected": {
+    "subject": "We couldn't confirm your payment for {{eventTitle}}",
+    "text": "Hello,\n\nThe payment you reported for your {{word.registration.one.lower}} at {{eventTitle}} couldn't be confirmed, so it is no longer counted.\n\nThe reason given: {{reason}}\n\nPlease check your bank, then report it again or pay another way:\n\n{{link}}\n\nCrewPoint",
+    "push": "We couldn't confirm your payment for {{eventTitle}}."
   }
 }

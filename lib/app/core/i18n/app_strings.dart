@@ -6348,6 +6348,9 @@ class CommitteeStrings {
     'noFeeSet' => _l.committeeLogNoFeeSet,
     'noFeeCleared' => _l.committeeLogNoFeeCleared,
     'newPricesApplied' => _l.committeeLogNewPricesApplied,
+    'paymentReported' => _l.committeeLogPaymentReported,
+    'paymentReportConfirmed' => _l.committeeLogPaymentReportConfirmed,
+    'paymentReportRejected' => _l.committeeLogPaymentReportRejected,
     _ => action,
   };
 }
@@ -6646,6 +6649,60 @@ class MoneyStrings {
   String screenComing(String group) => _l.moneyScreenComing(group);
   String get filter => _l.moneyFilter;
   String get clearFilter => _l.moneyClearFilter;
+
+  // A family's Payments section and Zelle and check reports (#328).
+  String get paymentsHeading => _l.moneyPaymentsHeading;
+  String feeLine(String name, String? category, String amount) =>
+      category == null || category.isEmpty
+      ? _l.moneyFeeLineNoCategory(name, amount)
+      : _l.moneyFeeLine(name, category, amount);
+  String get feeOther => _l.moneyFeeOther;
+  String get total => _l.moneyTotal;
+  String get balanceDue => _l.moneyBalanceDue;
+  String get nothingDue => _l.moneyNothingDue;
+  String paymentLine(String method, String date) =>
+      _l.moneyPaymentLine(method, date);
+  String get reportRejected => _l.moneyReportRejected;
+  String rejectedReason(String reason) => _l.moneyRejectedReason(reason);
+  String get noPayments => _l.moneyNoPayments;
+  String get paidZelle => _l.moneyPaidZelle;
+  String get mailingCheck => _l.moneyMailingCheck;
+  String get payZelleHeading => _l.moneyPayZelleHeading;
+  String get payZelleHelp => _l.moneyPayZelleHelp;
+  String get payCheckHeading => _l.moneyPayCheckHeading;
+  String payCheckHelp(String payee) => _l.moneyPayCheckHelp(payee);
+  String get copy => _l.moneyCopy;
+  String get copied => _l.moneyCopied;
+  String refundPolicy(String steps) => _l.moneyRefundPolicy(steps);
+  String refundStep(String percent, String date) =>
+      _l.moneyRefundStep(percent, date);
+  String refundAfter(String percent) => _l.moneyRefundAfter(percent);
+  String get reportAmount => _l.moneyReportAmount;
+  String get reportDate => _l.moneyReportDate;
+  String get reportSender => _l.moneyReportSender;
+  String get reportSenderHelp => _l.moneyReportSenderHelp;
+  String get reportSend => _l.moneyReportSend;
+  String get reportSent => _l.moneyReportSent;
+  String get reportTooMuch => _l.moneyReportTooMuch;
+  String get reportFutureDate => _l.moneyReportFutureDate;
+  String get reportOffline => _l.moneyReportOffline;
+  String get reportWaiting => _l.moneyReportWaiting;
+  String get reportsHeading => _l.moneyReportsHeading;
+  String reportLine(String method, String amount, String date) =>
+      _l.moneyReportLine(method, amount, date);
+  String reportFrom(String name) => _l.moneyReportFrom(name);
+  String get confirm => _l.moneyConfirm;
+  String get reject => _l.moneyReject;
+  String get confirmTitle => _l.moneyConfirmTitle;
+  String get confirmHelp => _l.moneyConfirmHelp;
+  String get received => _l.moneyReceived;
+  String get toDonation => _l.moneyToDonation;
+  String get toDonationHelp => _l.moneyToDonationHelp;
+  String get donationTooMuch => _l.moneyDonationTooMuch;
+  String get confirmed => _l.moneyConfirmed;
+  String get rejectTitle => _l.moneyRejectTitle;
+  String get rejectHelp => _l.moneyRejectHelp;
+  String get rejected => _l.moneyRejected;
 }
 
 class MoneySettingsStrings {

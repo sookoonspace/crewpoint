@@ -117,8 +117,14 @@ MoneyState moneyState(MoneyFigures f) {
   );
 }
 
-/// Whether unpaid-balance reminders go to this group (Req 10, 23, 41).
-bool owesReminder(MoneyState state, {required bool atCheckIn}) =>
+/// Whether unpaid-balance reminders go to this group (Req 10, 21, 23, 41):
+/// never while paying at check-in or while a report is [pending] (cents).
+bool owesReminder(
+  MoneyState state, {
+  required bool atCheckIn,
+  required int pending,
+}) =>
     !atCheckIn &&
+    pending <= 0 &&
     (state.status == PaymentStatus.unpaid ||
         state.status == PaymentStatus.partlyPaid);

@@ -4,6 +4,7 @@ import 'package:crewpoint_app/app/features/dashboard/data/member_calls.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/expense_access.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/role.dart';
+import 'package:crewpoint_app/app/features/money/domain/my_money.dart';
 import 'package:crewpoint_app/app/features/money/domain/group_money.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_state.dart';
@@ -1273,6 +1274,9 @@ class FakeMemberCalls implements MemberCalls {
     List<FeeAdjustmentView>? adjustments,
     List<MoneyHistoryEntry>? history,
     bool clearNewPrices = false,
+    int? pending,
+    int? donationReceived,
+    List<PaymentReport>? reports,
   }) => GroupMoney(
     registrationId: m.registrationId,
     currency: m.currency,
@@ -1286,15 +1290,16 @@ class FakeMemberCalls implements MemberCalls {
     noFee: noFee ?? m.noFee,
     paid: paid ?? m.paid,
     refunded: m.refunded,
-    pending: m.pending,
+    pending: pending ?? m.pending,
     donationPledged: m.donationPledged,
-    donationReceived: m.donationReceived,
+    donationReceived: donationReceived ?? m.donationReceived,
     balanceDue: balanceDue ?? m.balanceDue,
     amountToPay: amountToPay ?? m.amountToPay,
     outstanding: outstanding ?? m.outstanding,
     refundDue: refundDue ?? m.refundDue,
     history: history ?? m.history,
     atNewPrices: clearNewPrices ? null : m.atNewPrices,
+    reports: reports ?? m.reports,
   );
 
   @override
@@ -1392,6 +1397,109 @@ class FakeMemberCalls implements MemberCalls {
       if (m?.atNewPrices != null) changed++;
     }
     return changed;
+  }
+
+  /// Every Zelle and check report sent (#328), newest last, as sent.
+  final paymentReportsSent = <Map<String, Object?>>[];
+
+  /// A `details.reason` the next [reportPayment] refuses with, then clears.
+  String? reportRefusal;
+
+  @override
+  Future<void> reportPayment({
+    required String slug,
+    required ReportMethod method,
+    required int amount,
+    required String sentOn,
+    String? senderName,
+    String? checkNumber,
+    required String idempotencyKey,
+  }) async {
+    calls.add('reportPayment:$slug');
+    _maybeFail();
+    final refusal = reportRefusal;
+    if (refusal != null) {
+      reportRefusal = null;
+      throw FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: 'Refused.',
+        details: {'reason': refusal},
+      );
+    }
+    paymentReportsSent.add({
+      'slug': slug,
+      'method': method.name,
+      'amount': amount,
+      'sentOn': sentOn,
+      'senderName': senderName,
+      'checkNumber': checkNumber,
+      'idempotencyKey': idempotencyKey,
+    });
+  }
+
+  /// The money a report's registration holds, and the report.
+  (String, PaymentReport)? _report(String reportId) {
+    for (final m in groupMoney.values) {
+      final r = m.reports.where((r) => r.id == reportId).firstOrNull;
+      if (r != null) return (m.registrationId, r);
+    }
+    return null;
+  }
+
+  @override
+  Future<void> confirmPaymentReport({
+    required String eventId,
+    required String reportId,
+    required int amount,
+    int? donationPart,
+  }) async {
+    final found = _report(reportId);
+    final registrationId = found?.$1 ?? '';
+    _money(
+      'confirmPaymentReport',
+      registrationId,
+      'report:$reportId',
+      {'reportId': reportId, 'amount': amount, 'donationPart': donationPart},
+      (m) => _copy(
+        m,
+        paid: m.paid + amount - (donationPart ?? 0),
+        donationReceived: m.donationReceived + (donationPart ?? 0),
+        pending: (m.pending - found!.$2.amount).clamp(0, 1 << 31),
+        reports: [...m.reports.where((r) => r.id != reportId)],
+        history: [
+          MoneyHistoryEntry(
+            id: 'report:$reportId',
+            kind: MoneyEntryKind.payment,
+            amount: amount,
+            method: found.$2.method.name,
+            reference: found.$2.checkNumber ?? found.$2.senderName,
+            by: 'You',
+            at: DateTime.utc(2027, 2, 10),
+          ),
+          ...m.history,
+        ],
+      ),
+    );
+  }
+
+  @override
+  Future<void> rejectPaymentReport({
+    required String eventId,
+    required String reportId,
+    required String reason,
+  }) async {
+    final found = _report(reportId);
+    _money(
+      'rejectPaymentReport',
+      found?.$1 ?? '',
+      'reject:$reportId',
+      {'reportId': reportId, 'reason': reason},
+      (m) => _copy(
+        m,
+        pending: (m.pending - found!.$2.amount).clamp(0, 1 << 31),
+        reports: [...m.reports.where((r) => r.id != reportId)],
+      ),
+    );
   }
 
   /// The open pairs [getDuplicates] answers (#250); clearing or merging a

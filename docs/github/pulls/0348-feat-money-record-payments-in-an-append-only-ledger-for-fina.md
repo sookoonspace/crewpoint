@@ -1,7 +1,9 @@
 # Pull request #348: feat(money): record payments in an append-only ledger for Finance
 
-- **State:** open
+- **State:** merged
 - **Opened:** 2026-12-09 by sookoonspace
+- **Closed:** 2026-12-09
+- **Merged:** 2026-12-09
 - **Branch:** `feat/money-ledger`
 - **Labels:** enhancement
 - **Link:** https://github.com/sookoonspace/crewpoint/pull/348

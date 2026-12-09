@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:crewpoint_app/app/core/labels/label_resolver.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
+import 'package:crewpoint_app/app/features/money/domain/my_money.dart';
 import 'package:crewpoint_app/app/features/registration/domain/waivers.dart';
 
 /// A person's newest invite to become a linked adult (#251): how it was
@@ -176,6 +177,7 @@ class MyRegistrationView {
     this.registration,
     this.note,
     this.waivers = const [],
+    this.money,
   });
 
   factory MyRegistrationView.fromMap(Map<String, Object?> data) {
@@ -231,6 +233,7 @@ class MyRegistrationView {
         for (final raw in (data['waivers'] as List?) ?? const [])
           ?Waiver.tryParse(raw),
       ],
+      money: MyMoney.tryParse(data['money']),
     );
   }
 
@@ -252,6 +255,9 @@ class MyRegistrationView {
 
   /// The event's waivers (#246), to accept the missing ones here.
   final List<Waiver> waivers;
+
+  /// The family's own money (Spec #321 Req 45; #328), null without a fee.
+  final MyMoney? money;
 
   LabelResolver get words => LabelResolver(labels);
 
