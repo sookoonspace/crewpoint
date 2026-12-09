@@ -134,10 +134,11 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (224)
+## Pull requests (225)
 
 | # | Title | State |
 | --- | --- | --- |
+| 350 | [feat(money): let groups report Zelle and checks for Finance to confirm](pulls/0350-feat-money-let-groups-report-zelle-and-checks-for-finance-to.md) | open |
 | 349 | [feat(money): show Finance each group's money and payment status](pulls/0349-feat-money-show-finance-each-group-s-money-and-payment-statu.md) | merged |
 | 348 | [feat(money): record payments in an append-only ledger for Finance](pulls/0348-feat-money-record-payments-in-an-append-only-ledger-for-fina.md) | merged |
 | 347 | [feat(money): add payment status and balance rules with shared cases](pulls/0347-feat-money-add-payment-status-and-balance-rules-with-shared.md) | merged |

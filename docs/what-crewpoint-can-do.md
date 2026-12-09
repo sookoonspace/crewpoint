@@ -241,7 +241,7 @@ The whole registration path works in Gujarati, from the event page to "My regist
 - **Font:** the Gujarati font downloads only for people who choose Gujarati, so English users load less.
 - **Still English:** the first page that appears before the app loads, link previews, and PDF exports.
 - **Gujarati PDFs on the server (first step for 2B):** the server can now turn a page into a PDF with Gujarati letters joined correctly (ક્ષ, શ્ર, દેરોદ). It is a test on dev that makes a sample receipt in English and in Gujarati and a sample finance report; payment receipts and finance reports will use it. The owner checked the Gujarati sample on a phone on Dec 8, 2026. The app's own PDF exports stay as they are until Stage 3.
-- **Review pending:** a native speaker's review of all 996 Gujarati items is the next release step.
+- **Review pending:** a native speaker's review of all 1,128 Gujarati items is the next release step.
 
 ## Offline, speed, safety and upkeep
 
