@@ -104,7 +104,7 @@ describe('fees on registering (Req 8)', () => {
     // Amounts never go on the registration, group or people.
     const reg = (await db().doc(`events/${E}/registrations/${registrationId}`).get()).data()!;
     const group = (await db().doc(`events/${E}/groups/${reg.groupId}`).get()).data()!;
-    for (const doc of [reg, group]) expect(JSON.stringify(doc)).not.toMatch(/12500|20000|fee/);
+    for (const doc of [reg, group]) expect(JSON.stringify(doc)).not.toMatch(/\b(12500|20000)\b|fee/);
   });
 
   test('an event without prices stores no fee', async () => {

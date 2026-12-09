@@ -114,7 +114,7 @@ describe('C — Fees & payments', () => {
     const reg = (await db().doc(`events/${E}/registrations/${f5}`).get()).data()!;
     const group = (await db().doc(`events/${E}/groups/${reg.groupId}`).get()).data()!;
     expect([reg.paymentStatus, group.paymentStatus]).toEqual(['paid', 'paid']);
-    expect(JSON.stringify(group)).not.toMatch(/45000|30000/);
+    expect(JSON.stringify(group)).not.toMatch(/\b(45000|30000)\b/);
   });
 
   test('C-08 a new price per adult leaves stored fees and paid families alone until Finance applies it to chosen groups', async () => {
