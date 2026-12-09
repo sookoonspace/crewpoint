@@ -467,6 +467,12 @@ service cloud.firestore {
         allow read: if request.auth != null && can(eventId, 'money.read');
         allow write: if false;
       }
+      // The event's Stripe account (Spec #321 Req 5; #329): its ID and
+      // status, read with money.read; only the server writes it.
+      match /moneyAccount/{docId} {
+        allow read: if request.auth != null && can(eventId, 'money.read');
+        allow write: if false;
+      }
       // Zelle and check reports (Spec #321 Req 20, 21; #328): families
       // create them only through reportPayment and see their own through
       // getMyRegistration; Finance reads them with money.read.
@@ -900,6 +906,11 @@ service cloud.firestore {
 
     // The email outbox and its delivery log (Spec #233 Req 51). Only server
     // code adds and updates messages.
+    // Stripe events already processed (Spec #321 TD 1, #329): server only.
+    match /providerEvents/{providerEventId} {
+      allow read, write: if false;
+    }
+
     match /mailOutbox/{messageId} {
       allow read, write: if false;
     }

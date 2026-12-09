@@ -221,6 +221,7 @@ Stage 2B (money) is being built. Organizers can set up how their event charges, 
 - **Ways to pay:** card (with Apple Pay and Google Pay, offered once the event's Stripe account is connected), Zelle, check, cash ("Pay cash at check-in") and pay at check-in. Templates turn sensible ones on: Convention offers card, Zelle, check and pay at check-in; Cricket and Golf offer card, Zelle and check. Templates never set prices.
 - **Also set there:** help with processing fees, "Payment needed to confirm" (needs Stripe), a pay-by date, part payments with a minimum, a donation box with suggested amounts, a refund policy by dates, and receipt details (legal name, address, EIN, 501(c)(3), receipt number prefix). Gujarati boxes appear for the donation text and tier names when the event offers Gujarati.
 - **Who:** only people who handle refunds (Finance, Admins and the Owner) change them; other organizers can read them.
+- **Connecting Stripe:** only the event's Owner connects or disconnects the event's own Stripe account, from Fees and payments. Connect opens Stripe's sign-up page; the screen then shows Not connected, Verification pending or Ready, each with its own icon and colour. Money goes straight into the organizer's own Stripe account and CrewPoint takes no fee. Until the account is Ready, card shows as not available and "Payment needed to confirm" can't be turned on. If Stripe stops the account later, "Payment needed to confirm" turns off by itself and the Owner and Finance get an email. Disconnecting stops card payments in CrewPoint and changes nothing in the Stripe account. Card payments themselves arrive next (#330).
 - **Families:** the event page shows a short price summary in English or Gujarati (for example "Child (up to 17) free, $150 per Adult (18+); Early-bird until Mar 1: $125 per Adult (18+)") and lists the ways to pay once prices are set; it never shows who has paid.
 - **Fees on every registration:** the registration form shows "Fee so far" for each person as they are added, by age band on the event's first day, and Review shows the fee the server works out, which counts. The server stores each group's fee when it registers, edits or completes its registration, and for groups added by hand, imported or added at the door. Someone added later is priced at that day's prices; someone removed takes their line away; later price changes never change a stored fee. Personal RSVP links stay free.
 - **Finance records money:** on a group's registration page, Finance sees the group's money: its payment status (Unpaid, Payment pending, Partly paid, Paid, Refunded, Disputed or No fee, each with its own icon and colour), what was paid, what's left to pay, the fee person by person, and every payment and change with who made it and when. Finance can record cash or a check (a check needs its number), adjust the fee up or down with a reason, mark a group "No fee" (it owes nothing and gets no reminders) or charge it again, and apply new prices to a group after prices change. Tapping twice, or trying again after a dropped connection, never records a payment twice.
@@ -242,7 +243,7 @@ The whole registration path works in Gujarati, from the event page to "My regist
 - **Font:** the Gujarati font downloads only for people who choose Gujarati, so English users load less.
 - **Still English:** the first page that appears before the app loads, link previews, and PDF exports.
 - **Gujarati PDFs on the server (first step for 2B):** the server can now turn a page into a PDF with Gujarati letters joined correctly (ક્ષ, શ્ર, દેરોદ). It is a test on dev that makes a sample receipt in English and in Gujarati and a sample finance report; payment receipts and finance reports will use it. The owner checked the Gujarati sample on a phone on Dec 8, 2026. The app's own PDF exports stay as they are until Stage 3.
-- **Review pending:** a native speaker's review of all 1,147 Gujarati items is the next release step.
+- **Review pending:** a native speaker's review of all 1,165 Gujarati items is the next release step.
 
 ## Offline, speed, safety and upkeep
 
@@ -263,7 +264,7 @@ Registration is built but not released: it waits on the checks below. The later 
 
 **Release checks still open for registration**
 
-- [ ] A native speaker reviews all 1,147 Gujarati items
+- [ ] A native speaker reviews all 1,165 Gujarati items
 - [ ] Sign-in codes reach a Canadian and a UK phone number
 - [ ] Sign-in links work on an iPhone, with and without the app (needs a macOS and Xcode update first)
 - [ ] The event page and sign-in work on a real Android phone (a blank screen was seen on an emulator)
@@ -293,6 +294,7 @@ Each feature or fix adds a line here, newest first.
 
 | Date | Change | Area |
 | --- | --- | --- |
+| Dec 9, 2026 | The Owner connects the event's Stripe account from Fees and payments, with its status shown; CrewPoint hears Stripe's updates securely | Money |
 | Dec 9, 2026 | Changing an age band's ages asks what happens to people already registered: keep them, or move them with their fees kept or following | Attendees, money |
 | Dec 9, 2026 | Groups see their fee, payments and balance on My registration and report Zelle or a mailed check; Finance confirms the amount received or rejects with a reason, which emails the group | Money |
 | Dec 9, 2026 | Finance records cash and checks, adjusts fees, marks No fee and applies new prices; payment status on People and each group's registration page; the money line on the Registration summary | Money |

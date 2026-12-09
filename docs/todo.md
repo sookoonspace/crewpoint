@@ -21,7 +21,7 @@ This is every open to-do for CrewPoint, by stage, with step-by-step instructions
 These six checks block the registration release; everything else in 2A is built and tested on dev. All of them use dev (`crewpoint-dev.web.app`) and the test event at `crewpoint-dev.web.app/e/checks-2026`. Never use a password or real card anywhere in these checks. If the page says registration is closed, tell me and I'll reopen it first.
 
 - [ ] **Proofread all Gujarati** (You, about 3–4 hours, can be split over days). Done:
-    1. Print `docs/i18n/gujarati-review.pdf` (1,147 lines, regenerated Dec 9 with Finance's money tools, the Payments section on My registration, the payment report email and the age band change prompt), or open it on a tablet. Each line shows the English beside the Gujarati, with an OK box and a space for a correction.
+    1. Print `docs/i18n/gujarati-review.pdf` (1,165 lines, regenerated Dec 9 with Finance's money tools, the Payments section on My registration, the payment report email, the age band change prompt and the Stripe connection), or open it on a tablet. Each line shows the English beside the Gujarati, with an OK box and a space for a correction.
     2. For each line, tick OK, or write the correct Gujarati in the space. Check spelling, the formal "you" (તમે), and that it reads naturally to an older family member.
     3. Parts 1 and 4 (63 key words and 56 event words) matter most: they repeat everywhere. Do those first.
     4. Send me the corrections: a photo of each marked page, or type them as "line number: correct Gujarati". Then mark this done.
@@ -122,6 +122,7 @@ These are the next stages to build, so their decisions come soonest. Each starts
     1. Sign up at stripe.com as Sookoon LLC (company and identity details; only you can enter them).
     2. In the Stripe dashboard, turn on Connect (Settings › Connect) and choose that connected accounts use their own Stripe dashboard and pay Stripe's fees themselves.
     3. Tell me when it's done; I add its test-mode keys to dev and staging and its live keys to live, as server secrets. Never paste keys in chat: I'll show you where to enter them.
+    4. In the Stripe dashboard (test mode first), add a webhook endpoint for events on connected accounts, pointing at the `stripeWebhook` function, with "account.updated" and "account.application.deauthorized" (more are added with card payments). Its signing secret becomes the second server secret. Until both secrets exist, the Stripe connection (built in #329) can't be deployed to dev.
 - [ ] **The convention's nonprofit connects its Stripe account** (You, with the nonprofit's treasurer, by January 15, 2027). Done:
     1. Once 2B is on live, the event Owner opens Event settings › Fees and payments › Connect Stripe.
     2. The treasurer signs up with the nonprofit's legal name, EIN and bank account. Stripe verifies it, usually within a few days.
@@ -243,6 +244,7 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 9, 2026 | Stripe connection built (#329) | Claude | Owner-only Connect and Disconnect, status on Fees and payments, verified webhook; deploying it waits for your Stripe platform account and its keys |
 | Dec 9, 2026 | Age band changes and people already registered (#351) | You, Claude | You chose a choice each time; built: keep, or move with fees kept or following; C-08 passes |
 | Dec 9, 2026 | Zelle and check reports and My registration's Payments built (#328) | Claude | Groups report Zelle and checks, Finance confirms or rejects; C-14, C-15 and GAP-WED-15 pass, C-03 partial until receipts (#332) |
 | Dec 9, 2026 | Finance's money record built (#327) | Claude | Payments, fee changes, No fee and new prices in a permanent money record; payment status on People; C-04 and C-11 pass, C-08 partial |

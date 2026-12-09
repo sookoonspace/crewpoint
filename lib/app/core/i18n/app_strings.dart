@@ -6758,6 +6758,22 @@ class MoneySettingsStrings {
   String get cardHeading => _l.moneySettingsCardHeading;
   String get stripeNotConnected => _l.moneySettingsStripeNotConnected;
   String get stripeHelp => _l.moneySettingsStripeHelp;
+  String get stripePending => _l.moneySettingsStripePending;
+  String get stripeReady => _l.moneySettingsStripeReady;
+  String get stripePendingHelp => _l.moneySettingsStripePendingHelp;
+  String stripeReadyHelp(String groups) =>
+      _l.moneySettingsStripeReadyHelp(groups);
+  String get stripeConnect => _l.moneySettingsStripeConnect;
+  String get stripeContinue => _l.moneySettingsStripeContinue;
+  String get stripeDisconnect => _l.moneySettingsStripeDisconnect;
+  String get stripeDisconnectTitle => _l.moneySettingsStripeDisconnectTitle;
+  String get stripeDisconnectBody => _l.moneySettingsStripeDisconnectBody;
+  String get stripeDisconnected => _l.moneySettingsStripeDisconnected;
+  String get stripeOpened => _l.moneySettingsStripeOpened;
+  String get stripeOwnerOnly => _l.moneySettingsStripeOwnerOnly;
+  String get stripeFailed => _l.moneySettingsStripeFailed;
+  String get stripeUnavailable => _l.moneySettingsStripeUnavailable;
+  String get stripeCurrency => _l.moneySettingsStripeCurrency;
   String get pricesHeading => _l.moneySettingsPricesHeading;
   String get pricesHelp => _l.moneySettingsPricesHelp;
   String pricePer(String category) => _l.moneySettingsPricePer(category);

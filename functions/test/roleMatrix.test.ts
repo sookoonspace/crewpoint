@@ -129,6 +129,9 @@ async function seed(
     // #327: the append-only ledger and the event's money totals.
     await setDoc(doc(db, `${E}/ledger/x1`), {registrationId: 'r1', kind: 'payment', amount: 5000, by: 'owner'});
     await setDoc(doc(db, `${E}/moneyTally/current`), {billed: 15000, paid: 5000});
+    // #329: the event's Stripe account, and a processed Stripe event.
+    await setDoc(doc(db, `${E}/moneyAccount/current`), {accountId: 'acct_1', status: 'ready'});
+    await setDoc(doc(db, 'providerEvents/evt_1'), {type: 'account.updated', eventId: 'matrix'});
     // #328: a family's Zelle report.
     await setDoc(doc(db, `${E}/paymentReports/p1`), {registrationId: 'r1', method: 'zelle', amount: 5000, status: 'pending'});
     await setDoc(doc(db, `${E}/participants/registered`), {
@@ -297,6 +300,14 @@ describe.each(ROLES)('%s', (role) => {
     await assertFails(setDoc(doc(as(role), `${E}/paymentReports/p2`), {registrationId: 'r1', method: 'zelle', amount: 1}));
     await assertFails(updateDoc(doc(as(role), `${E}/paymentReports/p1`), {status: 'confirmed'}));
     await assertFails(deleteDoc(doc(as(role), `${E}/paymentReports/p1`)));
+  });
+
+  test(`the Stripe account: ${holds(role, 'money.read') ? 'reads it' : 'cannot read it'}, and nobody writes it or Stripe's events (#329)`, async () => {
+    await expectAccess(holds(role, 'money.read'), getDoc(doc(as(role), `${E}/moneyAccount/current`)));
+    await assertFails(setDoc(doc(as(role), `${E}/moneyAccount/current`), {accountId: 'acct_2', status: 'ready'}));
+    await assertFails(updateDoc(doc(as(role), `${E}/moneyAccount/current`), {status: 'ready'}));
+    await assertFails(getDoc(doc(as(role), 'providerEvents/evt_1')));
+    await assertFails(setDoc(doc(as(role), 'providerEvents/evt_2'), {type: 'account.updated'}));
   });
 
   test('payment status: copied by the server only, never set or changed by a client (#327)', async () => {

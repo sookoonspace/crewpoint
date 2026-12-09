@@ -4,10 +4,11 @@ A local copy of every issue (specs, work items, bugs) and pull request
 (descriptions and comments, not code) in this repository's GitHub project,
 made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 
-## Issues (125)
+## Issues (126)
 
 | # | Title | State |
 | --- | --- | --- |
+| 351 | [Stage 2B: Age group changes and people already registered](issues/0351-stage-2b-age-group-changes-and-people-already-registered.md) | closed |
 | 339 | [Stage 2B: Readiness for taking payments](issues/0339-stage-2b-readiness-for-taking-payments.md) | open |
 | 338 | [Stage 2B: Deleted accounts and money record keeping](issues/0338-stage-2b-deleted-accounts-and-money-record-keeping.md) | open |
 | 337 | [Stage 2B: Money screen, exports and nightly check](issues/0337-stage-2b-money-screen-exports-and-nightly-check.md) | open |
@@ -134,10 +135,11 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (225)
+## Pull requests (226)
 
 | # | Title | State |
 | --- | --- | --- |
+| 352 | [feat(participants): ask what happens to registered people when ages change](pulls/0352-feat-participants-ask-what-happens-to-registered-people-when.md) | merged |
 | 350 | [feat(money): let groups report Zelle and checks for Finance to confirm](pulls/0350-feat-money-let-groups-report-zelle-and-checks-for-finance-to.md) | merged |
 | 349 | [feat(money): show Finance each group's money and payment status](pulls/0349-feat-money-show-finance-each-group-s-money-and-payment-statu.md) | merged |
 | 348 | [feat(money): record payments in an append-only ledger for Finance](pulls/0348-feat-money-record-payments-in-an-append-only-ledger-for-fina.md) | merged |

@@ -986,5 +986,20 @@
   "ageMovesSave": "સાચવો",
   "ageMovesCancel": "રદ કરો",
   "ageMovesSaved": "{count, plural, =0{સાચવ્યું.} =1{સાચવ્યું. 1 વ્યક્તિ ખસેડાઈ.} other{સાચવ્યું. {count} લોકો ખસેડાયા.}}",
-  "ageMovesFailed": "સાચવી શકાયું નહીં. ફરી પ્રયાસ કરો."
+  "ageMovesFailed": "સાચવી શકાયું નહીં. ફરી પ્રયાસ કરો.",
+  "moneySettingsStripePending": "ચકાસણી બાકી",
+  "moneySettingsStripeReady": "તૈયાર",
+  "moneySettingsStripePendingHelp": "Stripe ખાતું તપાસી રહ્યું છે. તે તૈયાર થાય પછી કાર્ડ ચુકવણી શરૂ થશે; Stripe જે માંગે તે પૂરું કરો.",
+  "moneySettingsStripeReadyHelp": "{groups} કાર્યક્રમના પોતાના Stripe ખાતામાં કાર્ડ, Apple Pay અને Google Pay થી ચૂકવી શકે છે. CrewPoint કોઈ ફી લેતું નથી.",
+  "moneySettingsStripeConnect": "Stripe જોડો",
+  "moneySettingsStripeContinue": "Stripe ની ગોઠવણ ચાલુ રાખો",
+  "moneySettingsStripeDisconnect": "જોડાણ દૂર કરો",
+  "moneySettingsStripeDisconnectTitle": "Stripe નું જોડાણ દૂર કરવું?",
+  "moneySettingsStripeDisconnectBody": "કાર્ડ ચુકવણી બંધ થશે અને \"પુષ્ટિ માટે ચુકવણી જરૂરી\" બંધ થશે. તમારા Stripe ખાતામાં કંઈ બદલાતું નથી, અને તમે પછીથી ફરી જોડી શકો છો.",
+  "moneySettingsStripeDisconnected": "Stripe નું જોડાણ દૂર થયું",
+  "moneySettingsStripeOpened": "Stripe ના પેજ પરનાં પગલાં પૂરાં કરો, પછી અહીં પાછા આવો.",
+  "moneySettingsStripeOwnerOnly": "ફક્ત માલિક જ Stripe જોડી કે દૂર કરી શકે છે.",
+  "moneySettingsStripeFailed": "Stripe સુધી પહોંચી શકાયું નહીં. ફરી પ્રયાસ કરો.",
+  "moneySettingsStripeUnavailable": "અહીં Stripe ઉપલબ્ધ નથી.",
+  "moneySettingsStripeCurrency": "આ કાર્યક્રમના ચલણમાં કાર્ડ ચુકવણી ઉપલબ્ધ નથી."
 }
