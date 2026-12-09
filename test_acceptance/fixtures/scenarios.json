@@ -254,8 +254,8 @@
  {
   "id": "C-08",
   "title": "Admin changes the fee per adult or the kid age cutoff → totals recalculate. Families already paid are not re-billed unless finance chooses to `[ASSUMPTION]`.",
-  "status": "PARTIAL",
-  "gap": "Built in #327 for a changed price: stored fees, paid families and the money totals stay as they were until Finance applies new prices to the groups it chooses (applyNewPrices). Gap: a changed age cutoff does not move people already registered into a new age group, so it has nothing to apply yet.",
+  "status": "PASS",
+  "gap": "Built in #327 and #351: a changed price leaves stored fees and paid families alone until Finance applies new prices to chosen groups; a changed age cutoff shows who would move, and the owner keeps them, moves them with their fees kept, or (with money.refund) moves them with fees following.",
   "tested": true
  },
  {

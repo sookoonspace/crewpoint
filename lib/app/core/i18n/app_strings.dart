@@ -51,6 +51,10 @@ abstract class AppStrings {
 
   /// A group's money and the money line (Spec #321; #327).
   MoneyStrings get money;
+
+  /// What happens to people already registered when age groups change
+  /// (#351).
+  AgeGroupMoveStrings get ageGroupMoves;
   LightSignInStrings get lightSignIn;
   RegisterFormStrings get registerForm;
   MyRegistrationStrings get myRegistration;
@@ -844,6 +848,9 @@ class _LocalizedStrings extends _EnglishStrings {
   MoneyStrings get money => MoneyStrings(_l);
 
   @override
+  AgeGroupMoveStrings get ageGroupMoves => AgeGroupMoveStrings(_l);
+
+  @override
   LightSignInStrings get lightSignIn => LightSignInStrings(_l);
 
   @override
@@ -987,6 +994,10 @@ class _EnglishStrings extends AppStrings {
   @override
   MoneyStrings get money =>
       MoneyStrings(lookupAppLocalizations(const Locale('en')));
+
+  @override
+  AgeGroupMoveStrings get ageGroupMoves =>
+      AgeGroupMoveStrings(lookupAppLocalizations(const Locale('en')));
 
   @override
   LightSignInStrings get lightSignIn =>
@@ -6703,6 +6714,34 @@ class MoneyStrings {
   String get rejectTitle => _l.moneyRejectTitle;
   String get rejectHelp => _l.moneyRejectHelp;
   String get rejected => _l.moneyRejected;
+}
+
+/// Age group changes and people already registered (#351).
+class AgeGroupMoveStrings {
+  const AgeGroupMoveStrings(this._l);
+
+  final AppLocalizations _l;
+
+  String get title => _l.ageMovesTitle;
+  String body(int count, String category) => _l.ageMovesBody(count, category);
+  String line(int count, String from, String to) =>
+      _l.ageMovesLine(count, from, to);
+  String get noGroup => _l.ageMovesNoGroup;
+  String noBirthDate(int count) => _l.ageMovesNoBirthDate(count);
+  String get keep => _l.ageMovesKeep;
+  String get keepHelp => _l.ageMovesKeepHelp;
+  String move(String category) => _l.ageMovesMove(category);
+  String get moveHelp => _l.ageMovesMoveHelp;
+  String get feesHeading => _l.ageMovesFeesHeading;
+  String feesKeep(String group) => _l.ageMovesFeesKeep(group);
+  String feesKeepHelp(String groups) => _l.ageMovesFeesKeepHelp(groups);
+  String get feesUpdate => _l.ageMovesFeesUpdate;
+  String get feesUpdateHelp => _l.ageMovesFeesUpdateHelp;
+  String feesOnlyFinance(String group) => _l.ageMovesFeesOnlyFinance(group);
+  String get save => _l.ageMovesSave;
+  String get cancel => _l.ageMovesCancel;
+  String saved(int count) => _l.ageMovesSaved(count);
+  String get failed => _l.ageMovesFailed;
 }
 
 class MoneySettingsStrings {

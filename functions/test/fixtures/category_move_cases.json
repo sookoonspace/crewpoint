@@ -1,0 +1,71 @@
+{
+  "_comment": "#351: who moves when an event's age groups change. Run by functions/test/participants/categoryMoves.test.ts against functions/src/participants/categoryMoves.ts. Ages are on the event's first day, `on`.",
+  "cases": [
+    {
+      "name": "the child age going from 17 to 12 moves 13 to 17 year olds to Adult",
+      "on": "2027-07-16",
+      "before": [{"id": "child", "name": "Child", "maxAge": 17, "isChild": true}, {"id": "adult", "name": "Adult", "minAge": 18}],
+      "after": [{"id": "child", "name": "Child", "maxAge": 12, "isChild": true}, {"id": "adult", "name": "Adult", "minAge": 13}],
+      "people": [
+        {"id": "tara", "categoryId": "child", "birthDate": "2013-01-01"},
+        {"id": "mira", "categoryId": "child", "birthDate": "2020-01-01"},
+        {"id": "rohan", "categoryId": "adult", "birthDate": "2009-07-16"}
+      ],
+      "expected": {"moves": [{"id": "tara", "from": "child", "to": "adult"}], "noBirthDate": 0}
+    },
+    {
+      "name": "a birthday on the first day counts, as on the form",
+      "on": "2027-07-16",
+      "before": [{"id": "child", "name": "Child", "maxAge": 17}, {"id": "adult", "name": "Adult", "minAge": 18}],
+      "after": [{"id": "child", "name": "Child", "maxAge": 16}, {"id": "adult", "name": "Adult", "minAge": 17}],
+      "people": [
+        {"id": "turns17", "categoryId": "child", "birthDate": "2010-07-16"},
+        {"id": "turns17tomorrow", "categoryId": "child", "birthDate": "2010-07-17"}
+      ],
+      "expected": {"moves": [{"id": "turns17", "from": "child", "to": "adult"}], "noBirthDate": 0}
+    },
+    {
+      "name": "people without a birth date stay and are counted",
+      "on": "2027-07-16",
+      "before": [{"id": "child", "name": "Child", "maxAge": 17}, {"id": "adult", "name": "Adult", "minAge": 18}],
+      "after": [{"id": "child", "name": "Child", "maxAge": 12}, {"id": "adult", "name": "Adult", "minAge": 13}],
+      "people": [
+        {"id": "a", "categoryId": "child", "birthDate": null},
+        {"id": "b", "categoryId": null, "birthDate": null}
+      ],
+      "expected": {"moves": [], "noBirthDate": 2}
+    },
+    {
+      "name": "an age group picked by hand stays, before or after the change",
+      "on": "2027-07-16",
+      "before": [{"id": "child", "name": "Child", "maxAge": 17}, {"id": "adult", "name": "Adult", "minAge": 18}, {"id": "guest", "name": "Guest"}],
+      "after": [{"id": "child", "name": "Child", "maxAge": 12}, {"id": "adult", "name": "Adult", "minAge": 13}, {"id": "guest", "name": "Guest"}],
+      "people": [
+        {"id": "g", "categoryId": "guest", "birthDate": "2014-01-01"}
+      ],
+      "expected": {"moves": [], "noBirthDate": 0}
+    },
+    {
+      "name": "a deleted age group's people move to the one that fits, or none",
+      "on": "2027-07-16",
+      "before": [{"id": "child", "name": "Child", "maxAge": 12}, {"id": "teen", "name": "Teen", "minAge": 13, "maxAge": 17}, {"id": "adult", "name": "Adult", "minAge": 18}],
+      "after": [{"id": "child", "name": "Child", "maxAge": 15}, {"id": "adult", "name": "Adult", "minAge": 18}],
+      "people": [
+        {"id": "t14", "categoryId": "teen", "birthDate": "2013-01-01"},
+        {"id": "t17", "categoryId": "teen", "birthDate": "2010-01-01"}
+      ],
+      "expected": {"moves": [{"id": "t14", "from": "teen", "to": "child"}, {"id": "t17", "from": "teen", "to": null}], "noBirthDate": 0}
+    },
+    {
+      "name": "someone with no age group gets one when the new groups fit them",
+      "on": "2027-07-16",
+      "before": [{"id": "adult", "name": "Adult", "minAge": 18}],
+      "after": [{"id": "child", "name": "Child", "maxAge": 17}, {"id": "adult", "name": "Adult", "minAge": 18}],
+      "people": [
+        {"id": "kid", "categoryId": null, "birthDate": "2018-01-01"},
+        {"id": "grown", "categoryId": "adult", "birthDate": "1980-01-01"}
+      ],
+      "expected": {"moves": [{"id": "kid", "from": null, "to": "child"}], "noBirthDate": 0}
+    }
+  ]
+}

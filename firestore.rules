@@ -197,6 +197,10 @@ service cloud.firestore {
         // (Spec #321 Technical Decision 1).
         && request.resource.data.get('settings', {}).get('money', null)
             == resource.data.get('settings', {}).get('money', null)
+        // Age groups decide who is in which age group and what they pay, so
+        // only saveCategories changes them, moving people when asked (#351).
+        && request.resource.data.get('settings', {}).get('categories', null)
+            == resource.data.get('settings', {}).get('categories', null)
         // Archived events only allow a restore, by changing status.
         && (resource.data.get('status', 'active') != 'archived'
             || request.resource.data.diff(resource.data).affectedKeys()

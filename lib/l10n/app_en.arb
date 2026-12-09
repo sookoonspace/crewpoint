@@ -4799,5 +4799,130 @@
   "committeeLogPaymentReportRejected": "Reported payment rejected",
   "@committeeLogPaymentReportRejected": {
     "description": "Log entry."
+  },
+  "ageMovesTitle": "People already registered",
+  "@ageMovesTitle": {
+    "description": "Title of the sheet asking what happens to people already in the event."
+  },
+  "ageMovesBody": "{count, plural, =1{1 person already registered would move to a different {category}:} other{{count} people already registered would move to a different {category}:}}",
+  "@ageMovesBody": {
+    "description": "How many would move; category is the event's word.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "ageMovesLine": "{count} from {from} to {to}",
+  "@ageMovesLine": {
+    "description": "One move, by old and new age group.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "ageMovesNoGroup": "none",
+  "@ageMovesNoGroup": {
+    "description": "Shown for no age group in a move line."
+  },
+  "ageMovesNoBirthDate": "{count, plural, =1{1 person without a birth date stays where they are.} other{{count} people without a birth date stay where they are.}}",
+  "@ageMovesNoBirthDate": {
+    "description": "People who can't be moved.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageMovesKeep": "Keep them where they are",
+  "@ageMovesKeep": {
+    "description": "Choice."
+  },
+  "ageMovesKeepHelp": "The new ages apply only to people registered from now on.",
+  "@ageMovesKeepHelp": {
+    "description": "Under the choice."
+  },
+  "ageMovesMove": "Move them to their new {category}",
+  "@ageMovesMove": {
+    "description": "Choice; category is the event's word.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "ageMovesMoveHelp": "Headcounts, filters and waivers follow.",
+  "@ageMovesMoveHelp": {
+    "description": "Under the choice."
+  },
+  "ageMovesFeesHeading": "What they owe",
+  "@ageMovesFeesHeading": {
+    "description": "Heading of the fee choice."
+  },
+  "ageMovesFeesKeep": "Keep what each {group} owes",
+  "@ageMovesFeesKeep": {
+    "description": "Choice; group is the event's word.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "ageMovesFeesKeepHelp": "Finance can apply new prices to chosen {groups} later.",
+  "@ageMovesFeesKeepHelp": {
+    "description": "Under the choice.",
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "ageMovesFeesUpdate": "Update their fees",
+  "@ageMovesFeesUpdate": {
+    "description": "Choice."
+  },
+  "ageMovesFeesUpdateHelp": "Fees follow the new ages. Some who already paid may then owe more, or show Refund due.",
+  "@ageMovesFeesUpdateHelp": {
+    "description": "Under the choice."
+  },
+  "ageMovesFeesOnlyFinance": "Only people who handle refunds can update fees, so what each {group} owes stays the same.",
+  "@ageMovesFeesOnlyFinance": {
+    "description": "When the person may not update fees.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "ageMovesSave": "Save",
+  "@ageMovesSave": {
+    "description": "Saves."
+  },
+  "ageMovesCancel": "Cancel",
+  "@ageMovesCancel": {
+    "description": "Closes without saving."
+  },
+  "ageMovesSaved": "{count, plural, =0{Saved.} =1{Saved. 1 person moved.} other{Saved. {count} people moved.}}",
+  "@ageMovesSaved": {
+    "description": "After saving.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageMovesFailed": "Couldn't save. Try again.",
+  "@ageMovesFailed": {
+    "description": "Save failed."
   }
 }

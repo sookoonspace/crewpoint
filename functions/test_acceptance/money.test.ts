@@ -15,6 +15,8 @@ const {submitRegistration} = require('../src/registration/submitRegistration');
 const {updateRegistration} = require('../src/registration/updateRegistration');
 const {recordPayment, applyNewPrices} = require('../src/money/finance');
 const {reportPayment, confirmPaymentReport, rejectPaymentReport} = require('../src/money/reports');
+const {saveCategories} = require('../src/participants/saveCategories');
+const {priceGroupNow} = require('../src/money/groupFees');
 /* eslint-enable @typescript-eslint/no-var-requires */
 
 const E = 'derod';
@@ -173,6 +175,38 @@ describe('C — Fees & payments', () => {
     expect(await moneyOf(f5)).toEqual(expect.objectContaining({
       paid: 40000, pending: 0, balanceDue: 5000, outstanding: 5000, status: 'partlyPaid',
     }));
+  });
+
+  test('C-08 the children\'s age goes from 17 to 12: the owner moves Ishan (13) to Adult, keeping F11\'s fee, or letting it follow', async () => {
+    await db().doc(`events/${E}/members/owner`).set({
+      uid: 'owner', roleIds: ['owner'], crewIds: [], permissions: computePermissions(['owner'], {}),
+    });
+    const f11 = await registerId('f11', [aged('Kavita', 38), aged('Ishan', 13), aged('Mira', 7)]);
+    const groupId = (await db().doc(`events/${E}/registrations/${f11}`).get()).data()!.groupId;
+    await treasurer(recordPayment, {registrationId: f11, amount: 15000, method: 'check', reference: '3101'});
+    const categories = [
+      {id: 'child', name: 'Child', maxAge: 12, isChild: true}, {id: 'adult', name: 'Adult', minAge: 13},
+    ];
+    const owner = (data: object) => ftest.wrap(saveCategories)({auth: {uid: 'owner'}, data: {eventId: E, categories, ...data}});
+    const ishan = async () => (await db().collection(`events/${E}/participants`).where('name', '==', 'Ishan').get())
+      .docs[0].data();
+
+    expect((await owner({preview: true})).moves).toEqual([{from: 'child', to: 'adult', count: 1}]);
+    // Moved, fee kept: F11 stays paid at $150.
+    await owner({existing: 'move', fees: 'keep'});
+    expect((await ishan()).categoryId).toBe('adult');
+    await priceGroupNow(db(), E, groupId);
+    expect(await moneyOf(f11)).toEqual(expect.objectContaining({status: 'paid'}));
+    expect((await moneyOf(f11)).fee.total).toBe(15000);
+
+    // Back to 17, then moved with fees following: Ishan is priced as an adult.
+    await owner({categories: [{id: 'child', name: 'Child', maxAge: 17, isChild: true}, {id: 'adult', name: 'Adult', minAge: 18}],
+      existing: 'move', fees: 'keep'});
+    expect((await ishan()).categoryId).toBe('child');
+    await owner({existing: 'move', fees: 'update'});
+    await priceGroupNow(db(), E, groupId);
+    expect((await moneyOf(f11)).fee.total).toBe(30000);
+    expect(await moneyOf(f11)).toEqual(expect.objectContaining({paid: 15000, balanceDue: 15000, status: 'partlyPaid'}));
   });
 
   test('C-11 one person cancels, the family stays, and its places and fee recalculate', async () => {

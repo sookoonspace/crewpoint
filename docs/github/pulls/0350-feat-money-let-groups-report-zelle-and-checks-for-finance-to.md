@@ -1,7 +1,9 @@
 # Pull request #350: feat(money): let groups report Zelle and checks for Finance to confirm
 
-- **State:** open
+- **State:** merged
 - **Opened:** 2026-12-09 by sookoonspace
+- **Closed:** 2026-12-09
+- **Merged:** 2026-12-09
 - **Branch:** `feat/328-zelle-check-reports`
 - **Labels:** enhancement
 - **Link:** https://github.com/sookoonspace/crewpoint/pull/350

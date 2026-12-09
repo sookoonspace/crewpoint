@@ -7,6 +7,7 @@ import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/roles/role_views.dart';
+import 'package:crewpoint_app/app/features/participants/presentation/widgets/age_group_moves.dart';
 import 'package:crewpoint_app/app/features/participants/application/roster_controller.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/custom_field.dart';
@@ -165,16 +166,11 @@ class FieldsScreen extends ConsumerWidget {
   Future<void> _savePreset(BuildContext context, WidgetRef ref) async {
     final strings = context.strings.fields;
     final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref.read(participantRepositoryProvider).saveCategories(
-        event.id,
-        const [
-          EventCategory(id: 'child', name: 'Child', maxAge: 17, isChild: true),
-          EventCategory(id: 'adult', name: 'Adult', minAge: 18),
-        ],
-      );
-      messenger.showSnackBar(SnackBar(content: Text(strings.saved)));
-    } catch (_) {
+    final outcome = await saveAgeGroups(context, ref, event, const [
+      EventCategory(id: 'child', name: 'Child', maxAge: 17, isChild: true),
+      EventCategory(id: 'adult', name: 'Adult', minAge: 18),
+    ]);
+    if (outcome == AgeGroupSave.failed) {
       messenger.showSnackBar(SnackBar(content: Text(strings.saveFailed)));
     }
   }
@@ -640,16 +636,14 @@ class _CategoryEditorSheetState extends ConsumerState<CategoryEditorSheet> {
       _busy = true;
       _error = null;
     });
-    try {
-      await ref
-          .read(participantRepositoryProvider)
-          .saveCategories(widget.event.id, next);
-      navigator.pop();
-    } catch (_) {
-      if (mounted) setState(() => _error = strings.saveFailed);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    // Asks first when people already in the event would move (#351).
+    final outcome = await saveAgeGroups(context, ref, widget.event, next);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (outcome == AgeGroupSave.failed) _error = strings.saveFailed;
+    });
+    if (outcome == AgeGroupSave.saved) navigator.pop();
   }
 
   Future<void> _save() async {

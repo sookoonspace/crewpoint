@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:crewpoint_app/app/features/participants/domain/models/category_preview.dart';
+
 import '../harness/roles_harness.dart';
 import '../robots/roles_robot.dart';
 
@@ -421,4 +423,143 @@ void main() {
       await robot.finish();
     },
   );
+
+  group('changing an age group with people already registered (#351)', () {
+    const m = 'fields.ageMoves';
+
+    /// Opens Child, sets its oldest age to 12 and saves.
+    Future<RolesRobot> changeChildAge(
+      WidgetTester tester, {
+      CategoryPreview? preview,
+      Size? size,
+    }) async {
+      final robot = await open(tester, location: '$base/fields');
+      if (size != null) {
+        tester.view.physicalSize = size;
+        await robot.settle();
+      }
+      if (preview != null) {
+        harness.calls.categoryPreviews[RolesHarness.eventId] = preview;
+      }
+      await robot.tap(const Key('fields.category.child'));
+      await robot.finishTransition();
+      await robot.typeInto(const Key('fields.category.maxAge'), '12');
+      await robot.tap(const Key('fields.category.save'));
+      await robot.finishTransition();
+      return robot;
+    }
+
+    const moving = CategoryPreview(
+      total: 3,
+      moves: [(from: 'child', to: 'adult', count: 3)],
+      noBirthDate: 1,
+      priced: true,
+      canUpdateFees: true,
+    );
+
+    testWidgets('nobody moves: it saves at once', (tester) async {
+      final robot = await changeChildAge(tester);
+      expect(find.byKey(const Key('$m.sheet')), findsNothing);
+      final saved = harness.calls.categorySaves.single;
+      expect(saved['existing'], 'keep');
+      final settings = (await doc(e))!['settings'] as Map;
+      expect(((settings['categories'] as List).first as Map)['maxAge'], 12);
+      await robot.finish();
+    });
+
+    testWidgets('C-08 people would move: the organizer moves them and lets '
+        'their fees follow', (tester) async {
+      final robot = await changeChildAge(tester, preview: moving);
+      expect(
+        find.text(
+          '3 people already registered would move to a different category:',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('3 from Child to Adult'), findsOneWidget);
+      expect(
+        find.text('1 person without a birth date stays where they are.'),
+        findsOneWidget,
+      );
+      // Fees are asked only once moving.
+      expect(find.byKey(const Key('$m.feesUpdate')), findsNothing);
+      await robot.tap(const Key('$m.move'));
+      await robot.tap(const Key('$m.feesUpdate'));
+      await robot.tap(const Key('$m.save'));
+      await robot.finishTransition();
+      final saved = harness.calls.categorySaves.single;
+      expect((saved['existing'], saved['fees']), ('move', 'update'));
+      expect(find.text('Saved. 3 people moved.'), findsOneWidget);
+      robot.expectHidden(const Key('fields.categoryEditor'));
+      await robot.finish();
+    });
+
+    testWidgets('the safe choice is the default: keep them where they are', (
+      tester,
+    ) async {
+      final robot = await changeChildAge(tester, preview: moving);
+      await robot.tap(const Key('$m.save'));
+      await robot.finishTransition();
+      final saved = harness.calls.categorySaves.single;
+      expect((saved['existing'], saved['fees']), ('keep', 'keep'));
+      await robot.finish();
+    });
+
+    testWidgets('without money.refund, fees stay as they are', (tester) async {
+      final robot = await changeChildAge(
+        tester,
+        preview: const CategoryPreview(
+          total: 3,
+          moves: [(from: 'child', to: 'adult', count: 3)],
+          priced: true,
+        ),
+      );
+      await robot.tap(const Key('$m.move'));
+      expect(find.byKey(const Key('$m.feesOnlyFinance')), findsOneWidget);
+      await robot.tap(const Key('$m.save'));
+      await robot.finishTransition();
+      final saved = harness.calls.categorySaves.single;
+      expect((saved['existing'], saved['fees']), ('move', 'keep'));
+      await robot.finish();
+    });
+
+    testWidgets('Cancel saves nothing and keeps the editor open', (
+      tester,
+    ) async {
+      final robot = await changeChildAge(tester, preview: moving);
+      await robot.tap(const Key('$m.cancel'));
+      await robot.finishTransition();
+      expect(harness.calls.categorySaves, isEmpty);
+      await robot.expectFound(const Key('fields.categoryEditor'));
+      await robot.finish();
+    });
+
+    testWidgets('a failed save says so in the editor', (tester) async {
+      final robot = await open(tester, location: '$base/fields');
+      harness.calls.categoryRefusal = 'feesNeedRefund';
+      await robot.tap(const Key('fields.category.child'));
+      await robot.finishTransition();
+      await robot.typeInto(const Key('fields.category.maxAge'), '12');
+      await robot.tap(const Key('fields.category.save'));
+      await robot.finishTransition();
+      await robot.expectFound(const Key('fields.category.error'));
+      await robot.finish();
+    });
+
+    testWidgets('works at 320 px with 200% text in dark mode', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final robot = await changeChildAge(
+        tester,
+        preview: moving,
+        size: const Size(320, 4000),
+      );
+      await robot.tap(const Key('$m.move'));
+      await robot.expectFound(const Key('$m.feesUpdate'));
+      expect(tester.takeException(), isNull);
+      await robot.finish();
+    });
+  });
 }

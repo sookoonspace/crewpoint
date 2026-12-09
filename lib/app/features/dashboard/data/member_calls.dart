@@ -5,6 +5,8 @@ import 'package:crewpoint_app/app/features/registration/domain/public_event.dart
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
 import 'package:crewpoint_app/app/features/money/domain/my_money.dart';
+import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
+import 'package:crewpoint_app/app/features/participants/domain/models/category_preview.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/money/domain/pricing.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
@@ -411,6 +413,24 @@ abstract interface class MemberCalls {
     required String eventId,
     required List<String> registrationIds,
     required String idempotencyKey,
+  });
+
+  /// Who would move to another age group if the event's age groups became
+  /// [categories] (#351). Writes nothing. Needs `event.manage`.
+  Future<CategoryPreview> previewCategories({
+    required String eventId,
+    required List<EventCategory> categories,
+  });
+
+  /// Saves the event's age groups (#351): people already in it [existing]
+  /// keep theirs or move, and when moving, their [fees] stay or follow
+  /// (`update` needs money.refund, else `details.reason` `feesNeedRefund`).
+  /// Returns how many people moved.
+  Future<int> saveCategories({
+    required String eventId,
+    required List<EventCategory> categories,
+    ExistingPeople existing = ExistingPeople.keep,
+    MovedFees fees = MovedFees.keep,
   });
 
   /// "I paid by Zelle" or "I'm mailing a check" (Spec #321 Req 20, #328):
@@ -1086,6 +1106,35 @@ class FirebaseMemberCalls implements MemberCalls {
                 'registrationIds': registrationIds,
                 'idempotencyKey': idempotencyKey,
               }))['changed']
+              as num?)
+          ?.toInt() ??
+      0;
+
+  @override
+  Future<CategoryPreview> previewCategories({
+    required String eventId,
+    required List<EventCategory> categories,
+  }) async => CategoryPreview.fromMap(
+    await _call('saveCategories', {
+      'eventId': eventId,
+      'categories': [for (final c in categories) c.toMap()],
+      'preview': true,
+    }),
+  );
+
+  @override
+  Future<int> saveCategories({
+    required String eventId,
+    required List<EventCategory> categories,
+    ExistingPeople existing = ExistingPeople.keep,
+    MovedFees fees = MovedFees.keep,
+  }) async =>
+      ((await _call('saveCategories', {
+                'eventId': eventId,
+                'categories': [for (final c in categories) c.toMap()],
+                'existing': existing.name,
+                'fees': fees.name,
+              }))['moved']
               as num?)
           ?.toInt() ??
       0;
