@@ -126,9 +126,12 @@ async function seed(
     await setDoc(doc(db, `${E}/registrations/r1/changes/c1`), {by: 'stranger', action: 'submitted'});
     await setDoc(doc(db, `${E}/registrationTally/current`), {placesUsed: 1});
     await setDoc(doc(db, `${E}/registrations/r1/money/current`), {fee: {total: 15000}});
+    // #327: the append-only ledger and the event's money totals.
+    await setDoc(doc(db, `${E}/ledger/x1`), {registrationId: 'r1', kind: 'payment', amount: 5000, by: 'owner'});
+    await setDoc(doc(db, `${E}/moneyTally/current`), {billed: 15000, paid: 5000});
     await setDoc(doc(db, `${E}/participants/registered`), {
       name: 'Rani', sortName: 'rani', groupId: 'g1', isChild: false, createdBy: 'owner', status: 'active',
-      registrationId: 'r1', registrationStatus: 'submitted',
+      registrationId: 'r1', registrationStatus: 'submitted', paymentStatus: 'partlyPaid',
     });
     // #247: who said no to photos or has not answered.
     await setDoc(doc(db, `${E}/photoConsent/current`), {
@@ -271,6 +274,28 @@ describe.each(ROLES)('%s', (role) => {
     // The registration's own contact reads it only through getMyRegistration.
     await assertSucceeds(getDoc(doc(as('stranger'), `${E}/registrations/r1`)));
     await assertFails(getDoc(doc(as('stranger'), `${E}/registrations/r1/money/current`)));
+  });
+
+  test(`the ledger and money totals: ${holds(role, 'money.read') ? 'reads them' : 'cannot read them'}, and nobody writes them (#327)`, async () => {
+    const money = holds(role, 'money.read');
+    await expectAccess(money, getDoc(doc(as(role), `${E}/ledger/x1`)));
+    await expectAccess(money, getDocs(query(collection(as(role), `${E}/ledger`), where('registrationId', '==', 'r1'))));
+    await expectAccess(money, getDoc(doc(as(role), `${E}/moneyTally/current`)));
+    // Append only, and only by the server: no create, update or delete.
+    await assertFails(setDoc(doc(as(role), `${E}/ledger/x2`), {registrationId: 'r1', kind: 'payment', amount: 1}));
+    await assertFails(updateDoc(doc(as(role), `${E}/ledger/x1`), {amount: 1}));
+    await assertFails(deleteDoc(doc(as(role), `${E}/ledger/x1`)));
+    await assertFails(setDoc(doc(as(role), `${E}/moneyTally/current`), {paid: 0}));
+  });
+
+  test('payment status: copied by the server only, never set or changed by a client (#327)', async () => {
+    await assertFails(setDoc(doc(as(role), `${E}/participants/new2`), {
+      name: 'Ravi', sortName: 'ravi', groupId: 'g1', isChild: true, createdBy: role, status: 'active',
+      paymentStatus: 'paid',
+    }));
+    await assertFails(updateDoc(doc(as(role), `${E}/participants/registered`), {paymentStatus: 'paid'}));
+    await assertFails(updateDoc(doc(as(role), `${E}/groups/g1`), {paymentStatus: 'paid'}));
+    await assertFails(updateDoc(doc(as(role), `${E}/registrations/r1`), {paymentStatus: 'paid'}));
   });
 
   test('money settings: only the server, even for money.refund (Spec #321, #325)', async () => {

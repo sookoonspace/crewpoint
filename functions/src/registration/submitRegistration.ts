@@ -1,5 +1,6 @@
 import {onCall, HttpsError} from "firebase-functions/v2/https";
-import {feeToStore, moneyDoc} from "../money/fees";
+import {feeToStore} from "../money/fees";
+import {writeMoney} from "../money/record";
 import {moneyOf} from "../money/moneyOf";
 import {hasPrices} from "../money/settings";
 import {clock} from "../utils/clock";
@@ -245,7 +246,13 @@ export const submitRegistration = onCall({timeoutSeconds: 60}, async (request) =
         prices: money.prices, priced: hasPrices(money), money: undefined, now: clock.now(),
         people: form.people.map((p, i) => ({id: personRefs[i].id, categoryId: p.categoryId, addOns: p.signUps})),
       });
-      if (fee) tx.set(moneyDoc(registrationRef), {fee, updatedAt: now}, {merge: true});
+      if (fee) {
+        writeMoney(tx, {
+          eventRef, regRef: registrationRef, registrationStatus: decision.status, registrationPaymentStatus: null,
+          money: undefined, group: {ref: groupRef, paymentStatus: null},
+          people: personRefs.map((ref) => ({ref, paymentStatus: null})),
+        }, {fee});
+      }
       tx.set(tallyRef, {
         placesUsed: decision.placesUsed,
         nextWaitlist: waitlistPosition === null ? nextWaitlist : nextWaitlist + 1,

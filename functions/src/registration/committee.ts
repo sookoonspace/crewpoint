@@ -9,6 +9,12 @@ import {registrationOf} from "./registrationSettings";
 import {applyRegistrationMembership} from "./membership";
 import {offerOnwardNow} from "./offers";
 import {loadWaivers} from "./waiverAcceptance";
+import {adjustmentsOf, feeAtNewPrices, moneyDoc, sameFee, storedFeeOf} from "../money/fees";
+import {addedRegistrationId, feePeopleOf} from "../money/groupFees";
+import {moneyOf} from "../money/moneyOf";
+import {moneyTallyRef} from "../money/record";
+import {hasPrices} from "../money/settings";
+import {clock} from "../utils/clock";
 
 /**
  * The committee's registration tools (Spec #233 Req 4, 4a, 37, 52, 64,
@@ -39,6 +45,25 @@ async function managed(uid: string | undefined, eventId: unknown) {
 }
 
 /**
+ * The summary and a group's registration open with `registrations.manage`
+ * or money.read (Spec #321 Req 46, #327), so Finance reaches them; money
+ * comes back only with money.read.
+ */
+async function managedOrFinance(uid: string | undefined, eventId: unknown) {
+  if (!uid) throw new HttpsError("unauthenticated", "Must be signed in.");
+  if (typeof eventId !== "string" || !eventId) throw new HttpsError("invalid-argument", "eventId is required.");
+  const eventRef = db().collection("events").doc(eventId);
+  const eventDoc = await eventRef.get();
+  if (!eventDoc.exists) throw new HttpsError("not-found", "We couldn't find this event.");
+  const event = eventDoc.data()!;
+  const held = await readPermissions(null, eventRef, event, uid);
+  if (!held.includes("registrations.manage") && !held.includes("money.read")) {
+    throw new HttpsError("permission-denied", "You don't have permission to see registrations.");
+  }
+  return {eventRef, event, held, money: held.includes("money.read")};
+}
+
+/**
  * getRegistrationSummary — the Registration summary (Req 64, 4a): groups
  * and people by status (drafts as groups only: they have no people yet),
  * capacity, places used and held, the deadline and the link name.
@@ -46,7 +71,7 @@ async function managed(uid: string | undefined, eventId: unknown) {
 export const getRegistrationSummary = onCall({timeoutSeconds: 60}, async (request) => {
   const uid = request.auth?.uid;
   return withStructuredLogs({op: "getRegistrationSummary", uid: uid ?? null, args: {eventId: request.data?.eventId}}, async () => {
-    const {eventRef, event} = await managed(uid, request.data?.eventId);
+    const {eventRef, event, money} = await managedOrFinance(uid, request.data?.eventId);
     const registrations = eventRef.collection("registrations");
     // Drafts have no size yet, and a sum would leave them out of the count,
     // so they are only counted.
@@ -58,9 +83,16 @@ export const getRegistrationSummary = onCall({timeoutSeconds: 60}, async (reques
       const d = counts[i].data() as {groups: number; people?: number};
       return [status, {groups: d.groups, people: status === "draft" ? null : Number(d.people ?? 0)}];
     }));
-    const tally = (await eventRef.collection("registrationTally").doc("current").get()).data() ?? {};
+    const [tallyDoc, moneyTally] = await Promise.all([
+      eventRef.collection("registrationTally").doc("current").get(),
+      money ? moneyTallyRef(eventRef).get() : Promise.resolve(null),
+    ]);
+    const tally = tallyDoc.data() ?? {};
     const settings = registrationOf(event);
+    const priced = hasPrices(moneyOf(event));
     return {
+      // The money line (Req 46), only with money.read and prices or money.
+      money: money && (priced || moneyTally?.exists) ? moneyLine(event, moneyTally?.data()) : null,
       byStatus,
       capacity: typeof event.capacity === "number" ? event.capacity : null,
       placesUsed: typeof tally.placesUsed === "number" ? tally.placesUsed : 0,
@@ -286,12 +318,15 @@ export const getGroupRegistration = onCall({timeoutSeconds: 60}, async (request)
   const uid = request.auth?.uid;
   const data = (request.data ?? {}) as Record<string, unknown>;
   return withStructuredLogs({op: "getGroupRegistration", uid: uid ?? null, args: {eventId: data.eventId}}, async () => {
-    const {eventRef, event} = await managed(uid, data.eventId);
+    const {eventRef, event, money} = await managedOrFinance(uid, data.eventId);
     const groupId = typeof data.groupId === "string" ? data.groupId : "";
     const group = await eventRef.collection("groups").doc(groupId).get();
     if (!group.exists) throw new HttpsError("not-found", "We couldn't find this group.");
     const registrationId = group.data()!.registrationId;
-    if (typeof registrationId !== "string") return {registration: null};
+    // A group added by hand keeps its money on its quiet registration.
+    const moneyFor = typeof registrationId === "string" ? registrationId : addedRegistrationId(groupId);
+    const moneyView = money ? await groupMoney(eventRef, event, groupId, moneyFor) : null;
+    if (typeof registrationId !== "string") return {registration: null, money: moneyView};
     const regRef = eventRef.collection("registrations").doc(registrationId);
     const [reg, changes, people, waivers, held] = await Promise.all([
       regRef.get(),
@@ -345,6 +380,77 @@ export const getGroupRegistration = onCall({timeoutSeconds: 60}, async (request)
           };
         }),
       },
+      money: moneyView,
     };
   });
 });
+
+/** The summary's money line from `moneyTally/current` (Req 46). */
+function moneyLine(event: Data, tally: Data | undefined) {
+  const n = (v: unknown) => (typeof v === "number" ? v : 0);
+  return {
+    currency: typeof event.currency === "string" ? event.currency : "USD",
+    billed: n(tally?.billed), paid: n(tally?.paid), pending: n(tally?.pending),
+    outstanding: n(tally?.outstanding), refundDue: n(tally?.refundDue),
+  };
+}
+
+/**
+ * A group's money for its registration page (Req 46): the stored fee with
+ * each person's name, Finance's adjustments, the figures and state, the
+ * money history from the ledger (newest first, at most 50, authors by
+ * name), and what "Apply new prices" would make the fee. Null when the
+ * group has no money record.
+ */
+async function groupMoney(eventRef: Ref, event: Data, groupId: string, registrationId: string) {
+  const regRef = eventRef.collection("registrations").doc(registrationId);
+  const [moneySnap, people, ledger] = await Promise.all([
+    moneyDoc(regRef).get(),
+    eventRef.collection("participants").where("groupId", "==", groupId).get(),
+    eventRef.collection("ledger").where("registrationId", "==", registrationId).orderBy("at", "desc").limit(50).get(),
+  ]);
+  const m = moneySnap.data();
+  const fee = storedFeeOf(m);
+  if (!m || !fee) return null;
+  const n = (v: unknown) => (typeof v === "number" ? v : 0);
+  const names = new Map(people.docs.map((p) => [p.id, String(p.data().name ?? "")]));
+  const authors = [...new Set([
+    ...ledger.docs.map((d) => d.data().by),
+    ...(Array.isArray(m.adjustments) ? m.adjustments.map((a: Data) => a.by) : []),
+  ].filter((u): u is string => typeof u === "string" && u !== ""))];
+  const profiles = authors.length ? await db().getAll(...authors.map((u) => eventRef.collection("profiles").doc(u))) : [];
+  const nameOf = new Map(profiles.map((p) => [p.id, String(p.data()?.displayName ?? "")]));
+  const prices = moneyOf(event).prices;
+  const atNew = feeAtNewPrices({
+    prices, people: feePeopleOf(people.docs), stored: fee, now: clock.now(),
+    adjustments: adjustmentsOf(m), noFee: m.noFee === true,
+  });
+  return {
+    registrationId,
+    currency: typeof event.currency === "string" ? event.currency : "USD",
+    fee: {
+      ...fee,
+      lines: fee.lines.map((l) => ({...l, name: names.get(l.personId) ?? ""})),
+      addOns: fee.addOns.map((a) => ({...a, name: names.get(a.personId) ?? ""})),
+    },
+    adjustments: (Array.isArray(m.adjustments) ? m.adjustments : []).map((a: Data) => ({
+      amount: n(a.amount), reason: String(a.reason ?? ""), by: nameOf.get(String(a.by)) ?? "", at: n(a.at),
+    })),
+    noFee: m.noFee === true,
+    paid: n(m.paid), refunded: n(m.refunded), pending: n(m.pending),
+    donation: {pledged: n(m.donation?.pledged), received: n(m.donation?.received)},
+    balanceDue: n(m.balanceDue), amountToPay: n(m.amountToPay), outstanding: n(m.outstanding),
+    refundDue: n(m.refundDue), status: typeof m.status === "string" ? m.status : null,
+    history: ledger.docs.map((d) => {
+      const e = d.data();
+      return {
+        id: d.id, kind: String(e.kind ?? ""), method: e.method ?? null, amount: n(e.amount),
+        feePart: n(e.feePart), donationPart: n(e.donationPart), reference: e.reference ?? null,
+        reason: e.reason ?? null, by: nameOf.get(String(e.by)) ?? "", at: millis(e.at),
+        ...(typeof e.noFee === "boolean" ? {noFee: e.noFee} : {}),
+        ...(e.newPrices === true ? {newPrices: true} : {}),
+      };
+    }),
+    atNewPrices: sameFee(fee, atNew) ? null : atNew.total,
+  };
+}

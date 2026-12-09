@@ -1,6 +1,7 @@
 import {createHash} from "crypto";
 import {ADDED} from "../money/groupFees";
 import {feeToStore, moneyDoc} from "../money/fees";
+import {mirrorOf, writeMoney} from "../money/record";
 import {moneyOf} from "../money/moneyOf";
 import {hasPrices} from "../money/settings";
 import {clock} from "../utils/clock";
@@ -254,7 +255,14 @@ export const updateRegistration = onCall({timeoutSeconds: 60}, async (request) =
         prices: money.prices, priced: hasPrices(money), money: moneySnap.data(), now: clock.now(),
         people: form.people.map((p, i) => ({id: ids[i], categoryId: p.categoryId, addOns: p.signUps})),
       });
-      if (fee) tx.set(moneyDoc(regDoc.ref), {fee, updatedAt: now}, {merge: true});
+      if (fee) {
+        const before = new Map(peopleSnap.docs.map((d) => [d.id, d.data().paymentStatus ?? null]));
+        writeMoney(tx, {
+          eventRef, regRef: regDoc.ref, registrationStatus: reg.status, registrationPaymentStatus: reg.paymentStatus ?? null,
+          money: moneySnap.exists ? moneySnap.data() : undefined, group: mirrorOf(groupDoc),
+          people: ids.map((id) => ({ref: eventRef.collection("participants").doc(id), paymentStatus: before.get(id) ?? null})),
+        }, {fee});
+      }
       return {registrationId: regDoc.id, status: reg.status, changed: changes.length};
     });
     // Fewer people free places for the waitlist (Req 32a, #248).

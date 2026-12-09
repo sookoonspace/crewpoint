@@ -451,6 +451,19 @@ service cloud.firestore {
         allow read, write: if false;
       }
 
+      // The money record (Spec #321 Req 48, 49; Technical Decision 1;
+      // #327): the append-only ledger and the event's money totals. Only
+      // money.read reads them; only the server writes them, and its code
+      // creates ledger entries without ever updating or deleting one.
+      match /ledger/{entryId} {
+        allow read: if request.auth != null && can(eventId, 'money.read');
+        allow write: if false;
+      }
+      match /moneyTally/{docId} {
+        allow read: if request.auth != null && can(eventId, 'money.read');
+        allow write: if false;
+      }
+
       // Likely duplicates (Spec #233 Req 38-41, #250): match keys and
       // pairs, kept and read only by the server.
       match /duplicateKeys/{key} {
@@ -686,7 +699,7 @@ service cloud.firestore {
                                    'arrivalAt', 'departureAt', 'optOuts', 'signUps', 'invitedTo',
                                    'registrationId', 'registrationStatus',
                                    'waiverVersions', 'missingWaivers', 'waiversMissing',
-                                   'possibleDuplicate', 'rsvp', 'guestOf'])
+                                   'possibleDuplicate', 'rsvp', 'guestOf', 'paymentStatus'])
             && (d.get('categoryId', null) == null || d.categoryId is string)
             && attendanceIsValid(d)
             && answersAreValid(d)
@@ -716,7 +729,8 @@ service cloud.firestore {
           && !('waiversMissing' in request.resource.data)
           && !('possibleDuplicate' in request.resource.data)
           && !('rsvp' in request.resource.data)
-          && !('guestOf' in request.resource.data);
+          && !('guestOf' in request.resource.data)
+          && !('paymentStatus' in request.resource.data);
 
         // Both the group it was in and the one it goes to must be editable,
         // so a linked adult cannot move someone out of their group.
@@ -738,7 +752,8 @@ service cloud.firestore {
           && fieldUnchanged('waiversMissing')
           && fieldUnchanged('possibleDuplicate')
           && fieldUnchanged('rsvp')
-          && fieldUnchanged('guestOf');
+          && fieldUnchanged('guestOf')
+          && fieldUnchanged('paymentStatus');
 
         // Someone in a registration holds a place, so only
         // `registrations.manage` removes them here (#242); families change

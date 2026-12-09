@@ -226,9 +226,9 @@
  {
   "id": "C-04",
   "title": "Check (#1043) and cash recorded by finance with method and reference.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #327: Finance's recordPayment records cash and checks (a check's number required) with method and reference in the append-only ledger, splits fee first, and updates the group's balance and payment status; F5's check #1043 and cash.",
+  "tested": true
  },
  {
   "id": "C-05",
@@ -254,9 +254,9 @@
  {
   "id": "C-08",
   "title": "Admin changes the fee per adult or the kid age cutoff → totals recalculate. Families already paid are not re-billed unless finance chooses to `[ASSUMPTION]`.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PARTIAL",
+  "gap": "Built in #327 for a changed price: stored fees, paid families and the money totals stay as they were until Finance applies new prices to the groups it chooses (applyNewPrices). Gap: a changed age cutoff does not move people already registered into a new age group, so it has nothing to apply yet.",
+  "tested": true
  },
  {
   "id": "C-09",
@@ -275,9 +275,9 @@
  {
   "id": "C-11",
   "title": "Partial cancellation: one person cancels, the family stays, counts and fee recalculate.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #326 and #327: removing one person from a registration frees their place and reprices the group, keeping the others' stored lines; the family stays registered, and when it had paid more than the new fee Refund due shows, with nothing refunded on its own.",
+  "tested": true
  },
  {
   "id": "C-12",

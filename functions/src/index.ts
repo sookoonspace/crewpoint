@@ -78,3 +78,5 @@ export {renderPdfPrototype} from "./pdf/pdfPrototype";
 export {saveMoneySettings} from "./money/moneySettings";
 export {quoteFee} from "./money/quoteFee";
 export {onFeePeopleWritten, onPricesSet} from "./money/groupFees";
+export {recordPayment, adjustFee, setNoFee, applyNewPrices} from "./money/finance";
+export {onMoneyRegistrationStatus} from "./money/record";
