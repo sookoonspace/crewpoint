@@ -42,7 +42,10 @@ for m in re.finditer(r'^\| \*\*(N-\d\d)\*\* \| ([^|]+) \|', doc, re.M):
 
 record = OrderedDict((s['id'], s) for s in json.load(open(RECORD, encoding='utf-8')))
 finished = set(json.load(open(FINISHED, encoding='utf-8'))['finished'])
-assert list(record) == list(titles), 'scenarios.json and the test spec list different scenarios'
+# Gaps from docs/guide/GAPS.md (GAP-…) a spec asked to track here sit after
+# the test spec's scenarios, outside its counts, in their own table.
+guide = OrderedDict((i, record[i]) for i in record if i.startswith('GAP-'))
+assert [i for i in record if i not in guide] == list(titles), 'scenarios.json and the test spec list different scenarios'
 unknown = {s['status'] for s in record.values()} - set(ST)
 assert not unknown, f'unknown statuses: {unknown}'
 
@@ -131,7 +134,7 @@ assert not problems, '\n'.join(problems)
 
 total_ok = sum(v[0] for v in summary.values())
 total_bad = sum(v[1] for v in summary.values())
-overall = Counter(r['status'] for r in record.values())
+overall = Counter(r['status'] for i, r in record.items() if i not in guide)
 sha = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 
 SEC = OrderedDict([
@@ -210,6 +213,14 @@ for i, t in titles.items():
         ev = '·'
     t2 = t if len(t) < 90 else t[:87].rsplit(' ', 1)[0] + '…'
     w(f'| {i} | {cell(t2)} | {row["status"]} | {cell(ev)} | {cell(row["gap"])} | {stage(i, row)} | {priority(i)} |')
+if guide:
+    w('\n### 3.1 Gaps from the testers\' guide\n')
+    w('Tracked here because a spec asked for it; not counted in the totals above.\n')
+    w('| ID | Gap | Status | Evidence | Note |\n|---|---|---|---|---|')
+    for i, row in guide.items():
+        ok, bad = summary.get(i, (0, 0))
+        ev = f'`{i}` tests ({ok} pass' + (f', {bad} fail)' if bad else ')') if i in summary else '·'
+        w(f'| {i} | {cell(row["title"])} | {row["status"]} | {cell(ev)} | {cell(row["gap"])} |')
 w('\n## 4. Priorities by the real calendar\n')
 w('**P0: before announcing registration (Nov–Dec 2026)**\n')
 w('- **Legal:** lawyer approval of the privacy policy, then Stage 1 to prod (Z-01, Z-04), the nonprofit\'s legal name, EIN and receipt wording (D-15, Z-06), and the waiver (Z-03).')

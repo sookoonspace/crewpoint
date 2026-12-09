@@ -129,6 +129,8 @@ async function seed(
     // #327: the append-only ledger and the event's money totals.
     await setDoc(doc(db, `${E}/ledger/x1`), {registrationId: 'r1', kind: 'payment', amount: 5000, by: 'owner'});
     await setDoc(doc(db, `${E}/moneyTally/current`), {billed: 15000, paid: 5000});
+    // #328: a family's Zelle report.
+    await setDoc(doc(db, `${E}/paymentReports/p1`), {registrationId: 'r1', method: 'zelle', amount: 5000, status: 'pending'});
     await setDoc(doc(db, `${E}/participants/registered`), {
       name: 'Rani', sortName: 'rani', groupId: 'g1', isChild: false, createdBy: 'owner', status: 'active',
       registrationId: 'r1', registrationStatus: 'submitted', paymentStatus: 'partlyPaid',
@@ -286,6 +288,15 @@ describe.each(ROLES)('%s', (role) => {
     await assertFails(updateDoc(doc(as(role), `${E}/ledger/x1`), {amount: 1}));
     await assertFails(deleteDoc(doc(as(role), `${E}/ledger/x1`)));
     await assertFails(setDoc(doc(as(role), `${E}/moneyTally/current`), {paid: 0}));
+  });
+
+  test(`Zelle and check reports: ${holds(role, 'money.read') ? 'reads them' : 'cannot read them'}, and nobody writes them (#328)`, async () => {
+    const money = holds(role, 'money.read');
+    await expectAccess(money, getDoc(doc(as(role), `${E}/paymentReports/p1`)));
+    await expectAccess(money, getDocs(query(collection(as(role), `${E}/paymentReports`), where('registrationId', '==', 'r1'))));
+    await assertFails(setDoc(doc(as(role), `${E}/paymentReports/p2`), {registrationId: 'r1', method: 'zelle', amount: 1}));
+    await assertFails(updateDoc(doc(as(role), `${E}/paymentReports/p1`), {status: 'confirmed'}));
+    await assertFails(deleteDoc(doc(as(role), `${E}/paymentReports/p1`)));
   });
 
   test('payment status: copied by the server only, never set or changed by a client (#327)', async () => {

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'roles_robot.dart';
 
-/// Drives a group's Money section (#327): Record payment, Adjust fee, No
-/// fee and Apply new prices, on the group's registration page.
+/// Drives a group's Money section (#327, #328): Record payment, Adjust fee,
+/// No fee, Apply new prices and reported payments, on the group's
+/// registration page.
 class MoneyRobot extends RolesRobot {
   MoneyRobot(super.tester);
 
@@ -46,6 +47,34 @@ class MoneyRobot extends RolesRobot {
   Future<void> toggleNoFee() async {
     await tap(const Key('$_k.noFee'));
     await tap(const Key('$_k.confirm.go'));
+    await finishTransition();
+  }
+
+  /// Confirms report [id] with the [received] amount (as typed), [donation]
+  /// of it toward the donation (#328).
+  Future<void> confirmReport(
+    String id, {
+    String? received,
+    String? donation,
+  }) async {
+    await tap(Key('$_k.reports.$id.confirm'));
+    await finishTransition();
+    if (received != null) {
+      await typeInto(const Key('$_k.reports.confirmSheet.amount'), received);
+    }
+    if (donation != null) {
+      await typeInto(const Key('$_k.reports.confirmSheet.donation'), donation);
+    }
+    await tap(const Key('$_k.reports.confirmSheet.save'));
+    await finishTransition();
+  }
+
+  /// Rejects report [id] for [reason] (#328).
+  Future<void> rejectReport(String id, {required String reason}) async {
+    await tap(Key('$_k.reports.$id.reject'));
+    await finishTransition();
+    await typeInto(const Key('$_k.reports.rejectSheet.reason'), reason);
+    await tap(const Key('$_k.reports.rejectSheet.save'));
     await finishTransition();
   }
 

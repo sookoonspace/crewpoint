@@ -13,6 +13,7 @@ import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
+import 'package:crewpoint_app/app/features/money/presentation/widgets/payments_section.dart';
 import 'package:crewpoint_app/app/features/registration/application/my_waiting_provider.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/widgets/group_adults.dart';
@@ -78,7 +79,7 @@ Future<void> goToEvent(BuildContext context, WidgetRef ref, String slug) async {
 /// the sign-in gate: the registration's status with an icon and colour,
 /// when it was sent, the waitlist number, who is in it, and the
 /// after-registration note for submitted groups. Without a registration it
-/// offers Register. No fee is shown (Req 7).
+/// offers Register. With a fee, the Payments section (Spec #321 Req 45).
 class MyRegistrationScreen extends ConsumerWidget {
   const MyRegistrationScreen({super.key, required this.slug});
 
@@ -177,6 +178,15 @@ class MyRegistrationScreen extends ConsumerWidget {
               ],
             ),
           ),
+          // The family's own money (Spec #321 Req 45; #328).
+          if (v.money case final money?)
+            PaymentsSection(
+              slug: slug,
+              money: money,
+              timeZone: v.timeZone,
+              canReport: r.status == 'submitted' || r.status == 'pending',
+              onChanged: () => ref.invalidate(myRegistrationProvider(key)),
+            ),
           // Linked adults and invites (#251), while the registration stands.
           if (r.status != 'cancelled')
             GroupAdultsSection(

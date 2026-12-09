@@ -14,6 +14,7 @@ getAdminApp();
 const {submitRegistration} = require('../src/registration/submitRegistration');
 const {updateRegistration} = require('../src/registration/updateRegistration');
 const {recordPayment, applyNewPrices} = require('../src/money/finance');
+const {reportPayment, confirmPaymentReport, rejectPaymentReport} = require('../src/money/reports');
 /* eslint-enable @typescript-eslint/no-var-requires */
 
 const E = 'derod';
@@ -129,6 +130,49 @@ describe('C — Fees & payments', () => {
     expect(await treasurer(applyNewPrices, {registrationIds: [f11]})).toEqual({changed: 1, refused: {}});
     expect([(await moneyOf(f4)).fee.total, (await moneyOf(f11)).fee.total]).toEqual([15000, 17500]);
     expect(await tally()).toEqual(expect.objectContaining({billed: 32500, outstanding: 17500}));
+  });
+
+  // Zelle and check reports (#328): a family reports, Finance decides.
+  const report = (uid: string, data: object) => ftest.wrap(reportPayment)({
+    auth: {uid}, data: {slug: SLUG, sentOn: '2026-11-30', idempotencyKey: `report-${++keys}`, ...data},
+  });
+  const decide = (fn: unknown, data: object) =>
+    ftest.wrap(fn)({auth: {uid: 'treasurer'}, data: {eventId: E, ...data}});
+
+  test('C-03 F4 sends Zelle: Pending until the treasurer confirms it, then Paid; totals before and after match', async () => {
+    const f4 = await registerId('f4', [aged('Savita', 74)]);
+    const before = await tally();
+    expect(before).toEqual(expect.objectContaining({billed: 15000, outstanding: 15000}));
+    const {reportId} = await report('f4', {method: 'zelle', amount: 15000, senderName: 'Savita Shah'});
+    expect(await moneyOf(f4)).toEqual(expect.objectContaining({pending: 15000, status: 'pending'}));
+    // Pending money never counts as paid.
+    expect(await tally()).toEqual(expect.objectContaining({billed: 15000, pending: 15000, outstanding: 0}));
+    expect((await tally()).paid ?? 0).toBe(0);
+    await decide(confirmPaymentReport, {reportId, amount: 15000});
+    expect(await moneyOf(f4)).toEqual(expect.objectContaining({paid: 15000, pending: 0, status: 'paid'}));
+    expect(await tally()).toEqual(expect.objectContaining({billed: 15000, paid: 15000, pending: 0, outstanding: 0}));
+    const [entry] = (await db().collection(`events/${E}/ledger`).get()).docs.map((d) => d.data());
+    expect(entry).toEqual(expect.objectContaining({kind: 'payment', method: 'zelle', amount: 15000, reportId}));
+  });
+
+  test('C-14 F11\'s Zelle never arrives: the treasurer rejects the report, the family is emailed and is unpaid again', async () => {
+    const f11 = await registerId('f11', [aged('Kavita', 38), aged('Ishan', 13), aged('Mira', 7)]);
+    const {reportId} = await report('f11', {method: 'zelle', amount: 15000});
+    expect((await moneyOf(f11)).status).toBe('pending');
+    await decide(rejectPaymentReport, {reportId, reason: 'Nothing arrived in our account by Feb 20'});
+    expect(await moneyOf(f11)).toEqual(expect.objectContaining({pending: 0, outstanding: 15000, status: 'unpaid'}));
+    const mail = (await db().collection('mailOutbox').where('template', '==', 'paymentReportRejected').get()).docs;
+    expect(mail.map((d) => d.data().to)).toEqual(['f11@example.com']);
+    expect(mail[0].data().data.reason).toBe('Nothing arrived in our account by Feb 20');
+  });
+
+  test('C-15 F5\'s Zelle is $400 against a $450 fee: the treasurer records $400 and the balance shows $50', async () => {
+    const f5 = await registerId('f5', [aged('Vikram', 47), aged('Anjali', 45), aged('Rohan', 18), aged('Tara', 14)]);
+    const {reportId} = await report('f5', {method: 'zelle', amount: 45000});
+    await decide(confirmPaymentReport, {reportId, amount: 40000});
+    expect(await moneyOf(f5)).toEqual(expect.objectContaining({
+      paid: 40000, pending: 0, balanceDue: 5000, outstanding: 5000, status: 'partlyPaid',
+    }));
   });
 
   test('C-11 one person cancels, the family stays, and its places and fee recalculate', async () => {

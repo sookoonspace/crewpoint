@@ -4,6 +4,7 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
 import 'package:crewpoint_app/app/features/registration/domain/public_event.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
+import 'package:crewpoint_app/app/features/money/domain/my_money.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/money/domain/pricing.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
@@ -410,6 +411,39 @@ abstract interface class MemberCalls {
     required String eventId,
     required List<String> registrationIds,
     required String idempotencyKey,
+  });
+
+  /// "I paid by Zelle" or "I'm mailing a check" (Spec #321 Req 20, #328):
+  /// the contact or a linked adult reports a payment, Pending until Finance
+  /// decides. [sentOn] is `YYYY-MM-DD`; a check needs [checkNumber].
+  /// Refusals carry `details.reason`: `invalid` (with `problems`),
+  /// `notRegistered`, `wrongStatus` or `notPriced`.
+  Future<void> reportPayment({
+    required String slug,
+    required ReportMethod method,
+    required int amount,
+    required String sentOn,
+    String? senderName,
+    String? checkNumber,
+    required String idempotencyKey,
+  });
+
+  /// Confirms a report with the [amount] actually received (Req 21),
+  /// [donationPart] of it toward the donation (else fee first). Needs
+  /// money.record.
+  Future<void> confirmPaymentReport({
+    required String eventId,
+    required String reportId,
+    required int amount,
+    int? donationPart,
+  });
+
+  /// Rejects a report with a [reason] (Req 21); the family is emailed.
+  /// Needs money.record.
+  Future<void> rejectPaymentReport({
+    required String eventId,
+    required String reportId,
+    required String reason,
   });
 
   /// The open likely-duplicate pairs, for `registrations.manage` (#250).
@@ -1055,6 +1089,49 @@ class FirebaseMemberCalls implements MemberCalls {
               as num?)
           ?.toInt() ??
       0;
+
+  @override
+  Future<void> reportPayment({
+    required String slug,
+    required ReportMethod method,
+    required int amount,
+    required String sentOn,
+    String? senderName,
+    String? checkNumber,
+    required String idempotencyKey,
+  }) => _call('reportPayment', {
+    'slug': slug,
+    'method': method.name,
+    'amount': amount,
+    'sentOn': sentOn,
+    'senderName': ?senderName,
+    'checkNumber': ?checkNumber,
+    'idempotencyKey': idempotencyKey,
+  });
+
+  @override
+  Future<void> confirmPaymentReport({
+    required String eventId,
+    required String reportId,
+    required int amount,
+    int? donationPart,
+  }) => _call('confirmPaymentReport', {
+    'eventId': eventId,
+    'reportId': reportId,
+    'amount': amount,
+    'donationPart': ?donationPart,
+  });
+
+  @override
+  Future<void> rejectPaymentReport({
+    required String eventId,
+    required String reportId,
+    required String reason,
+  }) => _call('rejectPaymentReport', {
+    'eventId': eventId,
+    'reportId': reportId,
+    'reason': reason,
+  });
 
   @override
   Future<List<DuplicatePair>> getDuplicates(String eventId) async => [

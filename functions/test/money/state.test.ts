@@ -34,7 +34,7 @@ describe('moneyState', () => {
     const state = moneyState(figures(rest));
     const {remind, ...expected} = c.expected;
     expect(state).toEqual(expected);
-    expect(owesReminder(state, {atCheckIn})).toBe(remind);
+    expect(owesReminder(state, {atCheckIn, pending: rest.pending ?? 0})).toBe(remind);
   });
 });
 

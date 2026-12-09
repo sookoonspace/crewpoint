@@ -20,7 +20,7 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 330 | [Stage 2B: Card payments](issues/0330-stage-2b-card-payments.md) | open |
 | 329 | [Stage 2B: Stripe connection](issues/0329-stage-2b-stripe-connection.md) | open |
 | 328 | [Stage 2B: Zelle and check reports and My registration Payments](issues/0328-stage-2b-zelle-and-check-reports-and-my-registration-payment.md) | open |
-| 327 | [Stage 2B: Money record, statuses and Finance recording](issues/0327-stage-2b-money-record-statuses-and-finance-recording.md) | open |
+| 327 | [Stage 2B: Money record, statuses and Finance recording](issues/0327-stage-2b-money-record-statuses-and-finance-recording.md) | closed |
 | 326 | [Stage 2B: Pricing and fees on every registration](issues/0326-stage-2b-pricing-and-fees-on-every-registration.md) | closed |
 | 325 | [Stage 2B: Money words and Fees and payments settings](issues/0325-stage-2b-money-words-and-fees-and-payments-settings.md) | closed |
 | 324 | [Stage 2B: Gujarati PDF prototype on dev](issues/0324-stage-2b-gujarati-pdf-prototype-on-dev.md) | closed |
@@ -134,12 +134,13 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (223)
+## Pull requests (224)
 
 | # | Title | State |
 | --- | --- | --- |
-| 348 | [feat(money): record payments in an append-only ledger for Finance](pulls/0348-feat-money-record-payments-in-an-append-only-ledger-for-fina.md) | open |
-| 347 | [feat(money): add payment status and balance rules with shared cases](pulls/0347-feat-money-add-payment-status-and-balance-rules-with-shared.md) | open |
+| 349 | [feat(money): show Finance each group's money and payment status](pulls/0349-feat-money-show-finance-each-group-s-money-and-payment-statu.md) | merged |
+| 348 | [feat(money): record payments in an append-only ledger for Finance](pulls/0348-feat-money-record-payments-in-an-append-only-ledger-for-fina.md) | merged |
+| 347 | [feat(money): add payment status and balance rules with shared cases](pulls/0347-feat-money-add-payment-status-and-balance-rules-with-shared.md) | merged |
 | 346 | [feat(money): show fees on the form and prices on the event page](pulls/0346-feat-money-show-fees-on-the-form-and-prices-on-the-event-pag.md) | merged |
 | 345 | [feat(money): price groups added by hand, imported or at the door](pulls/0345-feat-money-price-groups-added-by-hand-imported-or-at-the-doo.md) | merged |
 | 344 | [feat(money): store each registration's fee on the server](pulls/0344-feat-money-store-each-registration-s-fee-on-the-server.md) | merged |

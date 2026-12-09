@@ -18,6 +18,7 @@ import 'package:crewpoint_app/app/features/money/domain/money_format.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart'
     show parseAmount;
 import 'package:crewpoint_app/app/features/money/presentation/widgets/payment_status.dart';
+import 'package:crewpoint_app/app/features/money/presentation/widgets/report_review.dart';
 import 'package:crewpoint_app/app/features/schedule/domain/models/session.dart';
 
 const _k = 'registration.money';
@@ -228,6 +229,15 @@ class _MoneySectionState extends ConsumerState<MoneySection> {
             ],
           ),
         ),
+        // Zelle and check reports to confirm or reject (#328).
+        if (m.reports.isNotEmpty)
+          PendingReports(
+            eventId: event.id,
+            reports: m.reports,
+            currency: m.currency,
+            canDecide: canRecord,
+            onChanged: widget.onChanged,
+          ),
         if (m.refundDue > 0)
           CpCard(
             key: const Key('$_k.refundDue'),

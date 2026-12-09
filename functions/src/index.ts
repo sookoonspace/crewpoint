@@ -79,4 +79,5 @@ export {saveMoneySettings} from "./money/moneySettings";
 export {quoteFee} from "./money/quoteFee";
 export {onFeePeopleWritten, onPricesSet} from "./money/groupFees";
 export {recordPayment, adjustFee, setNoFee, applyNewPrices} from "./money/finance";
+export {reportPayment, confirmPaymentReport, rejectPaymentReport} from "./money/reports";
 export {onMoneyRegistrationStatus} from "./money/record";

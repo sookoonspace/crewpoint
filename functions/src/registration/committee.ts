@@ -1,8 +1,7 @@
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {AggregateField, FieldValue, getFirestore, Timestamp} from "firebase-admin/firestore";
-import {getAuth} from "firebase-admin/auth";
 import {withStructuredLogs} from "../utils/logging";
-import {enqueueEmail, normaliseEmail} from "../mail/outbox";
+import {enqueueEmail} from "../mail/outbox";
 import {hostingDomain} from "../account/signInLink";
 import {readPermissions, requirePermission} from "../events/members";
 import {registrationOf} from "./registrationSettings";
@@ -15,6 +14,8 @@ import {moneyOf} from "../money/moneyOf";
 import {moneyTallyRef} from "../money/record";
 import {hasPrices} from "../money/settings";
 import {clock} from "../utils/clock";
+import {contactEmail} from "./contact";
+import {reportViews} from "../money/reports";
 
 /**
  * The committee's registration tools (Spec #233 Req 4, 4a, 37, 52, 64,
@@ -203,25 +204,6 @@ export const manageRegistration = onCall({timeoutSeconds: 60}, async (request) =
   });
 });
 
-/** The contact's address for [registrationId], from their private details or account. */
-async function contactEmail(eventRef: Ref, reg: Data, registrationId: string): Promise<string | null> {
-  if (!reg.contactUid) return null;
-  const contact = await eventRef.collection("participants")
-    .where("registrationId", "==", registrationId).where("uid", "==", reg.contactUid).limit(1).get();
-  const details = contact.docs[0] ?
-    (await contact.docs[0].ref.collection("private").doc("details").get()).data() : undefined;
-  const fromDraft = reg.draft?.email;
-  let email = normaliseEmail(details?.email) ?? normaliseEmail(fromDraft);
-  if (!email) {
-    try {
-      email = normaliseEmail((await getAuth().getUser(reg.contactUid)).email);
-    } catch {
-      email = null;
-    }
-  }
-  return email;
-}
-
 /** Queues the confirmation (or the waitlist number) for a registration. */
 async function sendConfirmation(eventRef: Ref, registrationId: string): Promise<boolean> {
   const [eventDoc, regDoc, people] = await Promise.all([
@@ -399,15 +381,16 @@ function moneyLine(event: Data, tally: Data | undefined) {
  * A group's money for its registration page (Req 46): the stored fee with
  * each person's name, Finance's adjustments, the figures and state, the
  * money history from the ledger (newest first, at most 50, authors by
- * name), and what "Apply new prices" would make the fee. Null when the
- * group has no money record.
+ * name), what "Apply new prices" would make the fee, and the pending
+ * Zelle and check reports (#328). Null when the group has no money record.
  */
 async function groupMoney(eventRef: Ref, event: Data, groupId: string, registrationId: string) {
   const regRef = eventRef.collection("registrations").doc(registrationId);
-  const [moneySnap, people, ledger] = await Promise.all([
+  const [moneySnap, people, ledger, reports] = await Promise.all([
     moneyDoc(regRef).get(),
     eventRef.collection("participants").where("groupId", "==", groupId).get(),
     eventRef.collection("ledger").where("registrationId", "==", registrationId).orderBy("at", "desc").limit(50).get(),
+    reportViews(eventRef, registrationId),
   ]);
   const m = moneySnap.data();
   const fee = storedFeeOf(m);
@@ -452,5 +435,7 @@ async function groupMoney(eventRef: Ref, event: Data, groupId: string, registrat
       };
     }),
     atNewPrices: sameFee(fee, atNew) ? null : atNew.total,
+    // Zelle and check reports waiting for Finance (#328).
+    reports: reports.filter((r) => r.status === "pending"),
   };
 }

@@ -9,6 +9,7 @@ import {LocalText} from "./settings";
 import {clock} from "../utils/clock";
 import {firstDayOf, inviteState, isInvitable} from "./adultInvites";
 import {linkedGroupIds} from "./myGroups";
+import {ownMoney} from "../money/reports";
 
 const millis = (v: unknown): number | null => (v instanceof Timestamp ? v.toMillis() : null);
 
@@ -128,6 +129,9 @@ export const getMyRegistration = onCall({timeoutSeconds: 30}, async (request) =>
         adults: adultUids.map((u) => ({uid: u, name: linkedName.get(u) ?? "", contact: u === r.contactUid, you: u === uid})),
       },
       waivers: settings.blocks.waivers ? await waiverList(ref) : [],
+      // The family's own money (Spec #321 Req 45; #328): null without a fee.
+      money: await ownMoney(ref, event, found.id, new Map(sorted.map((p) =>
+        [p.id as string, {name: String(p.name ?? ""), categoryId: (p.categoryId as string | undefined) ?? null}]))),
       note: noteFor(r.status, settings),
     };
   });

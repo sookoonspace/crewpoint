@@ -83,11 +83,12 @@ export function moneyState(f: MoneyFigures): MoneyState {
 }
 
 /**
- * Whether unpaid-balance reminders go to this group (Req 10, 23, 41): only
- * Unpaid or Partly paid, never No fee, Pending or paying at check-in.
+ * Whether unpaid-balance reminders go to this group (Req 10, 21, 23, 41):
+ * only Unpaid or Partly paid, never No fee, paying at check-in, or while a
+ * Zelle or check report is pending (`pending`, its fee part in cents).
  */
-export function owesReminder(state: MoneyState, {atCheckIn}: {atCheckIn: boolean}): boolean {
-  return !atCheckIn && (state.status === "unpaid" || state.status === "partlyPaid");
+export function owesReminder(state: MoneyState, {atCheckIn, pending}: {atCheckIn: boolean; pending: number}): boolean {
+  return !atCheckIn && pending <= 0 && (state.status === "unpaid" || state.status === "partlyPaid");
 }
 
 /**

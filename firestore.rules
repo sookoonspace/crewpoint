@@ -463,6 +463,13 @@ service cloud.firestore {
         allow read: if request.auth != null && can(eventId, 'money.read');
         allow write: if false;
       }
+      // Zelle and check reports (Spec #321 Req 20, 21; #328): families
+      // create them only through reportPayment and see their own through
+      // getMyRegistration; Finance reads them with money.read.
+      match /paymentReports/{reportId} {
+        allow read: if request.auth != null && can(eventId, 'money.read');
+        allow write: if false;
+      }
 
       // Likely duplicates (Spec #233 Req 38-41, #250): match keys and
       // pairs, kept and read only by the server.
