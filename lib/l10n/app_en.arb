@@ -4924,5 +4924,70 @@
   "ageMovesFailed": "Couldn't save. Try again.",
   "@ageMovesFailed": {
     "description": "Save failed."
+  },
+  "moneySettingsStripePending": "Verification pending",
+  "@moneySettingsStripePending": {
+    "description": "Stripe account status."
+  },
+  "moneySettingsStripeReady": "Ready",
+  "@moneySettingsStripeReady": {
+    "description": "Stripe account status."
+  },
+  "moneySettingsStripePendingHelp": "Stripe is checking the account. Card payments start once it's ready; finish anything Stripe asks for.",
+  "@moneySettingsStripePendingHelp": {
+    "description": "Help under Verification pending."
+  },
+  "moneySettingsStripeReadyHelp": "{groups} can pay by card, Apple Pay and Google Pay into the event's own Stripe account. CrewPoint takes no fee.",
+  "@moneySettingsStripeReadyHelp": {
+    "description": "Help under Ready; groups is the event's word.",
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySettingsStripeConnect": "Connect Stripe",
+  "@moneySettingsStripeConnect": {
+    "description": "Owner's button."
+  },
+  "moneySettingsStripeContinue": "Continue Stripe setup",
+  "@moneySettingsStripeContinue": {
+    "description": "Owner's button while pending."
+  },
+  "moneySettingsStripeDisconnect": "Disconnect",
+  "@moneySettingsStripeDisconnect": {
+    "description": "Owner's button."
+  },
+  "moneySettingsStripeDisconnectTitle": "Disconnect Stripe?",
+  "@moneySettingsStripeDisconnectTitle": {
+    "description": "Confirm title."
+  },
+  "moneySettingsStripeDisconnectBody": "Card payments stop and \"Payment needed to confirm\" turns off. Nothing changes in your Stripe account, and you can connect again later.",
+  "@moneySettingsStripeDisconnectBody": {
+    "description": "Confirm body."
+  },
+  "moneySettingsStripeDisconnected": "Stripe disconnected",
+  "@moneySettingsStripeDisconnected": {
+    "description": "After disconnecting."
+  },
+  "moneySettingsStripeOpened": "Finish the steps on Stripe's page, then come back here.",
+  "@moneySettingsStripeOpened": {
+    "description": "After opening Stripe's page."
+  },
+  "moneySettingsStripeOwnerOnly": "Only the Owner connects or disconnects Stripe.",
+  "@moneySettingsStripeOwnerOnly": {
+    "description": "For everyone else."
+  },
+  "moneySettingsStripeFailed": "Couldn't reach Stripe. Try again.",
+  "@moneySettingsStripeFailed": {
+    "description": "Call failed."
+  },
+  "moneySettingsStripeUnavailable": "Stripe isn't available here.",
+  "@moneySettingsStripeUnavailable": {
+    "description": "Refused: stripeUnavailable."
+  },
+  "moneySettingsStripeCurrency": "Card payments aren't available in this event's currency.",
+  "@moneySettingsStripeCurrency": {
+    "description": "Refused: currencyUnsupported."
   }
 }

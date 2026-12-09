@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:crewpoint_app/app/core/design/components/components.dart';
 import 'package:crewpoint_app/app/core/i18n/script_fonts.dart';
+import 'package:crewpoint_app/app/core/providers.dart';
+import 'package:crewpoint_app/app/core/services/url_launcher_service.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 
 import '../harness/roles_harness.dart';
@@ -10,9 +13,10 @@ import '../robots/roles_robot.dart';
 /// #325 (Spec #321 Req 1, 3, 15, 24, 25b, 44, 53): Event settings → Fees and
 /// payments. Finance (money.refund) sets prices, ways to pay, paying rules,
 /// the donation box, the refund policy and receipt details; someone with
-/// only event.manage reads them; Stripe is not connected yet, so card shows
-/// as not available and "Payment needed to confirm" stays off. The
-/// server's checks are in `functions/test/money/`.
+/// only event.manage reads them. Until the event's Stripe account is Ready
+/// (#329, connected by the Owner only), card shows as not available and
+/// "Payment needed to confirm" stays off. The server's checks are in
+/// `functions/test/money/`.
 void main() {
   late RolesHarness harness;
   const route = '/dashboard/event/${RolesHarness.eventId}/settings/money';
@@ -27,6 +31,8 @@ void main() {
     List<String> languages = const ['en'],
     String currency = 'USD',
     String? initialLocation,
+    Map<String, Object?>? stripe,
+    _Launcher? launcher,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -65,8 +71,19 @@ void main() {
         'money': ?money,
       },
     });
+    if (stripe != null) {
+      await harness.firestore
+          .doc('events/${RolesHarness.eventId}/moneyAccount/current')
+          .set(stripe);
+    }
     await tester.pumpWidget(
-      harness.buildApp(overrides: [systemTemplatesOverride()], locale: locale),
+      harness.buildApp(
+        overrides: [
+          systemTemplatesOverride(),
+          urlLauncherProvider.overrideWithValue(launcher ?? _Launcher()),
+        ],
+        locale: locale,
+      ),
     );
     final robot = RolesRobot(tester);
     await robot.settle();
@@ -96,7 +113,7 @@ void main() {
       'prices, and card as not available yet (Req 15)', (tester) async {
     final robot = await open(tester);
     expect(find.text('Fees and payments'), findsWidgets);
-    robot.expectVisible(const Key('$k.stripe.status'));
+    robot.expectVisible(const Key('$k.stripe.status.notConnected'));
     expect(find.text('Not connected'), findsOneWidget);
     robot.expectVisible(const Key('$k.method.card.unavailable'));
     expect(switchOn(tester, '$k.method.card'), isTrue);
@@ -358,4 +375,128 @@ void main() {
     expect(find.text('દાન આપો'), findsOneWidget);
     await robot.finish();
   });
+
+  group("the event's Stripe account (Spec #321 Req 5; #329)", () {
+    const st = '$k.stripe';
+
+    testWidgets('the Owner connects: Stripe\'s page opens and the status '
+        'turns to Verification pending', (tester) async {
+      final launcher = _Launcher();
+      final robot = await open(tester, as: 'owner', launcher: launcher);
+      robot.expectVisible(const Key('$st.status.notConnected'));
+      expect(find.text('Connect Stripe'), findsOneWidget);
+      robot.expectHidden(const Key('$st.disconnect'));
+      await robot.tap(const Key('$st.connect'));
+      await robot.settle();
+      expect(harness.calls.stripeActions, ['connect:${RolesHarness.eventId}']);
+      expect(launcher.opened, [
+        Uri.parse('https://connect.stripe.test/setup/acct_1'),
+      ]);
+      expect(
+        find.text("Finish the steps on Stripe's page, then come back here."),
+        findsOneWidget,
+      );
+      robot.expectVisible(const Key('$st.status.pending'));
+      expect(find.text('Continue Stripe setup'), findsOneWidget);
+      robot.expectVisible(const Key('$st.disconnect'));
+      // Card and "Payment needed to confirm" still wait for Ready.
+      robot.expectVisible(const Key('$k.method.card.unavailable'));
+      await robot.finish();
+    });
+
+    testWidgets('Ready: card is offered, "Payment needed to confirm" can be '
+        'turned on, and the Owner can disconnect', (tester) async {
+      final robot = await open(
+        tester,
+        as: 'owner',
+        stripe: const {'accountId': 'acct_1', 'status': 'ready'},
+      );
+      robot.expectVisible(const Key('$st.status.ready'));
+      robot.expectHidden(const Key('$st.connect'));
+      robot.expectHidden(const Key('$k.method.card.unavailable'));
+      final toggle = tester.widget<CpSwitchRow>(
+        find.byKey(const Key('$k.paymentToConfirm')),
+      );
+      expect(toggle.onChanged, isNotNull);
+      await robot.tap(const Key('$st.disconnect'));
+      await robot.tap(const Key('$st.disconnect.confirm'));
+      await robot.settle();
+      expect(harness.calls.stripeActions, [
+        'disconnect:${RolesHarness.eventId}',
+      ]);
+      robot.expectVisible(const Key('$st.status.notConnected'));
+      await robot.finish();
+    });
+
+    testWidgets('without Ready, "Payment needed to confirm" cannot be turned '
+        'on', (tester) async {
+      final robot = await open(
+        tester,
+        as: 'owner',
+        stripe: const {'accountId': 'acct_1', 'status': 'pending'},
+      );
+      final toggle = tester.widget<CpSwitchRow>(
+        find.byKey(const Key('$k.paymentToConfirm')),
+      );
+      expect(toggle.onChanged, isNull);
+      await robot.finish();
+    });
+
+    testWidgets('Finance sees the status but only the Owner connects', (
+      tester,
+    ) async {
+      final robot = await open(
+        tester,
+        stripe: const {'accountId': 'acct_1', 'status': 'pending'},
+      );
+      robot.expectVisible(const Key('$st.status.pending'));
+      robot.expectVisible(const Key('$st.ownerOnly'));
+      robot.expectHidden(const Key('$st.connect'));
+      robot.expectHidden(const Key('$st.disconnect'));
+      await robot.finish();
+    });
+
+    testWidgets('a refusal says why', (tester) async {
+      final robot = await open(tester, as: 'owner');
+      harness.calls.stripeRefusal = 'currencyUnsupported';
+      await robot.tap(const Key('$st.connect'));
+      await robot.settle();
+      expect(
+        find.text("Card payments aren't available in this event's currency."),
+        findsOneWidget,
+      );
+      await robot.finish();
+    });
+
+    testWidgets('works at 320 px, 200% text, in dark mode and Gujarati', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final robot = await open(
+        tester,
+        as: 'owner',
+        size: const Size(320, 9000),
+        locale: const Locale('gu'),
+        stripe: const {'accountId': 'acct_1', 'status': 'pending'},
+      );
+      expect(find.text('ચકાસણી બાકી'), findsOneWidget);
+      expect(find.text('Stripe ની ગોઠવણ ચાલુ રાખો'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await robot.finish();
+    });
+  });
+}
+
+/// Records the pages Connect opens instead of opening them.
+class _Launcher implements IUrlLauncher {
+  final opened = <Uri>[];
+
+  @override
+  Future<bool> launch(Uri uri) async {
+    opened.add(uri);
+    return true;
+  }
 }

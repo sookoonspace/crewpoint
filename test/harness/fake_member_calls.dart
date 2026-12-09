@@ -6,6 +6,7 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/role.dart';
 import 'package:crewpoint_app/app/features/money/domain/my_money.dart';
 import 'package:crewpoint_app/app/features/money/domain/group_money.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_account.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category_preview.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
@@ -799,7 +800,7 @@ class FakeMemberCalls implements MemberCalls {
   final Set<String> takenSlugs = {};
 
   /// Whether the event's Stripe account is Ready, for the
-  /// `stripeNotReady` refusal (#325); none is until #329.
+  /// `stripeNotReady` refusal (#325) and what onboarding answers (#329).
   bool stripeReady = false;
 
   /// Settings sent to `saveMoneySettings`, newest last.
@@ -1399,6 +1400,53 @@ class FakeMemberCalls implements MemberCalls {
       if (m?.atNewPrices != null) changed++;
     }
     return changed;
+  }
+
+  /// Every Stripe call (#329), newest last: `connect:eventId`,
+  /// `disconnect:eventId`.
+  final stripeActions = <String>[];
+
+  /// A `details.reason` the next Stripe call refuses with, then clears.
+  String? stripeRefusal;
+
+  void _stripeRefusal() {
+    final refusal = stripeRefusal;
+    if (refusal == null) return;
+    stripeRefusal = null;
+    throw FirebaseFunctionsException(
+      code: 'failed-precondition',
+      message: 'Refused.',
+      details: {'reason': refusal},
+    );
+  }
+
+  @override
+  Future<StripeOnboarding> startStripeOnboarding(String eventId) async {
+    calls.add('startStripeOnboarding:$eventId');
+    _maybeFail();
+    _stripeRefusal();
+    stripeActions.add('connect:$eventId');
+    final status = stripeReady ? StripeStatus.ready : StripeStatus.pending;
+    await firestore?.doc('events/$eventId/moneyAccount/current').set({
+      'accountId': 'acct_1',
+      'status': status.name,
+    });
+    return (
+      status: status,
+      url: stripeReady ? null : 'https://connect.stripe.test/setup/acct_1',
+    );
+  }
+
+  @override
+  Future<void> disconnectStripe(String eventId) async {
+    calls.add('disconnectStripe:$eventId');
+    _maybeFail();
+    _stripeRefusal();
+    stripeActions.add('disconnect:$eventId');
+    await firestore?.doc('events/$eventId/moneyAccount/current').set({
+      'accountId': null,
+      'status': 'notConnected',
+    });
   }
 
   /// What [previewCategories] answers, by event (#351); none moves when

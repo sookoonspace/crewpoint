@@ -81,4 +81,6 @@ export {onFeePeopleWritten, onPricesSet} from "./money/groupFees";
 export {recordPayment, adjustFee, setNoFee, applyNewPrices} from "./money/finance";
 export {reportPayment, confirmPaymentReport, rejectPaymentReport} from "./money/reports";
 export {saveCategories} from "./participants/saveCategories";
+export {startStripeOnboarding, disconnectStripe} from "./money/stripeAccount";
+export {stripeWebhook} from "./money/stripeWebhook";
 export {onMoneyRegistrationStatus} from "./money/record";

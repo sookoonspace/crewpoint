@@ -65,5 +65,10 @@
     "subject": "We couldn't confirm your payment for {{eventTitle}}",
     "text": "Hello,\n\nThe payment you reported for your {{word.registration.one.lower}} at {{eventTitle}} couldn't be confirmed, so it is no longer counted.\n\nThe reason given: {{reason}}\n\nPlease check your bank, then report it again or pay another way:\n\n{{link}}\n\nCrewPoint",
     "push": "We couldn't confirm your payment for {{eventTitle}}."
+  },
+  "stripeNotReady": {
+    "subject": "Card payments for {{eventTitle}} have stopped",
+    "text": "Hello,\n\nStripe says the account {{eventTitle}} takes card payments with is no longer ready, so {{word.group.other.lower}} can't pay by card for now. \"Payment needed to confirm\" has been turned off, so new registrations aren't held waiting for a card payment.\n\nThe Owner can check the account and finish anything Stripe asks for here:\n\n{{link}}\n\nCrewPoint",
+    "push": "Card payments for {{eventTitle}} have stopped. Check the Stripe account."
   }
 }

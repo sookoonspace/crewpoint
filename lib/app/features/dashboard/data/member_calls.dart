@@ -4,6 +4,7 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
 import 'package:crewpoint_app/app/features/registration/domain/public_event.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_account.dart';
 import 'package:crewpoint_app/app/features/money/domain/my_money.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category_preview.dart';
@@ -414,6 +415,15 @@ abstract interface class MemberCalls {
     required List<String> registrationIds,
     required String idempotencyKey,
   });
+
+  /// The Owner connects the event's Stripe account (Spec #321 Req 5,
+  /// #329): its status, and Stripe's onboarding page to open unless it is
+  /// already Ready. Refusals carry `details.reason`: `currencyUnsupported`,
+  /// `stripeUnavailable`.
+  Future<StripeOnboarding> startStripeOnboarding(String eventId);
+
+  /// The Owner stops CrewPoint using the event's Stripe account (#329).
+  Future<void> disconnectStripe(String eventId);
 
   /// Who would move to another age group if the event's age groups became
   /// [categories] (#351). Writes nothing. Needs `event.manage`.
@@ -1109,6 +1119,19 @@ class FirebaseMemberCalls implements MemberCalls {
               as num?)
           ?.toInt() ??
       0;
+
+  @override
+  Future<StripeOnboarding> startStripeOnboarding(String eventId) async {
+    final result = await _call('startStripeOnboarding', {'eventId': eventId});
+    return (
+      status: StripeStatus.parse(result['status']),
+      url: result['url'] as String?,
+    );
+  }
+
+  @override
+  Future<void> disconnectStripe(String eventId) =>
+      _call('disconnectStripe', {'eventId': eventId});
 
   @override
   Future<CategoryPreview> previewCategories({

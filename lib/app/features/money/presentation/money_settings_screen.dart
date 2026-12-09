@@ -13,6 +13,9 @@ import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/core/services/callable_errors.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/roles/role_views.dart';
+import 'package:crewpoint_app/app/features/money/application/money_account_provider.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_account.dart';
+import 'package:crewpoint_app/app/features/money/presentation/widgets/stripe_account.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
@@ -437,6 +440,16 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
     final words = _event.wordsIn(context.languageCode);
     final me = ref.watch(currentUserIdProvider) ?? '';
     final canEdit = _event.can(me, 'money.refund');
+    // The Stripe account is read with money.read (#329); without it the
+    // status is not shown, and the server still refuses what needs Ready.
+    final readsMoney = _event.can(me, 'money.read');
+    final stripe = readsMoney
+        ? ref.watch(stripeStatusProvider(_event.id)).value ??
+              StripeStatus.notConnected
+        : StripeStatus.notConnected;
+    final connected =
+        readsMoney &&
+        (ref.watch(stripeConnectedProvider(_event.id)).value ?? false);
     final canOpen = canEdit || _event.can(me, 'event.manage');
 
     Widget scaffold(Widget body, {Widget? bottom}) => PopScope(
@@ -637,24 +650,12 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
               icon: CpIcons.statusInfo,
             ),
           CpSectionHeader(title: s.cardHeading),
-          card([
-            Wrap(
-              spacing: cp.space.sm,
-              runSpacing: cp.space.sm,
-              children: [
-                CpTag(
-                  key: const Key('money.settings.stripe.status'),
-                  label: s.stripeNotConnected,
-                  tone: CpTagTone.quiet,
-                  icon: CpIcons.statusInfo,
-                ),
-              ],
-            ),
-            Text(
-              s.stripeHelp,
-              style: cp.type.bodyMedium.copyWith(color: cp.colors.textMuted),
-            ),
-          ]),
+          // The event's Stripe account (#329), live for money.read.
+          StripeAccountCard(
+            event: _event,
+            status: readsMoney ? stripe : null,
+            connected: connected,
+          ),
           CpSectionHeader(title: s.pricesHeading),
           card([
             Text(
@@ -771,18 +772,20 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
                     )
                   : null,
             ),
-            Padding(
-              padding: EdgeInsets.only(bottom: cp.space.sm),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: CpTag(
-                  key: const Key('money.settings.method.card.unavailable'),
-                  label: s.notAvailable,
-                  tone: CpTagTone.quiet,
-                  icon: CpIcons.statusInfo,
+            // Card is offered only with a Ready account.
+            if (stripe != StripeStatus.ready)
+              Padding(
+                padding: EdgeInsets.only(bottom: cp.space.sm),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: CpTag(
+                    key: const Key('money.settings.method.card.unavailable'),
+                    label: s.notAvailable,
+                    tone: CpTagTone.quiet,
+                    icon: CpIcons.statusInfo,
+                  ),
                 ),
               ),
-            ),
             method(MoneyMethod.zelle, s.zelle, s.zelleHelp(groups)),
             method(MoneyMethod.check, s.check, s.checkHelp(groups)),
             method(MoneyMethod.cash, s.cash, s.cashHelp(groups)),
@@ -828,15 +831,15 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
           ]),
           CpSectionHeader(title: s.payingHeading),
           switches([
-            // Turning it on needs a Ready Stripe account (Req 25b), which
-            // arrives with #329; turning it off is always allowed.
+            // Turning it on needs a Ready Stripe account (Req 25b);
+            // turning it off is always allowed.
             toggle(
               'paymentToConfirm',
               s.paymentToConfirm,
               s.paymentToConfirmHelp,
               _paymentToConfirm,
               (on) => _paymentToConfirm = on,
-              allowed: _paymentToConfirm,
+              allowed: _paymentToConfirm || stripe == StripeStatus.ready,
             ),
             toggle(
               'partPayments',

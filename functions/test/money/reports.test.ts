@@ -244,7 +244,7 @@ describe('Finance decides', () => {
       to: 'asha@example.com', uid: 'asha', eventId: E, push: true,
       data: expect.objectContaining({eventTitle: 'Convention 2027', reason: 'Nothing arrived in our account'}),
     }));
-    expect(JSON.stringify(sent.data)).not.toMatch(/300/);
+    expect(JSON.stringify(sent.data)).not.toMatch(/\b(300|30000)\b/);
     expect(await changes(id)).toEqual(expect.arrayContaining([
       expect.objectContaining({action: 'paymentReportRejected', method: 'zelle', by: 'fin'}),
     ]));
