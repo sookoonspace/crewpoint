@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:crewpoint_app/app/features/money/domain/group_money.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_settings.dart';
 
 DateTime? _time(Object? v) => v is num
@@ -30,6 +31,7 @@ class RegistrationSummary {
     this.review = false,
     this.slug,
     this.timeZone = 'UTC',
+    this.money,
   });
 
   factory RegistrationSummary.fromMap(Map<String, Object?> data) {
@@ -50,6 +52,7 @@ class RegistrationSummary {
       review: data['review'] == true,
       slug: data['slug'] as String?,
       timeZone: data['timeZone'] as String? ?? 'UTC',
+      money: RegistrationMoneyLine.tryParse(data['money']),
     );
   }
 
@@ -61,6 +64,10 @@ class RegistrationSummary {
   final bool review;
   final String? slug;
   final String timeZone;
+
+  /// The event's money line (#327), only for money.read and only when the
+  /// event has prices.
+  final RegistrationMoneyLine? money;
 
   StatusCount count(String status) =>
       byStatus[status] ?? (groups: 0, people: status == 'draft' ? null : 0);
@@ -249,4 +256,21 @@ class GroupRegistration {
       const ['submitted', 'pending', 'waitlisted'].contains(status);
   bool get canResend =>
       const ['submitted', 'pending', 'waitlisted'].contains(status);
+}
+
+/// What `getGroupRegistration` returns (#327): the registration (null for
+/// a group added by hand) and its money (null without money.read or a
+/// fee).
+@immutable
+class GroupRegistrationView {
+  const GroupRegistrationView({this.registration, this.money});
+
+  factory GroupRegistrationView.fromMap(Map<String, Object?> data) =>
+      GroupRegistrationView(
+        registration: GroupRegistration.tryParse(data['registration']),
+        money: GroupMoney.tryParse(data['money']),
+      );
+
+  final GroupRegistration? registration;
+  final GroupMoney? money;
 }

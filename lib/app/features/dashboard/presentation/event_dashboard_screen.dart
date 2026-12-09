@@ -600,8 +600,9 @@ class _ModuleHub extends ConsumerWidget {
           context.strings.counts.title,
           context.strings.counts.hubSubtitle,
         ),
-      // The Registration summary needs registrations.manage (Req 64, #249).
-      if (event.can(me, 'registrations.manage'))
+      // The Registration summary needs registrations.manage or money.read
+      // (Req 64, #249; Spec #321 Req 46, #327).
+      if (event.can(me, 'registrations.manage') || event.can(me, 'money.read'))
         entry(
           'registration',
           CpIcons.registration,

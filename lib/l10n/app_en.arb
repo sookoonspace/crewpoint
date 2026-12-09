@@ -4152,5 +4152,381 @@
   "registerFormFeeHelp": "Worked out from the event's prices. You'll see how to pay after you submit.",
   "@registerFormFeeHelp": {
     "description": "Note under the fee on Review."
+  },
+  "moneyHeading": "Money",
+  "@moneyHeading": {
+    "description": "Section heading on a group's registration page."
+  },
+  "moneyStatusUnpaid": "Unpaid",
+  "@moneyStatusUnpaid": {
+    "description": "Payment status."
+  },
+  "moneyStatusPending": "Payment pending",
+  "@moneyStatusPending": {
+    "description": "Payment status: a payment is on its way."
+  },
+  "moneyStatusPartlyPaid": "Partly paid",
+  "@moneyStatusPartlyPaid": {
+    "description": "Payment status."
+  },
+  "moneyStatusPaid": "Paid",
+  "@moneyStatusPaid": {
+    "description": "Payment status."
+  },
+  "moneyStatusRefunded": "Refunded",
+  "@moneyStatusRefunded": {
+    "description": "Payment status."
+  },
+  "moneyStatusDisputed": "Disputed",
+  "@moneyStatusDisputed": {
+    "description": "Payment status: the card payment is disputed."
+  },
+  "moneyStatusNoFee": "No fee",
+  "@moneyStatusNoFee": {
+    "description": "Payment status: Finance marked the group as owing nothing."
+  },
+  "moneyNotOwing": "Nothing is owed until the registration is confirmed.",
+  "@moneyNotOwing": {
+    "description": "Shown when the group is waitlisted or a draft."
+  },
+  "moneyAdjustment": "Adjusted: {reason}",
+  "@moneyAdjustment": {
+    "description": "A fee adjustment line with its reason.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyNoFeeLine": "No fee: nothing is owed",
+  "@moneyNoFeeLine": {
+    "description": "Line in the fee when No fee is on."
+  },
+  "moneyPaid": "Paid",
+  "@moneyPaid": {
+    "description": "Figure label: amount paid."
+  },
+  "moneyPending": "Pending",
+  "@moneyPending": {
+    "description": "Figure label: payments on their way."
+  },
+  "moneyAmountToPay": "Amount to pay",
+  "@moneyAmountToPay": {
+    "description": "Figure label: what is left to pay, fee and pledged donation."
+  },
+  "moneyDonation": "Donation",
+  "@moneyDonation": {
+    "description": "Figure label."
+  },
+  "moneyDonationOf": "{received} of {pledged}",
+  "@moneyDonationOf": {
+    "description": "Donation received of pledged.",
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "pledged": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundDue": "Refund due: {amount}",
+  "@moneyRefundDue": {
+    "description": "Paid more than the fee.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundDueHelp": "They paid more than the fee. Nothing is refunded automatically.",
+  "@moneyRefundDueHelp": {
+    "description": "Under Refund due."
+  },
+  "moneyRecordPayment": "Record payment",
+  "@moneyRecordPayment": {
+    "description": "Button."
+  },
+  "moneyAdjustFee": "Adjust fee",
+  "@moneyAdjustFee": {
+    "description": "Button."
+  },
+  "moneyNoFee": "No fee",
+  "@moneyNoFee": {
+    "description": "Button: mark the group as owing nothing."
+  },
+  "moneyChargeAgain": "Charge the fee again",
+  "@moneyChargeAgain": {
+    "description": "Button: undo No fee."
+  },
+  "moneyApplyNewPrices": "Apply new prices",
+  "@moneyApplyNewPrices": {
+    "description": "Button."
+  },
+  "moneyNewPricesNote": "At today's prices the fee would be {amount}.",
+  "@moneyNewPricesNote": {
+    "description": "Shown when prices changed since this group was priced.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyHistoryHeading": "Money history",
+  "@moneyHistoryHeading": {
+    "description": "Section heading."
+  },
+  "moneyNoHistory": "Nothing recorded yet.",
+  "@moneyNoHistory": {
+    "description": "Empty money history."
+  },
+  "moneyEntryCash": "Cash",
+  "@moneyEntryCash": {
+    "description": "History entry: a cash payment."
+  },
+  "moneyEntryCheck": "Check",
+  "@moneyEntryCheck": {
+    "description": "History entry: a check payment."
+  },
+  "moneyEntryZelle": "Zelle",
+  "@moneyEntryZelle": {
+    "description": "History entry: a Zelle payment."
+  },
+  "moneyEntryCard": "Card",
+  "@moneyEntryCard": {
+    "description": "History entry: a card payment."
+  },
+  "moneyEntryRefund": "Refund",
+  "@moneyEntryRefund": {
+    "description": "History entry."
+  },
+  "moneyEntryAdjusted": "Fee adjusted",
+  "@moneyEntryAdjusted": {
+    "description": "History entry."
+  },
+  "moneyEntryNoFee": "Marked No fee",
+  "@moneyEntryNoFee": {
+    "description": "History entry."
+  },
+  "moneyEntryChargedAgain": "Fee charged again",
+  "@moneyEntryChargedAgain": {
+    "description": "History entry."
+  },
+  "moneyEntryNewPrices": "New prices applied",
+  "@moneyEntryNewPrices": {
+    "description": "History entry."
+  },
+  "moneyEntryOther": "Money change",
+  "@moneyEntryOther": {
+    "description": "History entry of another kind."
+  },
+  "moneyReferenceLine": "Ref. {reference}",
+  "@moneyReferenceLine": {
+    "description": "A payment's reference in the history.",
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyAmount": "Amount",
+  "@moneyAmount": {
+    "description": "Field label."
+  },
+  "moneyMethod": "How it was paid",
+  "@moneyMethod": {
+    "description": "Field label: cash or check."
+  },
+  "moneyCheckNumber": "Check number",
+  "@moneyCheckNumber": {
+    "description": "Field label."
+  },
+  "moneyReference": "Reference (optional)",
+  "@moneyReference": {
+    "description": "Field label for a cash payment."
+  },
+  "moneyReferenceHelp": "A receipt number or note.",
+  "@moneyReferenceHelp": {
+    "description": "Help under the reference."
+  },
+  "moneyAmountInvalid": "Enter an amount above zero, such as 150 or 150.50.",
+  "@moneyAmountInvalid": {
+    "description": "Error."
+  },
+  "moneyCheckNumberNeeded": "Enter the check number.",
+  "@moneyCheckNumberNeeded": {
+    "description": "Error."
+  },
+  "moneyRecord": "Record",
+  "@moneyRecord": {
+    "description": "Button in the record payment sheet."
+  },
+  "moneyRecorded": "Payment recorded.",
+  "@moneyRecorded": {
+    "description": "Snack bar."
+  },
+  "moneyAdjustAdd": "Add to the fee",
+  "@moneyAdjustAdd": {
+    "description": "Choice."
+  },
+  "moneyAdjustTake": "Take off the fee",
+  "@moneyAdjustTake": {
+    "description": "Choice."
+  },
+  "moneyReason": "Reason",
+  "@moneyReason": {
+    "description": "Field label."
+  },
+  "moneyReasonOptional": "Reason (optional)",
+  "@moneyReasonOptional": {
+    "description": "Field label."
+  },
+  "moneyReasonNeeded": "Enter a reason.",
+  "@moneyReasonNeeded": {
+    "description": "Error."
+  },
+  "moneyAdjust": "Adjust",
+  "@moneyAdjust": {
+    "description": "Button in the adjust fee sheet."
+  },
+  "moneyAdjusted": "Fee adjusted.",
+  "@moneyAdjusted": {
+    "description": "Snack bar."
+  },
+  "moneyNoFeeTitle": "No fee?",
+  "@moneyNoFeeTitle": {
+    "description": "Dialog title."
+  },
+  "moneyNoFeeBody": "They'll owe nothing and get no payment reminders. What they've paid stays recorded.",
+  "@moneyNoFeeBody": {
+    "description": "Dialog body."
+  },
+  "moneyChargeAgainTitle": "Charge the fee again?",
+  "@moneyChargeAgainTitle": {
+    "description": "Dialog title."
+  },
+  "moneyChargeAgainBody": "They'll owe the fee again, less what they've paid.",
+  "@moneyChargeAgainBody": {
+    "description": "Dialog body."
+  },
+  "moneyNoFeeDone": "Marked No fee.",
+  "@moneyNoFeeDone": {
+    "description": "Snack bar."
+  },
+  "moneyChargedAgain": "The fee is owed again.",
+  "@moneyChargedAgain": {
+    "description": "Snack bar."
+  },
+  "moneyApplyTitle": "Apply today's prices?",
+  "@moneyApplyTitle": {
+    "description": "Dialog title."
+  },
+  "moneyApplyBody": "The fee goes from {old} to {now}. Each person keeps the date they were priced on.",
+  "@moneyApplyBody": {
+    "description": "Dialog body.",
+    "placeholders": {
+      "old": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyApply": "Apply",
+  "@moneyApply": {
+    "description": "Button."
+  },
+  "moneyApplied": "New prices applied.",
+  "@moneyApplied": {
+    "description": "Snack bar."
+  },
+  "moneyCancel": "Cancel",
+  "@moneyCancel": {
+    "description": "Button."
+  },
+  "moneyFailed": "That didn't work. Please try again.",
+  "@moneyFailed": {
+    "description": "Error."
+  },
+  "moneyNotPriced": "There's no fee to change.",
+  "@moneyNotPriced": {
+    "description": "Refusal: no stored fee."
+  },
+  "moneyWrongStatus": "This registration doesn't owe its fee yet.",
+  "@moneyWrongStatus": {
+    "description": "Refusal: waitlisted or draft."
+  },
+  "moneySummaryLine": "{billed} billed · {paid} paid · {pending} pending · {outstanding} outstanding",
+  "@moneySummaryLine": {
+    "description": "The event's money line on the Registration summary.",
+    "placeholders": {
+      "billed": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "pending": {
+        "type": "String"
+      },
+      "outstanding": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySummaryRefundDue": "{amount} refund due",
+  "@moneySummaryRefundDue": {
+    "description": "Under the money line.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneySummaryOpen": "See the money",
+  "@moneySummaryOpen": {
+    "description": "Row opening the Money screen."
+  },
+  "moneyScreenTitle": "Money",
+  "@moneyScreenTitle": {
+    "description": "Money screen title."
+  },
+  "moneyScreenComing": "The full money view is coming soon. Each {group}'s money is on its registration page.",
+  "@moneyScreenComing": {
+    "description": "Placeholder.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyFilter": "Payment",
+  "@moneyFilter": {
+    "description": "Filter chip on People."
+  },
+  "moneyClearFilter": "Show every payment status",
+  "@moneyClearFilter": {
+    "description": "Tooltip for clearing the payment filter."
+  },
+  "committeeLogPaymentRecorded": "Payment recorded",
+  "@committeeLogPaymentRecorded": {
+    "description": "Log entry."
+  },
+  "committeeLogFeeAdjusted": "Fee adjusted",
+  "@committeeLogFeeAdjusted": {
+    "description": "Log entry."
+  },
+  "committeeLogNoFeeSet": "Marked No fee",
+  "@committeeLogNoFeeSet": {
+    "description": "Log entry."
+  },
+  "committeeLogNoFeeCleared": "Fee charged again",
+  "@committeeLogNoFeeCleared": {
+    "description": "Log entry."
+  },
+  "committeeLogNewPricesApplied": "New prices applied",
+  "@committeeLogNewPricesApplied": {
+    "description": "Log entry."
   }
 }

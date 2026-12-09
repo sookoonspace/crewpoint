@@ -15,6 +15,8 @@ import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/roles/role_views.dart';
 import 'package:crewpoint_app/app/features/participants/application/roster_controller.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_state.dart';
+import 'package:crewpoint_app/app/features/money/presentation/widgets/payment_status.dart';
 import 'package:crewpoint_app/app/features/participants/application/roster_filters.dart';
 import 'package:crewpoint_app/app/features/registration/application/waivers_provider.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/widgets/registration_status.dart';
@@ -114,7 +116,33 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
     registrationStatus: ownGroups == null ? f.registrationStatus : null,
     possibleDuplicate: ownGroups == null && f.possibleDuplicate,
     notAnswered: ownGroups == null && f.notAnswered,
+    paymentStatus: ownGroups == null ? f.paymentStatus : null,
   );
+
+  /// Picks a payment status to list (#327), for money.read.
+  Future<void> _pickPayment() async {
+    final s = context.strings.money;
+    final picked = await showCpSheet<PaymentStatus>(
+      context: context,
+      title: s.filter,
+      builder: (sheet) => CpCard(
+        child: CpRowGroup(
+          children: [
+            for (final status in PaymentStatus.values)
+              CpListRow(
+                key: Key('people.roster.payment.${status.name}'),
+                leading: PaymentStatusIcon(status: status),
+                title: s.status(status),
+                onTap: () => Navigator.of(sheet).pop(status),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null && mounted) {
+      _filtersController.setPaymentStatus(picked);
+    }
+  }
 
   /// Picks a registration status to list (#249). Drafts have no people.
   Future<void> _pickStatus() async {
@@ -473,6 +501,8 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
     final strings = context.strings.people;
     final fieldStrings = context.strings.fields;
     final me = ref.watch(currentUserIdProvider) ?? '';
+    // Payment status shows only to money.read (Spec #321 Req 46, #327).
+    final seesMoney = event.can(me, 'money.read');
     final filters = ref.watch(rosterFiltersProvider(event.id));
     // The other copy of the list (beside a chosen person) may have searched.
     ref.listen(rosterFiltersProvider(event.id).select((f) => f.search), (
@@ -538,7 +568,8 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                   !filters.missingWaiver &&
                   !filters.possibleDuplicate &&
                   !filters.notAnswered &&
-                  filters.registrationStatus == null,
+                  filters.registrationStatus == null &&
+                  filters.paymentStatus == null,
               onTap: _filtersController.clear,
             ),
             if (filters.group == null)
@@ -629,6 +660,26 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                 onTap: () =>
                     _filtersController.setMissingWaiver(!filters.missingWaiver),
               ),
+            // One payment status (#327), for money.read only: no one else
+            // sees how a group stands with money.
+            if (browses && event.can(me, 'money.read'))
+              if (filters.paymentStatus == null)
+                CpFilterChip(
+                  key: const Key('people.roster.paymentFilter'),
+                  label: context.strings.money.filter,
+                  menu: true,
+                  onTap: _pickPayment,
+                )
+              else
+                CpFilterChip(
+                  key: const Key('people.roster.paymentChip'),
+                  label: context.strings.money.status(filters.paymentStatus!),
+                  selected: true,
+                  onTap: _pickPayment,
+                  onClear: () => _filtersController.setPaymentStatus(null),
+                  clearKey: const Key('people.roster.paymentChip.clear'),
+                  clearTooltip: context.strings.money.clearFilter,
+                ),
             // People flagged as possible duplicates (#250, Req 39).
             if (event.can(me, 'registrations.manage'))
               CpFilterChip(
@@ -748,6 +799,7 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                 for (final p in roster.items)
                   _PersonTile(
                     person: p,
+                    showsPayment: seesMoney,
                     selected: p.id == widget.selectedId,
                     groupName: [
                       if (p.groupId != null) ?roster.groups[p.groupId]?.name,
@@ -765,6 +817,10 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
                         context.strings.rsvp.rosterAnswer(answer)
                       else if (p.registrationStatus case final status?)
                         context.strings.committee.status(status),
+                      // Their group's payment status, for money.read (#327).
+                      if (seesMoney)
+                        if (p.paymentStatus case final status?)
+                          context.strings.money.status(status),
                     ].join(' · '),
                     onTap: () => _open(p.id),
                   ),
@@ -921,11 +977,15 @@ class _PersonTile extends StatelessWidget {
   const _PersonTile({
     required this.person,
     this.groupName,
+    this.showsPayment = false,
     this.selected = false,
     required this.onTap,
   });
 
   final ParticipantModel person;
+
+  /// Shows the group's payment status (#327), for money.read.
+  final bool showsPayment;
   final String? groupName;
   final bool selected;
   final VoidCallback onTap;
@@ -944,15 +1004,32 @@ class _PersonTile extends StatelessWidget {
         leading: CpAvatar(name: person.name),
         title: name,
         subtitle: (groupName ?? '').isEmpty ? null : groupName,
-        // The status with an icon and colour too (Req 71).
-        trailing: person.rsvp != null
-            ? RsvpAnswerIcon(answer: person.rsvp!)
-            : person.registrationStatus == null
-            ? null
-            : RegistrationStatusIcon(status: person.registrationStatus!),
+        // The status with an icon and colour too (Req 71), then the
+        // payment status for money.read (#327).
+        trailing: _trailing(),
         selected: selected,
         onTap: () => CpListDetail.select(row, onTap),
       ),
+    );
+  }
+
+  Widget? _trailing() {
+    final status = person.rsvp != null
+        ? RsvpAnswerIcon(answer: person.rsvp!)
+        : person.registrationStatus == null
+        ? null
+        : RegistrationStatusIcon(status: person.registrationStatus!);
+    final payment = showsPayment ? person.paymentStatus : null;
+    if (payment == null) return status;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ?status,
+        PaymentStatusIcon(
+          key: Key('people.tile.${person.id}.payment.${payment.name}'),
+          status: payment,
+        ),
+      ],
     );
   }
 }

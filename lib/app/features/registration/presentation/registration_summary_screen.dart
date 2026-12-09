@@ -17,6 +17,8 @@ import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/roles/role_views.dart'
     show AdminNote, AdminScaffold, NoAccessView;
+import 'package:crewpoint_app/app/features/money/domain/group_money.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_format.dart';
 import 'package:crewpoint_app/app/features/participants/application/roster_filters.dart';
 import 'package:crewpoint_app/app/features/registration/application/rsvp_provider.dart';
 import 'package:crewpoint_app/app/features/registration/domain/committee.dart';
@@ -36,10 +38,13 @@ final registrationSummaryProvider = FutureProvider.autoDispose
       retry: (_, _) => null,
     );
 
-/// `registration` (Spec #233 Req 64, 4a; #249), for `registrations.manage`:
-/// counts by status, each opening its follow-up list, the not-yet-confirmed
-/// totals, places, the deadline, the public link with its QR code, the
-/// closing reminder, and shortcuts to the lists.
+/// `registration` (Spec #233 Req 64, 4a; #249), for `registrations.manage`
+/// or money.read (Spec #321 Req 46; #327): counts by status, each opening
+/// its follow-up list, the not-yet-confirmed totals, places, the deadline,
+/// the public link with its QR code, the closing reminder, and shortcuts to
+/// the lists; with money.read, the money line opening the Money screen.
+/// Without `registrations.manage` the lists, links and reminder are left
+/// out.
 class RegistrationSummaryScreen extends ConsumerStatefulWidget {
   const RegistrationSummaryScreen({super.key, required this.event});
 
@@ -110,7 +115,8 @@ class _RegistrationSummaryScreenState
     final s = context.strings.committee;
     final event = widget.event;
     final me = ref.watch(currentUserIdProvider) ?? '';
-    if (!event.can(me, 'registrations.manage')) {
+    if (!event.can(me, 'registrations.manage') &&
+        !event.can(me, 'money.read')) {
       return AdminScaffold(title: s.title, body: const NoAccessView());
     }
     final summary = ref.watch(registrationSummaryProvider(event.id));
@@ -137,6 +143,7 @@ class _RegistrationSummaryScreenState
   /// Personal links by delivery state (Req 13b, 64), each opening the
   /// list filtered to it; left out when the event has none to make.
   List<Widget> _links() {
+    if (!_manages) return const [];
     final rsvp = context.strings.rsvp;
     final cp = context.cp;
     final list = ref.watch(rsvpLinkListProvider(widget.event.id)).value;
@@ -181,7 +188,50 @@ class _RegistrationSummaryScreenState
     ];
   }
 
+  bool get _manages => widget.event.can(
+    ref.read(currentUserIdProvider) ?? '',
+    'registrations.manage',
+  );
+
+  /// The event's money line (Req 64; #327), opening the Money screen.
+  List<Widget> _money(RegistrationMoneyLine? m) {
+    final me = ref.read(currentUserIdProvider) ?? '';
+    if (m == null || !widget.event.can(me, 'money.read')) return const [];
+    final s = context.strings.money;
+    final cp = context.cp;
+    String amount(int cents) => formatMoney(cents, m.currency);
+    return [
+      CpSectionHeader(title: s.heading),
+      CpCard(
+        child: CpListRow(
+          key: const Key('$_k.money'),
+          leading: Icon(
+            CpIcons.budget,
+            size: cp.sizes.iconMd,
+            color: cp.colors.accent,
+          ),
+          title: s.summaryLine(
+            billed: amount(m.billed),
+            paid: amount(m.paid),
+            pending: amount(m.pending),
+            outstanding: amount(m.outstanding),
+          ),
+          subtitle: m.refundDue > 0
+              ? s.summaryRefundDue(amount(m.refundDue))
+              : s.summaryOpen,
+          trailing: Icon(
+            CpIcons.chevronRight,
+            size: cp.sizes.iconMd,
+            color: cp.colors.textMuted,
+          ),
+          onTap: () => context.push('$_base/money'),
+        ),
+      ),
+    ];
+  }
+
   Widget _page(RegistrationSummary v) {
+    final manages = _manages;
     final s = context.strings.committee;
     final waitlist = context.strings.waitlist;
     final page = context.strings.eventPage;
@@ -214,6 +264,7 @@ class _RegistrationSummaryScreenState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: cp.space.lg,
             children: [
+              ..._money(v.money),
               CpSectionHeader(title: s.byStatusHeading),
               CpCard(
                 child: CpRowGroup(
@@ -232,15 +283,16 @@ class _RegistrationSummaryScreenState
                           if (v.count(status).people case final people?)
                             s.people(people),
                         ].join(' · '),
-                        // Drafts have no people to list yet.
-                        trailing: status == 'draft'
+                        // Drafts have no people to list yet, and the lists
+                        // need registrations.manage.
+                        trailing: status == 'draft' || !manages
                             ? null
                             : Icon(
                                 CpIcons.chevronRight,
                                 size: cp.sizes.iconMd,
                                 color: cp.colors.textMuted,
                               ),
-                        onTap: status == 'draft'
+                        onTap: status == 'draft' || !manages
                             ? null
                             : () => _openStatus(status),
                       ),
@@ -357,70 +409,73 @@ class _RegistrationSummaryScreenState
                     ],
                   ),
                 ),
-              CpSectionHeader(title: s.listsHeading),
-              CpCard(
-                child: CpRowGroup(
-                  children: [
-                    CpListRow(
-                      key: const Key('$_k.waitlist'),
-                      leading: Icon(
-                        CpIcons.placesFull,
-                        size: cp.sizes.iconMd,
-                        color: cp.colors.textMuted,
+              if (manages) ...[
+                CpSectionHeader(title: s.listsHeading),
+                CpCard(
+                  child: CpRowGroup(
+                    children: [
+                      CpListRow(
+                        key: const Key('$_k.waitlist'),
+                        leading: Icon(
+                          CpIcons.placesFull,
+                          size: cp.sizes.iconMd,
+                          color: cp.colors.textMuted,
+                        ),
+                        title: waitlist.title,
+                        onTap: () => context.push('$_base/waitlist'),
                       ),
-                      title: waitlist.title,
-                      onTap: () => context.push('$_base/waitlist'),
-                    ),
-                    CpListRow(
-                      key: const Key('$_k.missingWaiver'),
-                      leading: Icon(
-                        CpIcons.terms,
-                        size: cp.sizes.iconMd,
-                        color: cp.colors.textMuted,
+                      CpListRow(
+                        key: const Key('$_k.missingWaiver'),
+                        leading: Icon(
+                          CpIcons.terms,
+                          size: cp.sizes.iconMd,
+                          color: cp.colors.textMuted,
+                        ),
+                        title: context.strings.people.missingWaiver,
+                        onTap: () {
+                          ref
+                              .read(
+                                rosterFiltersProvider(widget.event.id).notifier,
+                              )
+                              .setMissingWaiver(true);
+                          context.push('$_base/people');
+                        },
                       ),
-                      title: context.strings.people.missingWaiver,
-                      onTap: () {
-                        ref
-                            .read(
-                              rosterFiltersProvider(widget.event.id).notifier,
-                            )
-                            .setMissingWaiver(true);
-                        context.push('$_base/people');
-                      },
-                    ),
-                    CpListRow(
-                      key: const Key('$_k.duplicates'),
-                      leading: Icon(
-                        CpIcons.actionCompare,
-                        size: cp.sizes.iconMd,
-                        color: cp.colors.textMuted,
+                      CpListRow(
+                        key: const Key('$_k.duplicates'),
+                        leading: Icon(
+                          CpIcons.actionCompare,
+                          size: cp.sizes.iconMd,
+                          color: cp.colors.textMuted,
+                        ),
+                        title: context.strings.duplicates.title,
+                        onTap: () => context.push('$_base/people/duplicates'),
                       ),
-                      title: context.strings.duplicates.title,
-                      onTap: () => context.push('$_base/people/duplicates'),
-                    ),
-                    CpListRow(
-                      key: const Key('$_k.settings'),
-                      leading: Icon(
-                        CpIcons.actionSettings,
-                        size: cp.sizes.iconMd,
-                        color: cp.colors.textMuted,
+                      CpListRow(
+                        key: const Key('$_k.settings'),
+                        leading: Icon(
+                          CpIcons.actionSettings,
+                          size: cp.sizes.iconMd,
+                          color: cp.colors.textMuted,
+                        ),
+                        title: s.settings,
+                        onTap: () =>
+                            context.push('$_base/settings/registration'),
                       ),
-                      title: s.settings,
-                      onTap: () => context.push('$_base/settings/registration'),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              CpSectionHeader(title: s.remindHeading),
-              Text(s.remindHelp, style: muted),
-              CpButton.secondary(
-                key: const Key('$_k.remind'),
-                label: s.remind,
-                icon: CpIcons.authEmailField,
-                busy: _reminding,
-                expand: true,
-                onPressed: _reminding ? null : _remind,
-              ),
+                CpSectionHeader(title: s.remindHeading),
+                Text(s.remindHelp, style: muted),
+                CpButton.secondary(
+                  key: const Key('$_k.remind'),
+                  label: s.remind,
+                  icon: CpIcons.authEmailField,
+                  busy: _reminding,
+                  expand: true,
+                  onPressed: _reminding ? null : _remind,
+                ),
+              ],
             ],
           ),
         ),

@@ -1,6 +1,6 @@
 # What CrewPoint Can Do
 
-As of Dec 8, 2026
+As of Dec 9, 2026
 
 > Copy of the Claude Doc "What CrewPoint Can Do"
 > (<https://claude.ai/artifact/AjRxavgkUBfmpgqZVsdSmd>). Update both together
@@ -8,7 +8,7 @@ As of Dec 8, 2026
 
 ## About this document
 
-This is what CrewPoint can do as of December 8, 2026, in plain English. Each section covers one area of the app: what organizers can do, what guests and families see, and any limits.
+This is what CrewPoint can do as of December 9, 2026, in plain English. Each section covers one area of the app: what organizers can do, what guests and families see, and any limits.
 
 It is updated whenever a feature is added or a fix lands. Each update gets a dated line in the change log at the end, and the date at the top moves forward. Anything built but not yet checked on real phones or inboxes is listed under "Not yet built or not yet checked".
 
@@ -214,7 +214,7 @@ Families register through a public link, or answer a personal RSVP link, and org
 
 ## Fees and payments
 
-Stage 2B (money) is being built. Organizers can now set up how their event charges; groups cannot pay through CrewPoint yet.
+Stage 2B (money) is being built. Organizers can set up how their event charges, and Finance records cash and checks; groups cannot pay through CrewPoint yet.
 
 - **Fees and payments** in Event settings, which Finance also reaches from the event's page: a price per person by age band, a price for anyone without an age band, a price per group, a cap per group, dated price tiers such as early-bird, and paid add-ons per session.
 - **Ways to pay:** card (with Apple Pay and Google Pay, offered once the event's Stripe account is connected), Zelle, check, cash ("Pay cash at check-in") and pay at check-in. Templates turn sensible ones on: Convention offers card, Zelle, check and pay at check-in; Cricket and Golf offer card, Zelle and check. Templates never set prices.
@@ -222,8 +222,12 @@ Stage 2B (money) is being built. Organizers can now set up how their event charg
 - **Who:** only people who handle refunds (Finance, Admins and the Owner) change them; other organizers can read them.
 - **Families:** the event page shows a short price summary in English or Gujarati (for example "Child (up to 17) free, $150 per Adult (18+); Early-bird until Mar 1: $125 per Adult (18+)") and lists the ways to pay once prices are set; it never shows who has paid.
 - **Fees on every registration:** the registration form shows "Fee so far" for each person as they are added, by age band on the event's first day, and Review shows the fee the server works out, which counts. The server stores each group's fee when it registers, edits or completes its registration, and for groups added by hand, imported or added at the door. Someone added later is priced at that day's prices; someone removed takes their line away; later price changes never change a stored fee. Personal RSVP links stay free.
+- **Finance records money:** on a group's registration page, Finance sees the group's money: its payment status (Unpaid, Payment pending, Partly paid, Paid, Refunded, Disputed or No fee, each with its own icon and colour), what was paid, what's left to pay, the fee person by person, and every payment and change with who made it and when. Finance can record cash or a check (a check needs its number), adjust the fee up or down with a reason, mark a group "No fee" (it owes nothing and gets no reminders) or charge it again, and apply new prices to a group after prices change. Tapping twice, or trying again after a dropped connection, never records a payment twice.
+- **Overpaid:** when a group has paid more than its fee (for example after someone drops out), "Refund due" shows the amount. Nothing is refunded on its own; Finance decides.
+- **Price changes:** changing prices never changes what a group already owes. Finance chooses which groups get the new prices, and each person keeps the date they were first priced on.
+- **Who sees money:** only people who can read money (Finance, Admins, Co-owners and the Owner) see amounts. The Registration summary shows them a line such as "$2,550 billed · $1,650 paid · $300 pending · $600 outstanding". People shows each person's payment status with a Payment filter for them only. The registration desk sees registrations but never amounts; Finance sees no registration actions. Money records are kept permanently and are never changed, only added to.
 - **Currency:** an event's currency locks once it has prices or any money. Fees and payments is offered in US, Canadian and Australian dollars, euros, pounds and rupees.
-- **Next:** recording payments and payment status, Zelle and check reports, card payments, donations and receipts.
+- **Next:** Zelle and check reports from families, card payments, donations, receipts, refunds and the full Money screen (today a placeholder).
 
 ## Gujarati
 
@@ -286,6 +290,7 @@ Each feature or fix adds a line here, newest first.
 
 | Date | Change | Area |
 | --- | --- | --- |
+| Dec 9, 2026 | Finance records cash and checks, adjusts fees, marks No fee and applies new prices; payment status on People and each group's registration page; the money line on the Registration summary | Money |
 | Dec 8, 2026 | Fees on every registration: price summary on the event page, "Fee so far" on the form, the server's fee on Review, and fees for groups added by hand or imported | Money |
 | Dec 8, 2026 | Fees and payments settings: prices, ways to pay, paying rules, donation box, refund policy and receipt details; the event page lists ways to pay | Money |
 | Dec 8, 2026 | The server makes PDFs with Gujarati shown correctly: a test on dev with sample receipts and a sample report, measured for speed and memory | Gujarati, money |
