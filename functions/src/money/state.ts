@@ -1,0 +1,110 @@
+/**
+ * A registration's money state (Spec #321 Req 2, 9, 10, 29a, 30, 41;
+ * Technical Decision 2; #327), pure, and mirrored by
+ * `lib/app/features/money/domain/money_state.dart`. Both run
+ * `functions/test/fixtures/money_state_cases.json`, so change them together.
+ *
+ * The figures are kept on the registration's money document and moved only
+ * with a ledger entry in the same transaction. Amounts are cents; `paid`,
+ * `refunded` and `pending` are the fee's part only, the donation is apart.
+ */
+
+export const PAYMENT_STATUSES = [
+  "unpaid", "pending", "partlyPaid", "paid", "refunded", "disputed", "noFee",
+] as const;
+export type PaymentStatus = typeof PAYMENT_STATUSES[number];
+
+export interface MoneyFigures {
+  /** The stored fee's total (0 with No fee). */
+  fee: number;
+  noFee: boolean;
+  /** The fee's part of every payment received. */
+  paid: number;
+  /** The fee's part of every refund. */
+  refunded: number;
+  /** Zelle and check reports not yet confirmed. */
+  pending: number;
+  donationPledged: number;
+  donationReceived: number;
+  disputeOpen: boolean;
+  cancelled: boolean;
+}
+
+export interface MoneyState {
+  /** Fee minus payments plus refunds; below 0 when overpaid. */
+  balanceDue: number;
+  /** The balance due plus the donation pledged and not yet received (Req 29a). */
+  amountToPay: number;
+  /** The balance due less what is pending: fees only (Money screen, summary). */
+  outstanding: number;
+  /** How much was paid over the fee; Finance decides (Req 9). */
+  refundDue: number;
+  status: PaymentStatus;
+}
+
+/**
+ * How a payment splits (Req 30): the fee first, the donation last, and
+ * anything over both counts toward the fee, so Refund due shows.
+ */
+export function allocatePayment(
+  amount: number,
+  {balanceDue, donationOwed}: {balanceDue: number; donationOwed: number}
+): {feePart: number; donationPart: number} {
+  const toFee = Math.min(amount, Math.max(0, balanceDue));
+  const donationPart = Math.min(amount - toFee, Math.max(0, donationOwed));
+  return {feePart: amount - donationPart, donationPart};
+}
+
+/**
+ * The state of [f], with the status in the order of Req 2: No fee if
+ * marked; Disputed while a dispute is open; Refunded when cancelled with
+ * everything paid refunded; Paid at a balance of $0 or less; Pending when a
+ * report waits and nothing is confirmed; Partly paid; else Unpaid. The
+ * donation never changes the status.
+ */
+export function moneyState(f: MoneyFigures): MoneyState {
+  const balanceDue = f.fee - f.paid + f.refunded;
+  const net = f.paid - f.refunded;
+  const status: PaymentStatus =
+    f.noFee ? "noFee" :
+      f.disputeOpen ? "disputed" :
+        f.cancelled && f.paid > 0 && net <= 0 ? "refunded" :
+          balanceDue <= 0 ? "paid" :
+            f.pending > 0 && net <= 0 ? "pending" :
+              net > 0 ? "partlyPaid" :
+                "unpaid";
+  return {
+    balanceDue,
+    amountToPay: Math.max(0, balanceDue) + Math.max(0, f.donationPledged - f.donationReceived),
+    outstanding: Math.max(0, balanceDue - f.pending),
+    refundDue: Math.max(0, -balanceDue),
+    status,
+  };
+}
+
+/**
+ * Whether unpaid-balance reminders go to this group (Req 10, 23, 41): only
+ * Unpaid or Partly paid, never No fee, Pending or paying at check-in.
+ */
+export function owesReminder(state: MoneyState, {atCheckIn}: {atCheckIn: boolean}): boolean {
+  return !atCheckIn && (state.status === "unpaid" || state.status === "partlyPaid");
+}
+
+/**
+ * What one registration adds to `moneyTally/current`: amounts (`paid` net
+ * of refunds), and `statuses` counting groups by payment status.
+ */
+export interface TallyShare {
+  billed: number; paid: number; pending: number; outstanding: number; refunded: number; refundDue: number;
+  donationsPledged: number; donationsReceived: number;
+  statuses: Partial<Record<PaymentStatus, number>>;
+}
+
+export function tallyShare(f: MoneyFigures, s: MoneyState): TallyShare {
+  return {
+    billed: f.fee, paid: f.paid - f.refunded, pending: f.pending, outstanding: s.outstanding,
+    refunded: f.refunded, refundDue: s.refundDue,
+    donationsPledged: f.donationPledged, donationsReceived: f.donationReceived,
+    statuses: {[s.status]: 1},
+  };
+}

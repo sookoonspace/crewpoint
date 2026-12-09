@@ -1,0 +1,31 @@
+{
+  "_comment": "Spec #321 Req 2, 9, 10, 29a, 30, 41 (#327): a registration's balance due, Amount to pay, Refund due and payment status, and how a payment splits between fee and donation. Run by functions/test/money/state.test.ts and test/app/features/money/money_state_test.dart; change functions/src/money/state.ts and lib/app/features/money/domain/money_state.dart together. Amounts are cents. Figures left out are 0 or false.",
+  "allocation": [
+    {"name": "a payment of exactly the balance goes to the fee", "amount": 30000, "balanceDue": 30000, "donationOwed": 5100, "expected": {"feePart": 30000, "donationPart": 0}},
+    {"name": "the fee is paid first, the donation last", "amount": 35100, "balanceDue": 30000, "donationOwed": 5100, "expected": {"feePart": 30000, "donationPart": 5100}},
+    {"name": "a part payment goes wholly to the fee", "amount": 10000, "balanceDue": 30000, "donationOwed": 5100, "expected": {"feePart": 10000, "donationPart": 0}},
+    {"name": "with the fee paid, a payment goes to the donation", "amount": 5100, "balanceDue": 0, "donationOwed": 5100, "expected": {"feePart": 0, "donationPart": 5100}},
+    {"name": "more than both owed: the rest is fee, so Refund due shows", "amount": 40000, "balanceDue": 30000, "donationOwed": 5100, "expected": {"feePart": 34900, "donationPart": 5100}},
+    {"name": "an overpaid fee takes nothing more before the donation", "amount": 2500, "balanceDue": -1000, "donationOwed": 2500, "expected": {"feePart": 0, "donationPart": 2500}},
+    {"name": "nothing owed at all: all of it is fee", "amount": 5000, "balanceDue": 0, "donationOwed": 0, "expected": {"feePart": 5000, "donationPart": 0}}
+  ],
+  "state": [
+    {"name": "nothing paid is Unpaid", "figures": {"fee": 30000}, "expected": {"balanceDue": 30000, "amountToPay": 30000, "outstanding": 30000, "refundDue": 0, "status": "unpaid", "remind": true}},
+    {"name": "something paid is Partly paid", "figures": {"fee": 30000, "paid": 10000}, "expected": {"balanceDue": 20000, "amountToPay": 20000, "outstanding": 20000, "refundDue": 0, "status": "partlyPaid", "remind": true}},
+    {"name": "the balance at $0 is Paid", "figures": {"fee": 30000, "paid": 30000}, "expected": {"balanceDue": 0, "amountToPay": 0, "outstanding": 0, "refundDue": 0, "status": "paid", "remind": false}},
+    {"name": "a $0 fee is Paid", "figures": {"fee": 0}, "expected": {"balanceDue": 0, "amountToPay": 0, "outstanding": 0, "refundDue": 0, "status": "paid", "remind": false}},
+    {"name": "a pending report with nothing confirmed is Pending, not counted as paid or outstanding", "figures": {"fee": 30000, "pending": 30000}, "expected": {"balanceDue": 30000, "amountToPay": 30000, "outstanding": 0, "refundDue": 0, "status": "pending", "remind": false}},
+    {"name": "a pending report after a part payment stays Partly paid", "figures": {"fee": 30000, "paid": 10000, "pending": 5000}, "expected": {"balanceDue": 20000, "amountToPay": 20000, "outstanding": 15000, "refundDue": 0, "status": "partlyPaid", "remind": true}},
+    {"name": "payments over the fee are Paid with Refund due (Req 9)", "figures": {"fee": 15000, "paid": 45000}, "expected": {"balanceDue": -30000, "amountToPay": 0, "outstanding": 0, "refundDue": 30000, "status": "paid", "remind": false}},
+    {"name": "a refund adds back to the balance", "figures": {"fee": 15000, "paid": 45000, "refunded": 30000}, "expected": {"balanceDue": 0, "amountToPay": 0, "outstanding": 0, "refundDue": 0, "status": "paid", "remind": false}},
+    {"name": "a rise in the fee after paying is Partly paid again (C-09)", "figures": {"fee": 45000, "paid": 30000}, "expected": {"balanceDue": 15000, "amountToPay": 15000, "outstanding": 15000, "refundDue": 0, "status": "partlyPaid", "remind": true}},
+    {"name": "No fee wins over everything and is never reminded (Req 10)", "figures": {"fee": 0, "noFee": true}, "expected": {"balanceDue": 0, "amountToPay": 0, "outstanding": 0, "refundDue": 0, "status": "noFee", "remind": false}},
+    {"name": "No fee after paying shows Refund due", "figures": {"fee": 0, "noFee": true, "paid": 15000}, "expected": {"balanceDue": -15000, "amountToPay": 0, "outstanding": 0, "refundDue": 15000, "status": "noFee", "remind": false}},
+    {"name": "an open dispute is Disputed", "figures": {"fee": 30000, "paid": 30000, "disputeOpen": true}, "expected": {"balanceDue": 0, "amountToPay": 0, "outstanding": 0, "refundDue": 0, "status": "disputed", "remind": false}},
+    {"name": "cancelled with everything paid refunded is Refunded", "figures": {"fee": 0, "paid": 30000, "refunded": 30000, "cancelled": true}, "expected": {"balanceDue": 0, "amountToPay": 0, "outstanding": 0, "refundDue": 0, "status": "refunded", "remind": false}},
+    {"name": "everything refunded but not cancelled is not Refunded", "figures": {"fee": 30000, "paid": 30000, "refunded": 30000}, "expected": {"balanceDue": 30000, "amountToPay": 30000, "outstanding": 30000, "refundDue": 0, "status": "unpaid", "remind": true}},
+    {"name": "the status looks at the fee only: a pledged donation leaves it Paid (Req 29a)", "figures": {"fee": 30000, "paid": 30000, "donationPledged": 5100}, "expected": {"balanceDue": 0, "amountToPay": 5100, "outstanding": 0, "refundDue": 0, "status": "paid", "remind": false}},
+    {"name": "Amount to pay is the balance plus the donation not yet received", "figures": {"fee": 30000, "paid": 10000, "donationPledged": 5100, "donationReceived": 1000}, "expected": {"balanceDue": 20000, "amountToPay": 24100, "outstanding": 20000, "refundDue": 0, "status": "partlyPaid", "remind": true}},
+    {"name": "paying at check-in gets no unpaid reminders (Req 23)", "figures": {"fee": 30000, "atCheckIn": true}, "expected": {"balanceDue": 30000, "amountToPay": 30000, "outstanding": 30000, "refundDue": 0, "status": "unpaid", "remind": false}}
+  ]
+}

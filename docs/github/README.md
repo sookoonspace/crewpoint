@@ -21,7 +21,7 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 329 | [Stage 2B: Stripe connection](issues/0329-stage-2b-stripe-connection.md) | open |
 | 328 | [Stage 2B: Zelle and check reports and My registration Payments](issues/0328-stage-2b-zelle-and-check-reports-and-my-registration-payment.md) | open |
 | 327 | [Stage 2B: Money record, statuses and Finance recording](issues/0327-stage-2b-money-record-statuses-and-finance-recording.md) | open |
-| 326 | [Stage 2B: Pricing and fees on every registration](issues/0326-stage-2b-pricing-and-fees-on-every-registration.md) | open |
+| 326 | [Stage 2B: Pricing and fees on every registration](issues/0326-stage-2b-pricing-and-fees-on-every-registration.md) | closed |
 | 325 | [Stage 2B: Money words and Fees and payments settings](issues/0325-stage-2b-money-words-and-fees-and-payments-settings.md) | closed |
 | 324 | [Stage 2B: Gujarati PDF prototype on dev](issues/0324-stage-2b-gujarati-pdf-prototype-on-dev.md) | closed |
 | 321 | [Stage 2B: Money](issues/0321-stage-2b-money.md) | open |
@@ -134,10 +134,11 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (220)
+## Pull requests (221)
 
 | # | Title | State |
 | --- | --- | --- |
+| 346 | [feat(money): show fees on the form and prices on the event page](pulls/0346-feat-money-show-fees-on-the-form-and-prices-on-the-event-pag.md) | merged |
 | 345 | [feat(money): price groups added by hand, imported or at the door](pulls/0345-feat-money-price-groups-added-by-hand-imported-or-at-the-doo.md) | merged |
 | 344 | [feat(money): store each registration's fee on the server](pulls/0344-feat-money-store-each-registration-s-fee-on-the-server.md) | merged |
 | 343 | [feat(money): add pricing rules with shared cases on both sides](pulls/0343-feat-money-add-pricing-rules-with-shared-cases-on-both-sides.md) | merged |
