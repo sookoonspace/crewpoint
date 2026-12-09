@@ -1,7 +1,6 @@
 import 'package:crewpoint_app/app/features/money/domain/money_state.dart'
     show PaymentStatus;
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/custom_field.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/group_draft.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/link_request.dart';
@@ -366,13 +365,6 @@ class ParticipantRepository {
 
   Future<void> deleteField(String eventId, String fieldId) =>
       _fields(eventId).doc(fieldId).delete();
-
-  /// The event's categories, in `settings.categories`, keeping other settings.
-  Future<void> saveCategories(String eventId, List<EventCategory> categories) =>
-      _event(eventId).update({
-        'settings.categories': [for (final c in categories) c.toMap()],
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
 
   /// A group's answers: standard ones with filter tags on the group, and
   /// private ones in its private document.

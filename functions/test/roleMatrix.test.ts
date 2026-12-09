@@ -314,6 +314,10 @@ describe.each(ROLES)('%s', (role) => {
     await assertFails(updateDoc(doc(as(role), E), {'settings.money.paymentToConfirm': true}));
   });
 
+  test('age groups: only saveCategories, even for event.manage (#351)', async () => {
+    await assertFails(updateDoc(doc(as(role), E), {'settings.categories': [{id: 'adult', name: 'Adult', minAge: 13}]}));
+  });
+
   test('rate-limit counts: no client access (#240)', async () => {
     await assertFails(getDoc(doc(as(role), 'rateLimits/eventPage_x_1')));
     await assertFails(setDoc(doc(as(role), 'rateLimits/eventPage_x_1'), {count: 0}));

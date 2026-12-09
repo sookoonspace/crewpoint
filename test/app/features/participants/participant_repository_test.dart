@@ -1,7 +1,6 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:crewpoint_app/app/features/participants/data/participant_repository.dart';
-import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/custom_field.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/participant.dart';
 
@@ -356,23 +355,6 @@ void main() {
       expect(fields.map((f) => f.id), ['diet', 'allergy']);
       await repo.deleteField(e, 'diet');
       expect((await repo.watchFields(e).first).map((f) => f.id), ['allergy']);
-    });
-
-    test('saves the event categories into its settings', () async {
-      await firestore.doc('events/$e').set({
-        'title': 'Convention',
-        'settings': {
-          'expenseAccess': {'mode': 'involved'},
-        },
-      });
-      await repo.saveCategories(e, const [
-        EventCategory(id: 'child', name: 'Child', maxAge: 17, isChild: true),
-      ]);
-      final settings =
-          (await firestore.doc('events/$e').get()).data()!['settings'] as Map;
-      expect(categoriesOf(settings.cast()).single.maxAge, 17);
-      // Other settings are kept.
-      expect(settings['expenseAccess'], {'mode': 'involved'});
     });
 
     test("saves a group's answers, standard and private", () async {

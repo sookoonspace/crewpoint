@@ -80,4 +80,5 @@ export {quoteFee} from "./money/quoteFee";
 export {onFeePeopleWritten, onPricesSet} from "./money/groupFees";
 export {recordPayment, adjustFee, setNoFee, applyNewPrices} from "./money/finance";
 export {reportPayment, confirmPaymentReport, rejectPaymentReport} from "./money/reports";
+export {saveCategories} from "./participants/saveCategories";
 export {onMoneyRegistrationStatus} from "./money/record";

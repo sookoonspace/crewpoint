@@ -6,6 +6,8 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/role.dart';
 import 'package:crewpoint_app/app/features/money/domain/my_money.dart';
 import 'package:crewpoint_app/app/features/money/domain/group_money.dart';
+import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
+import 'package:crewpoint_app/app/features/participants/domain/models/category_preview.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_state.dart';
 import 'package:crewpoint_app/app/features/money/domain/pricing.dart';
@@ -1397,6 +1399,58 @@ class FakeMemberCalls implements MemberCalls {
       if (m?.atNewPrices != null) changed++;
     }
     return changed;
+  }
+
+  /// What [previewCategories] answers, by event (#351); none moves when
+  /// missing.
+  final categoryPreviews = <String, CategoryPreview>{};
+
+  /// Every [saveCategories], newest last: `existing`, `fees` and the age
+  /// groups' maps.
+  final categorySaves = <Map<String, Object?>>[];
+
+  /// A `details.reason` the next [saveCategories] refuses with, then clears.
+  String? categoryRefusal;
+
+  @override
+  Future<CategoryPreview> previewCategories({
+    required String eventId,
+    required List<EventCategory> categories,
+  }) async {
+    calls.add('previewCategories:$eventId');
+    _maybeFail();
+    return categoryPreviews[eventId] ?? const CategoryPreview();
+  }
+
+  @override
+  Future<int> saveCategories({
+    required String eventId,
+    required List<EventCategory> categories,
+    ExistingPeople existing = ExistingPeople.keep,
+    MovedFees fees = MovedFees.keep,
+  }) async {
+    calls.add('saveCategories:$eventId');
+    _maybeFail();
+    final refusal = categoryRefusal;
+    if (refusal != null) {
+      categoryRefusal = null;
+      throw FirebaseFunctionsException(
+        code: 'permission-denied',
+        message: 'Refused.',
+        details: {'reason': refusal},
+      );
+    }
+    categorySaves.add({
+      'existing': existing.name,
+      'fees': fees.name,
+      'categories': [for (final c in categories) c.toMap()],
+    });
+    await firestore?.doc('events/$eventId').update({
+      'settings.categories': [for (final c in categories) c.toMap()],
+    });
+    return existing == ExistingPeople.move
+        ? categoryPreviews[eventId]?.total ?? 0
+        : 0;
   }
 
   /// Every Zelle and check report sent (#328), newest last, as sent.

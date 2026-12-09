@@ -21,7 +21,7 @@ This is every open to-do for CrewPoint, by stage, with step-by-step instructions
 These six checks block the registration release; everything else in 2A is built and tested on dev. All of them use dev (`crewpoint-dev.web.app`) and the test event at `crewpoint-dev.web.app/e/checks-2026`. Never use a password or real card anywhere in these checks. If the page says registration is closed, tell me and I'll reopen it first.
 
 - [ ] **Proofread all Gujarati** (You, about 3–4 hours, can be split over days). Done:
-    1. Print `docs/i18n/gujarati-review.pdf` (1,128 lines, regenerated Dec 9 with Finance's money tools, the Payments section on My registration and the payment report email), or open it on a tablet. Each line shows the English beside the Gujarati, with an OK box and a space for a correction.
+    1. Print `docs/i18n/gujarati-review.pdf` (1,147 lines, regenerated Dec 9 with Finance's money tools, the Payments section on My registration, the payment report email and the age band change prompt), or open it on a tablet. Each line shows the English beside the Gujarati, with an OK box and a space for a correction.
     2. For each line, tick OK, or write the correct Gujarati in the space. Check spelling, the formal "you" (તમે), and that it reads naturally to an older family member.
     3. Parts 1 and 4 (63 key words and 56 event words) matter most: they repeat everywhere. Do those first.
     4. Send me the corrections: a photo of each marked page, or type them as "line number: correct Gujarati". Then mark this done.
@@ -132,7 +132,7 @@ These are the next stages to build, so their decisions come soonest. Each starts
 - [ ] **Enter the convention's money settings** (You, or me with your numbers). Done:
 
     Prices, ways to pay, Zelle and check details, refund policy, donation suggestions, pay-by date (or none), legal name, address, EIN and receipt prefix, in Event settings › Fees and payments (built and on dev Dec 8, #325).
-- [ ] **When the age cutoff changes, do registered people move age bands?** (You, before the convention's prices are final). Done:
+- [x] **When the age cutoff changes, do registered people move age bands?** (You, before the convention's prices are final). Done: Dec 9, 2026. You chose to let the owner decide each time: keep them, or move them with fees kept or following (built in #351).
 
     Today a changed age band (for example the children's age going from 17 to 12) applies only to people registered afterwards; people already registered keep their age band and fee. Tell me whether Finance should be able to move them to the new age bands, which would then change their fee when Finance applies new prices (scenario C-08).
 - [ ] **Refunds, waivers, tax and countries (D7)** (You, before 2B). Done:
@@ -243,6 +243,7 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 9, 2026 | Age band changes and people already registered (#351) | You, Claude | You chose a choice each time; built: keep, or move with fees kept or following; C-08 passes |
 | Dec 9, 2026 | Zelle and check reports and My registration's Payments built (#328) | Claude | Groups report Zelle and checks, Finance confirms or rejects; C-14, C-15 and GAP-WED-15 pass, C-03 partial until receipts (#332) |
 | Dec 9, 2026 | Finance's money record built (#327) | Claude | Payments, fee changes, No fee and new prices in a permanent money record; payment status on People; C-04 and C-11 pass, C-08 partial |
 | Dec 8, 2026 | Fees on every registration built (#326) | Claude | Pricing rules in both languages, fees stored for every group, "Fee so far" and the price summary; C-01 passes |

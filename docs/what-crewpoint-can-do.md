@@ -83,6 +83,7 @@ The People list holds everyone attending, with or without an account, children i
 - **Custom questions:** organizers add questions for each person or each group: text, number, date, single choice, multiple choice or yes/no. Each can be standard or private.
 - **Private details:** birth dates, emails, phone numbers and private answers are seen only by organizers allowed to, and by the adults of that person's own group.
 - **Age bands:** set from birth dates by the organizer's rules (for example Child, Youth, Adult), worked out on the event's first day.
+- **Changing an age band's ages:** when the new ages would put people already in the event into a different age band, CrewPoint lists who would move (for example "3 from Child to Adult") before saving. The organizer keeps them where they are (the new ages apply only from now on) or moves them; headcounts, filters and waivers follow. In an event with prices, the organizer also chooses whether each group's fee stays the same or follows the new age band (only someone who handles refunds can let fees follow). People without a birth date, and age bands picked by hand, stay as they are.
 - **Search and filters:** by name, group, age band, answers, registration status, RSVP answer, missing waivers and possible duplicates. The list loads 50 at a time, so large events stay quick.
 - **Import a spreadsheet:** upload a CSV, check a preview with suggested column matches, then import. A dry run reports problems first; re-importing updates the same people.
 - **Families manage their own:** the adults linked to a group can add and edit their own people and answers.
@@ -241,7 +242,7 @@ The whole registration path works in Gujarati, from the event page to "My regist
 - **Font:** the Gujarati font downloads only for people who choose Gujarati, so English users load less.
 - **Still English:** the first page that appears before the app loads, link previews, and PDF exports.
 - **Gujarati PDFs on the server (first step for 2B):** the server can now turn a page into a PDF with Gujarati letters joined correctly (ક્ષ, શ્ર, દેરોદ). It is a test on dev that makes a sample receipt in English and in Gujarati and a sample finance report; payment receipts and finance reports will use it. The owner checked the Gujarati sample on a phone on Dec 8, 2026. The app's own PDF exports stay as they are until Stage 3.
-- **Review pending:** a native speaker's review of all 1,128 Gujarati items is the next release step.
+- **Review pending:** a native speaker's review of all 1,147 Gujarati items is the next release step.
 
 ## Offline, speed, safety and upkeep
 
@@ -262,7 +263,7 @@ Registration is built but not released: it waits on the checks below. The later 
 
 **Release checks still open for registration**
 
-- [ ] A native speaker reviews all 1,128 Gujarati items
+- [ ] A native speaker reviews all 1,147 Gujarati items
 - [ ] Sign-in codes reach a Canadian and a UK phone number
 - [ ] Sign-in links work on an iPhone, with and without the app (needs a macOS and Xcode update first)
 - [ ] The event page and sign-in work on a real Android phone (a blank screen was seen on an emulator)
@@ -292,6 +293,7 @@ Each feature or fix adds a line here, newest first.
 
 | Date | Change | Area |
 | --- | --- | --- |
+| Dec 9, 2026 | Changing an age band's ages asks what happens to people already registered: keep them, or move them with their fees kept or following | Attendees, money |
 | Dec 9, 2026 | Groups see their fee, payments and balance on My registration and report Zelle or a mailed check; Finance confirms the amount received or rejects with a reason, which emails the group | Money |
 | Dec 9, 2026 | Finance records cash and checks, adjusts fees, marks No fee and applies new prices; payment status on People and each group's registration page; the money line on the Registration summary | Money |
 | Dec 8, 2026 | Fees on every registration: price summary on the event page, "Fee so far" on the form, the server's fee on Review, and fees for groups added by hand or imported | Money |
