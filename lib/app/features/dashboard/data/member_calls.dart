@@ -363,10 +363,53 @@ abstract interface class MemberCalls {
   /// returns how many were sent.
   Future<int> sendClosingReminder(String eventId);
 
-  /// A group's registration, or null for one added by hand (#249).
-  Future<GroupRegistration?> getGroupRegistration({
+  /// A group's registration (null for one added by hand, #249) and, for
+  /// money.read, its money (#327). Opens with `registrations.manage` or
+  /// money.read.
+  Future<GroupRegistrationView> getGroupRegistration({
     required String eventId,
     required String groupId,
+  });
+
+  /// Records cash or a check received (Spec #321 Req 22, #327); a check
+  /// needs its [reference]. Needs money.record. [idempotencyKey] is made
+  /// once per payment, so a retry records nothing new. Refusals carry
+  /// `details.reason`: `invalid`, `notPriced` or `wrongStatus`.
+  Future<void> recordPayment({
+    required String eventId,
+    required String registrationId,
+    required int amount,
+    required String method,
+    String? reference,
+    required String idempotencyKey,
+  });
+
+  /// Changes a group's fee by [amount] cents (negative for a discount)
+  /// with a [reason] (Req 10). Needs money.record.
+  Future<void> adjustFee({
+    required String eventId,
+    required String registrationId,
+    required int amount,
+    required String reason,
+    required String idempotencyKey,
+  });
+
+  /// Marks a group No fee, or owing its fee again (Req 10). Needs
+  /// money.record.
+  Future<void> setNoFee({
+    required String eventId,
+    required String registrationId,
+    required bool on,
+    String? reason,
+    required String idempotencyKey,
+  });
+
+  /// Prices the chosen registrations by today's rules (Req 9); returns how
+  /// many changed. Needs money.refund.
+  Future<int> applyNewPrices({
+    required String eventId,
+    required List<String> registrationIds,
+    required String idempotencyKey,
   });
 
   /// The open likely-duplicate pairs, for `registrations.manage` (#250).
@@ -941,15 +984,77 @@ class FirebaseMemberCalls implements MemberCalls {
       0;
 
   @override
-  Future<GroupRegistration?> getGroupRegistration({
+  Future<GroupRegistrationView> getGroupRegistration({
     required String eventId,
     required String groupId,
-  }) async => GroupRegistration.tryParse(
-    (await _call('getGroupRegistration', {
+  }) async => GroupRegistrationView.fromMap(
+    await _call('getGroupRegistration', {
       'eventId': eventId,
       'groupId': groupId,
-    }))['registration'],
+    }),
   );
+
+  @override
+  Future<void> recordPayment({
+    required String eventId,
+    required String registrationId,
+    required int amount,
+    required String method,
+    String? reference,
+    required String idempotencyKey,
+  }) => _call('recordPayment', {
+    'eventId': eventId,
+    'registrationId': registrationId,
+    'amount': amount,
+    'method': method,
+    'reference': ?reference,
+    'idempotencyKey': idempotencyKey,
+  });
+
+  @override
+  Future<void> adjustFee({
+    required String eventId,
+    required String registrationId,
+    required int amount,
+    required String reason,
+    required String idempotencyKey,
+  }) => _call('adjustFee', {
+    'eventId': eventId,
+    'registrationId': registrationId,
+    'amount': amount,
+    'reason': reason,
+    'idempotencyKey': idempotencyKey,
+  });
+
+  @override
+  Future<void> setNoFee({
+    required String eventId,
+    required String registrationId,
+    required bool on,
+    String? reason,
+    required String idempotencyKey,
+  }) => _call('setNoFee', {
+    'eventId': eventId,
+    'registrationId': registrationId,
+    'on': on,
+    'reason': ?reason,
+    'idempotencyKey': idempotencyKey,
+  });
+
+  @override
+  Future<int> applyNewPrices({
+    required String eventId,
+    required List<String> registrationIds,
+    required String idempotencyKey,
+  }) async =>
+      ((await _call('applyNewPrices', {
+                'eventId': eventId,
+                'registrationIds': registrationIds,
+                'idempotencyKey': idempotencyKey,
+              }))['changed']
+              as num?)
+          ?.toInt() ??
+      0;
 
   @override
   Future<List<DuplicatePair>> getDuplicates(String eventId) async => [

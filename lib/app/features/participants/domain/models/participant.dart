@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
+import 'package:crewpoint_app/app/features/money/domain/money_state.dart'
+    show PaymentStatus;
 import 'package:crewpoint_app/app/features/schedule/domain/models/attendance.dart';
 import 'package:flutter/foundation.dart';
 
@@ -27,6 +29,7 @@ class ParticipantModel {
     this.registrationStatus,
     this.rsvp,
     this.guestOf,
+    this.paymentStatus,
   });
 
   factory ParticipantModel.fromFirestore(
@@ -54,6 +57,7 @@ class ParticipantModel {
     registrationStatus: data['registrationStatus'] as String?,
     rsvp: data['rsvp'] as String?,
     guestOf: data['guestOf'] as String?,
+    paymentStatus: PaymentStatus.tryParse(data['paymentStatus']),
   );
 
   final String id;
@@ -98,6 +102,11 @@ class ParticipantModel {
   /// Their registration's status, mirrored by the server (Spec #233 Req
   /// 4a); null for someone added by hand or by import. Never written here.
   final String? registrationStatus;
+
+  /// Their group's payment status, copied by the server (Spec #321 Req 2;
+  /// #327), never an amount; null when the group owes nothing. Shown only
+  /// to money.read. Never written here.
+  final PaymentStatus? paymentStatus;
 
   /// Their answer on a personal link (#252): `yes`, `no`, `maybe` or
   /// `notAnswered`; null when they are on no link. Set only by the server.
@@ -159,6 +168,7 @@ class ParticipantModel {
     registrationStatus: registrationStatus,
     rsvp: rsvp,
     guestOf: guestOf,
+    paymentStatus: paymentStatus,
   );
 
   @override
@@ -182,7 +192,8 @@ class ParticipantModel {
       listEquals(other.invitedTo, invitedTo) &&
       other.registrationStatus == registrationStatus &&
       other.rsvp == rsvp &&
-      other.guestOf == guestOf;
+      other.guestOf == guestOf &&
+      other.paymentStatus == paymentStatus;
 
   @override
   int get hashCode => Object.hash(

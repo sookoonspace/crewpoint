@@ -134,10 +134,12 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (221)
+## Pull requests (223)
 
 | # | Title | State |
 | --- | --- | --- |
+| 348 | [feat(money): record payments in an append-only ledger for Finance](pulls/0348-feat-money-record-payments-in-an-append-only-ledger-for-fina.md) | open |
+| 347 | [feat(money): add payment status and balance rules with shared cases](pulls/0347-feat-money-add-payment-status-and-balance-rules-with-shared.md) | open |
 | 346 | [feat(money): show fees on the form and prices on the event page](pulls/0346-feat-money-show-fees-on-the-form-and-prices-on-the-event-pag.md) | merged |
 | 345 | [feat(money): price groups added by hand, imported or at the door](pulls/0345-feat-money-price-groups-added-by-hand-imported-or-at-the-doo.md) | merged |
 | 344 | [feat(money): store each registration's fee on the server](pulls/0344-feat-money-store-each-registration-s-fee-on-the-server.md) | merged |

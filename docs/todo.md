@@ -1,6 +1,6 @@
 # CrewPoint To-Do List
 
-As of Dec 7, 2026
+As of Dec 9, 2026
 
 > Copy of the Claude Doc "CrewPoint To-Do List"
 > (<https://claude.ai/artifact/Fi93R81Ci1y7Brdx1cyqeY>). Update both together:
@@ -132,6 +132,9 @@ These are the next stages to build, so their decisions come soonest. Each starts
 - [ ] **Enter the convention's money settings** (You, or me with your numbers). Done:
 
     Prices, ways to pay, Zelle and check details, refund policy, donation suggestions, pay-by date (or none), legal name, address, EIN and receipt prefix, in Event settings › Fees and payments (built and on dev Dec 8, #325).
+- [ ] **When the age cutoff changes, do registered people move age bands?** (You, before the convention's prices are final). Done:
+
+    Today a changed age band (for example the children's age going from 17 to 12) applies only to people registered afterwards; people already registered keep their age band and fee. Tell me whether Finance should be able to move them to the new age bands, which would then change their fee when Finance applies new prices (scenario C-08).
 - [ ] **Refunds, waivers, tax and countries (D7)** (You, before 2B). Done:
     1. The default refund rule (for example full refund until 30 days before, none after).
     2. Whether prices include tax, and which countries to launch in (today: US, Canada and UK).
@@ -240,6 +243,7 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 9, 2026 | Finance's money record built (#327) | Claude | Payments, fee changes, No fee and new prices in a permanent money record; payment status on People; C-04 and C-11 pass, C-08 partial |
 | Dec 8, 2026 | Fees on every registration built (#326) | Claude | Pricing rules in both languages, fees stored for every group, "Fee so far" and the price summary; C-01 passes |
 | Dec 8, 2026 | Fees and payments settings built (#325) | Claude | Prices, ways to pay, paying rules, donation, refund policy and receipt details; card waits for Stripe (#329) |
 | Dec 8, 2026 | Gujarati receipt PDF checked on a phone (#324) | You | ક્ષ, શ્ર and દેરોદ correct; the server PDF renderer is approved for receipts and reports |

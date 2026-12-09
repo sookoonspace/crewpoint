@@ -1,3 +1,5 @@
+import 'package:crewpoint_app/app/features/money/domain/money_state.dart'
+    show PaymentStatus;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/custom_field.dart';
@@ -18,6 +20,7 @@ class RosterQuery {
     this.registrationStatus,
     this.possibleDuplicate = false,
     this.notAnswered = false,
+    this.paymentStatus,
   });
 
   final String search;
@@ -49,6 +52,10 @@ class RosterQuery {
   /// own, with one index (`rsvp`, `sortName`).
   final bool notAnswered;
 
+  /// Only people whose group has this payment status (#327), for
+  /// money.read. On its own, with one index (`paymentStatus`, `sortName`).
+  final PaymentStatus? paymentStatus;
+
   @override
   bool operator ==(Object other) =>
       other is RosterQuery &&
@@ -60,6 +67,7 @@ class RosterQuery {
       other.registrationStatus == registrationStatus &&
       other.possibleDuplicate == possibleDuplicate &&
       other.notAnswered == notAnswered &&
+      other.paymentStatus == paymentStatus &&
       _sameList(other.groupIds, groupIds);
 
   @override
@@ -72,6 +80,7 @@ class RosterQuery {
     registrationStatus,
     possibleDuplicate,
     notAnswered,
+    paymentStatus,
     Object.hashAll(groupIds ?? const []),
   );
 
@@ -131,6 +140,9 @@ class ParticipantRepository {
     if (q.notAnswered) query = query.where('rsvp', isEqualTo: 'notAnswered');
     if (q.registrationStatus case final status?) {
       query = query.where('registrationStatus', isEqualTo: status);
+    }
+    if (q.paymentStatus case final status?) {
+      query = query.where('paymentStatus', isEqualTo: status.name);
     }
     final search = q.search.trim().toLowerCase();
     if (search.isNotEmpty) {

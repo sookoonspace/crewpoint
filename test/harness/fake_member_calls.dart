@@ -4,7 +4,9 @@ import 'package:crewpoint_app/app/features/dashboard/data/member_calls.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/expense_access.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/role.dart';
+import 'package:crewpoint_app/app/features/money/domain/group_money.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_state.dart';
 import 'package:crewpoint_app/app/features/money/domain/pricing.dart';
 import 'package:crewpoint_app/app/features/registration/domain/public_event.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
@@ -1176,14 +1178,220 @@ class FakeMemberCalls implements MemberCalls {
   /// What [getGroupRegistration] answers, by group ID.
   final groupRegistrations = <String, GroupRegistration>{};
 
+  /// A group's money (#327), by group ID; the finance calls change it as
+  /// the server would.
+  final groupMoney = <String, GroupMoney>{};
+
   @override
-  Future<GroupRegistration?> getGroupRegistration({
+  Future<GroupRegistrationView> getGroupRegistration({
     required String eventId,
     required String groupId,
   }) async {
     calls.add('getGroupRegistration:$groupId');
     _maybeFail();
-    return groupRegistrations[groupId];
+    return GroupRegistrationView(
+      registration: groupRegistrations[groupId],
+      money: groupMoney[groupId],
+    );
+  }
+
+  /// Every finance call (#327), newest last: `action`, `registrationId`
+  /// and what was sent.
+  final moneyActions = <Map<String, Object?>>[];
+
+  /// A refusal reason the next finance call throws (`notPriced`,
+  /// `wrongStatus`), then clears.
+  String? moneyRefusal;
+  final _moneyKeys = <String>{};
+
+  /// Applies [change] to the money of [registrationId] once per [key], as
+  /// `writeMoney` does, working the state out again.
+  void _money(
+    String action,
+    String registrationId,
+    String key,
+    Map<String, Object?> sent,
+    GroupMoney Function(GroupMoney) change,
+  ) {
+    calls.add('$action:$registrationId');
+    _maybeFail();
+    final refusal = moneyRefusal;
+    if (refusal != null) {
+      moneyRefusal = null;
+      throw FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: 'Refused.',
+        details: {'reason': refusal},
+      );
+    }
+    moneyActions.add({
+      'action': action,
+      'registrationId': registrationId,
+      'idempotencyKey': key,
+      ...sent,
+    });
+    if (!_moneyKeys.add(key)) return;
+    final entry = groupMoney.entries
+        .where((e) => e.value.registrationId == registrationId)
+        .firstOrNull;
+    if (entry == null) return;
+    groupMoney[entry.key] = _withState(change(entry.value));
+  }
+
+  static GroupMoney _withState(GroupMoney m) {
+    final state = moneyState(
+      MoneyFigures(
+        fee: m.total,
+        noFee: m.noFee,
+        paid: m.paid,
+        refunded: m.refunded,
+        pending: m.pending,
+        donationPledged: m.donationPledged,
+        donationReceived: m.donationReceived,
+      ),
+    );
+    return _copy(
+      m,
+      status: state.status,
+      balanceDue: state.balanceDue,
+      amountToPay: state.amountToPay,
+      outstanding: state.outstanding,
+      refundDue: state.refundDue,
+    );
+  }
+
+  static GroupMoney _copy(
+    GroupMoney m, {
+    int? total,
+    PaymentStatus? status,
+    bool? noFee,
+    int? paid,
+    int? balanceDue,
+    int? amountToPay,
+    int? outstanding,
+    int? refundDue,
+    List<FeeAdjustmentView>? adjustments,
+    List<MoneyHistoryEntry>? history,
+    bool clearNewPrices = false,
+  }) => GroupMoney(
+    registrationId: m.registrationId,
+    currency: m.currency,
+    total: total ?? m.total,
+    status: status ?? m.status,
+    lines: m.lines,
+    groupPrice: m.groupPrice,
+    capApplied: m.capApplied,
+    addOns: m.addOns,
+    adjustments: adjustments ?? m.adjustments,
+    noFee: noFee ?? m.noFee,
+    paid: paid ?? m.paid,
+    refunded: m.refunded,
+    pending: m.pending,
+    donationPledged: m.donationPledged,
+    donationReceived: m.donationReceived,
+    balanceDue: balanceDue ?? m.balanceDue,
+    amountToPay: amountToPay ?? m.amountToPay,
+    outstanding: outstanding ?? m.outstanding,
+    refundDue: refundDue ?? m.refundDue,
+    history: history ?? m.history,
+    atNewPrices: clearNewPrices ? null : m.atNewPrices,
+  );
+
+  @override
+  Future<void> recordPayment({
+    required String eventId,
+    required String registrationId,
+    required int amount,
+    required String method,
+    String? reference,
+    required String idempotencyKey,
+  }) async => _money(
+    'recordPayment',
+    registrationId,
+    idempotencyKey,
+    {'amount': amount, 'method': method, 'reference': reference},
+    (m) => _copy(
+      m,
+      paid: m.paid + amount,
+      history: [
+        MoneyHistoryEntry(
+          id: idempotencyKey,
+          kind: MoneyEntryKind.payment,
+          amount: amount,
+          method: method,
+          reference: reference,
+          by: 'You',
+          at: DateTime.utc(2027, 2, 10),
+        ),
+        ...m.history,
+      ],
+    ),
+  );
+
+  @override
+  Future<void> adjustFee({
+    required String eventId,
+    required String registrationId,
+    required int amount,
+    required String reason,
+    required String idempotencyKey,
+  }) async => _money(
+    'adjustFee',
+    registrationId,
+    idempotencyKey,
+    {'amount': amount, 'reason': reason},
+    (m) => _copy(
+      m,
+      total: m.noFee ? 0 : (m.total + amount).clamp(0, 1 << 31),
+      adjustments: [
+        ...m.adjustments,
+        FeeAdjustmentView(amount: amount, reason: reason, by: 'You'),
+      ],
+    ),
+  );
+
+  @override
+  Future<void> setNoFee({
+    required String eventId,
+    required String registrationId,
+    required bool on,
+    String? reason,
+    required String idempotencyKey,
+  }) async => _money(
+    'setNoFee',
+    registrationId,
+    idempotencyKey,
+    {'on': on, 'reason': reason},
+    (m) => _copy(
+      m,
+      noFee: on,
+      total: on ? 0 : m.priced + m.adjustments.fold(0, (s, a) => s + a.amount),
+    ),
+  );
+
+  @override
+  Future<int> applyNewPrices({
+    required String eventId,
+    required List<String> registrationIds,
+    required String idempotencyKey,
+  }) async {
+    var changed = 0;
+    for (final id in registrationIds) {
+      final m = groupMoney.values
+          .where((g) => g.registrationId == id)
+          .firstOrNull;
+      _money(
+        'applyNewPrices',
+        id,
+        '$idempotencyKey:$id',
+        const {},
+        (m) => m.atNewPrices == null
+            ? m
+            : _copy(m, total: m.atNewPrices, clearNewPrices: true),
+      );
+      if (m?.atNewPrices != null) changed++;
+    }
+    return changed;
   }
 
   /// The open pairs [getDuplicates] answers (#250); clearing or merging a

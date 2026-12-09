@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:crewpoint_app/app/features/money/domain/money_state.dart'
+    show PaymentStatus;
+
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/custom_field.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/participant.dart';
@@ -17,6 +20,7 @@ class RosterFilters {
     this.registrationStatus,
     this.possibleDuplicate = false,
     this.notAnswered = false,
+    this.paymentStatus,
   });
 
   final String search;
@@ -40,6 +44,10 @@ class RosterFilters {
   /// replaces the other filters.
   final bool notAnswered;
 
+  /// Only one payment status (#327), for money.read; it replaces the other
+  /// filters.
+  final PaymentStatus? paymentStatus;
+
   bool get any =>
       search.isNotEmpty ||
       group != null ||
@@ -48,7 +56,8 @@ class RosterFilters {
       missingWaiver ||
       registrationStatus != null ||
       possibleDuplicate ||
-      notAnswered;
+      notAnswered ||
+      paymentStatus != null;
 }
 
 class RosterFiltersController extends Notifier<RosterFilters> {
@@ -108,6 +117,10 @@ class RosterFiltersController extends Notifier<RosterFilters> {
   /// everyone (#252).
   void setNotAnswered(bool on) =>
       state = RosterFilters(search: state.search, notAnswered: on);
+
+  /// Only one payment status, or none (#327).
+  void setPaymentStatus(PaymentStatus? status) =>
+      state = RosterFilters(search: state.search, paymentStatus: status);
 
   /// Back to everyone.
   void clear() => state = RosterFilters(search: state.search);

@@ -166,6 +166,15 @@ abstract final class CpIcons {
   static const IconData photoLibrary = LucideIcons.images;
   static const IconData camera = LucideIcons.camera;
   static const IconData receipt = LucideIcons.receipt;
+
+  // Payment statuses and Finance's tools (Spec #321, #327).
+  static const IconData paymentRefunded = LucideIcons.undo2;
+  static const IconData paymentDisputed = LucideIcons.shieldAlert;
+  static const IconData paymentNoFee = LucideIcons.circleSlash;
+  static const IconData paymentRecord = LucideIcons.handCoins;
+  static const IconData feeAdjust = LucideIcons.diff;
+  static const IconData newPrices = LucideIcons.refreshCw;
+  static const IconData moneyHistory = LucideIcons.history;
   static const IconData flag = LucideIcons.flag;
   static const IconData priorityHigh = LucideIcons.circleAlert;
   static const IconData hub = LucideIcons.network;

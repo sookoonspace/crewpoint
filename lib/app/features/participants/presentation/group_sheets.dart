@@ -521,11 +521,16 @@ class _GroupSheetState extends ConsumerState<GroupSheet> {
                         ).pop(GroupSheetResult(group: _group, addPeople: true)),
                 ),
                 // A group added by hand opens it to send a "complete your
-                // registration" link (#249).
+                // registration" link (#249); Finance opens it for the
+                // group's money (#327).
                 if (widget.event.can(
-                  ref.watch(currentUserIdProvider) ?? '',
-                  'registrations.manage',
-                ))
+                      ref.watch(currentUserIdProvider) ?? '',
+                      'registrations.manage',
+                    ) ||
+                    widget.event.can(
+                      ref.watch(currentUserIdProvider) ?? '',
+                      'money.read',
+                    ))
                   CpButton.secondary(
                     key: const Key('people.group.registration'),
                     icon: CpIcons.registration,

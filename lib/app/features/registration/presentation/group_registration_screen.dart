@@ -16,15 +16,18 @@ import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/roles/role_views.dart'
     show AdminNote, AdminScaffold, NoAccessView;
+import 'package:crewpoint_app/app/features/money/presentation/widgets/money_section.dart';
+import 'package:crewpoint_app/app/features/money/domain/group_money.dart';
 import 'package:crewpoint_app/app/features/registration/domain/committee.dart';
 import 'package:crewpoint_app/app/features/registration/domain/duplicates.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/widgets/registration_status.dart';
 
 const _k = 'registration.group';
 
-/// A group's registration (#249), through `getGroupRegistration`.
+/// A group's registration (#249) and its money (#327), through
+/// `getGroupRegistration`.
 final groupRegistrationProvider = FutureProvider.autoDispose
-    .family<GroupRegistration?, ({String eventId, String groupId})>(
+    .family<GroupRegistrationView, ({String eventId, String groupId})>(
       (ref, key) => ref
           .watch(memberCallsProvider)
           .getGroupRegistration(eventId: key.eventId, groupId: key.groupId),
@@ -32,10 +35,12 @@ final groupRegistrationProvider = FutureProvider.autoDispose
     );
 
 /// `people/registration/:groupId` (Spec #233 Req 37, 66; #249), for
-/// `registrations.manage`: the registration's status, number or offer, the
-/// contact and linked adults, each person's waivers and the change log,
-/// with approve, move to waitlist, reinstate, cancel and resend, at any
-/// time; going over capacity asks first.
+/// `registrations.manage` or money.read (Spec #321 Req 46; #327): the
+/// registration's status, number or offer, the contact and linked adults,
+/// each person's waivers and the change log, with approve, move to
+/// waitlist, reinstate, cancel and resend (only with
+/// `registrations.manage`), at any time; going over capacity asks first.
+/// With money.read the Money section follows the status.
 class GroupRegistrationScreen extends ConsumerStatefulWidget {
   const GroupRegistrationScreen({
     super.key,
@@ -178,15 +183,31 @@ class _GroupRegistrationScreenState
     final s = context.strings.committee;
     final event = widget.event;
     final me = ref.watch(currentUserIdProvider) ?? '';
-    if (!event.can(me, 'registrations.manage')) {
+    final manages = event.can(me, 'registrations.manage');
+    if (!manages && !event.can(me, 'money.read')) {
       return AdminScaffold(title: s.title, body: const NoAccessView());
     }
+    // Money only for money.read, which the server also enforces.
+    final seesMoney = event.can(me, 'money.read');
     final view = ref.watch(groupRegistrationProvider(_key));
     final Widget body = switch (view) {
-      AsyncValue(hasValue: true, :final value) =>
-        value == null
-            ? _SendLink(event: event, groupId: widget.groupId)
-            : _page(value),
+      AsyncValue(hasValue: true, :final value) => switch (value!) {
+        GroupRegistrationView(:final registration?, :final money) => _page(
+          registration,
+          money: seesMoney ? money : null,
+          manages: manages,
+        ),
+        // A group added by hand: its money, and the completion link for
+        // the registration desk.
+        GroupRegistrationView(:final money) => _SendLink(
+          event: event,
+          groupId: widget.groupId,
+          manages: manages,
+          money: money == null || !seesMoney
+              ? null
+              : MoneySection(event: event, money: money, onChanged: _reload),
+        ),
+      },
       AsyncValue(error: _?) => CpErrorState(
         key: const Key('$_k.error'),
         title: s.loadFailed,
@@ -202,7 +223,13 @@ class _GroupRegistrationScreenState
     return AdminScaffold(title: s.title, body: body);
   }
 
-  Widget _page(GroupRegistration r) {
+  void _reload() => ref.invalidate(groupRegistrationProvider(_key));
+
+  Widget _page(
+    GroupRegistration r, {
+    GroupMoney? money,
+    required bool manages,
+  }) {
     _registrationId = r.registrationId;
     final s = context.strings.committee;
     final waitlist = context.strings.waitlist;
@@ -213,7 +240,9 @@ class _GroupRegistrationScreenState
     String when(DateTime t) =>
         DateFormat.yMMMd(locale).add_jm().format(inEventZone(t, zone));
     final muted = cp.type.bodyMedium.copyWith(color: cp.colors.textMuted);
-    final actions = r.actions(review: true);
+    final actions = manages
+        ? r.actions(review: true)
+        : const <RegistrationAction>[];
     return ListView(
       key: const Key('$_k.body'),
       padding: EdgeInsets.fromLTRB(
@@ -281,48 +310,55 @@ class _GroupRegistrationScreenState
                     ),
                   ),
                 ),
-              Wrap(
-                spacing: cp.space.sm,
-                runSpacing: cp.space.sm,
-                children: [
-                  for (final a in actions)
-                    CpButton.secondary(
-                      key: Key('$_k.${a.name}'),
-                      label: switch (a) {
-                        RegistrationAction.approve => s.approve,
-                        RegistrationAction.waitlist => s.waitlist,
-                        RegistrationAction.reinstate => s.reinstate,
-                      },
-                      busy: _busy,
-                      onPressed: _busy
-                          ? null
-                          : () => _run(() => _act(a), s.saved),
-                    ),
-                  if (r.canResend)
-                    CpButton.secondary(
-                      key: const Key('$_k.resend'),
-                      label: s.resend,
-                      icon: CpIcons.authEmailField,
-                      onPressed: _busy
-                          ? null
-                          : () => _run(
-                              () => ref
-                                  .read(memberCallsProvider)
-                                  .resendConfirmation(
-                                    eventId: widget.event.id,
-                                    registrationId: r.registrationId,
-                                  ),
-                              s.resent,
-                            ),
-                    ),
-                  if (r.canCancel)
-                    CpButton.destructive(
-                      key: const Key('$_k.cancel'),
-                      label: s.cancelRegistration,
-                      onPressed: _busy ? null : _cancel,
-                    ),
-                ],
-              ),
+              if (money != null)
+                MoneySection(
+                  event: widget.event,
+                  money: money,
+                  onChanged: _reload,
+                ),
+              if (manages)
+                Wrap(
+                  spacing: cp.space.sm,
+                  runSpacing: cp.space.sm,
+                  children: [
+                    for (final a in actions)
+                      CpButton.secondary(
+                        key: Key('$_k.${a.name}'),
+                        label: switch (a) {
+                          RegistrationAction.approve => s.approve,
+                          RegistrationAction.waitlist => s.waitlist,
+                          RegistrationAction.reinstate => s.reinstate,
+                        },
+                        busy: _busy,
+                        onPressed: _busy
+                            ? null
+                            : () => _run(() => _act(a), s.saved),
+                      ),
+                    if (r.canResend)
+                      CpButton.secondary(
+                        key: const Key('$_k.resend'),
+                        label: s.resend,
+                        icon: CpIcons.authEmailField,
+                        onPressed: _busy
+                            ? null
+                            : () => _run(
+                                () => ref
+                                    .read(memberCallsProvider)
+                                    .resendConfirmation(
+                                      eventId: widget.event.id,
+                                      registrationId: r.registrationId,
+                                    ),
+                                s.resent,
+                              ),
+                      ),
+                    if (r.canCancel)
+                      CpButton.destructive(
+                        key: const Key('$_k.cancel'),
+                        label: s.cancelRegistration,
+                        onPressed: _busy ? null : _cancel,
+                      ),
+                  ],
+                ),
               CpSectionHeader(title: s.contactHeading),
               CpCard(
                 padding: EdgeInsets.all(cp.space.lg),
@@ -416,10 +452,21 @@ class _GroupRegistrationScreenState
 /// A group added by hand (#249, Req 5): it has no registration, and
 /// `registrations.manage` can email a "complete your registration" link.
 class _SendLink extends ConsumerStatefulWidget {
-  const _SendLink({required this.event, required this.groupId});
+  const _SendLink({
+    required this.event,
+    required this.groupId,
+    required this.manages,
+    this.money,
+  });
 
   final EventModel event;
   final String groupId;
+
+  /// With `registrations.manage`: the completion link.
+  final bool manages;
+
+  /// The group's Money section, for money.read.
+  final Widget? money;
 
   @override
   ConsumerState<_SendLink> createState() => _SendLinkState();
@@ -476,32 +523,37 @@ class _SendLinkState extends ConsumerState<_SendLink> {
             spacing: cp.space.lg,
             children: [
               AdminNote(s.noRegistration, icon: CpIcons.statusInfo),
-              CpSectionHeader(title: s.sendLinkHeading),
-              Text(
-                s.sendLinkHelp,
-                style: cp.type.bodyMedium.copyWith(color: cp.colors.textMuted),
-              ),
-              CpCard(
-                padding: EdgeInsets.all(cp.space.lg),
-                child: CpTextField(
-                  fieldKey: const Key('$_k.linkEmail'),
-                  label: s.linkEmail,
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  error: _tried && !_valid.hasMatch(_email.text.trim())
-                      ? s.invalidEmail
-                      : null,
-                  onChanged: (_) => setState(() {}),
+              ?widget.money,
+              if (widget.manages) ...[
+                CpSectionHeader(title: s.sendLinkHeading),
+                Text(
+                  s.sendLinkHelp,
+                  style: cp.type.bodyMedium.copyWith(
+                    color: cp.colors.textMuted,
+                  ),
                 ),
-              ),
-              CpButton(
-                key: const Key('$_k.sendLink'),
-                label: s.sendLink,
-                icon: CpIcons.authEmailField,
-                busy: _busy,
-                expand: true,
-                onPressed: _busy ? null : _send,
-              ),
+                CpCard(
+                  padding: EdgeInsets.all(cp.space.lg),
+                  child: CpTextField(
+                    fieldKey: const Key('$_k.linkEmail'),
+                    label: s.linkEmail,
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    error: _tried && !_valid.hasMatch(_email.text.trim())
+                        ? s.invalidEmail
+                        : null,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                CpButton(
+                  key: const Key('$_k.sendLink'),
+                  label: s.sendLink,
+                  icon: CpIcons.authEmailField,
+                  busy: _busy,
+                  expand: true,
+                  onPressed: _busy ? null : _send,
+                ),
+              ],
             ],
           ),
         ),

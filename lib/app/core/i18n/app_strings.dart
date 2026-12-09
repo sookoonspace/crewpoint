@@ -1,4 +1,6 @@
 import 'package:crewpoint_app/app/features/dashboard/domain/models/expense_access.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_state.dart'
+    show PaymentStatus;
 import 'package:flutter/widgets.dart';
 import 'package:crewpoint_app/l10n/gen/app_localizations.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
@@ -46,6 +48,9 @@ abstract class AppStrings {
   RegistrationSettingsStrings get registrationSettings;
   EventPageStrings get eventPage;
   MoneySettingsStrings get moneySettings;
+
+  /// A group's money and the money line (Spec #321; #327).
+  MoneyStrings get money;
   LightSignInStrings get lightSignIn;
   RegisterFormStrings get registerForm;
   MyRegistrationStrings get myRegistration;
@@ -836,6 +841,9 @@ class _LocalizedStrings extends _EnglishStrings {
   MoneySettingsStrings get moneySettings => MoneySettingsStrings(_l);
 
   @override
+  MoneyStrings get money => MoneyStrings(_l);
+
+  @override
   LightSignInStrings get lightSignIn => LightSignInStrings(_l);
 
   @override
@@ -975,6 +983,10 @@ class _EnglishStrings extends AppStrings {
   @override
   MoneySettingsStrings get moneySettings =>
       MoneySettingsStrings(lookupAppLocalizations(const Locale('en')));
+
+  @override
+  MoneyStrings get money =>
+      MoneyStrings(lookupAppLocalizations(const Locale('en')));
 
   @override
   LightSignInStrings get lightSignIn =>
@@ -5827,15 +5839,20 @@ class EventPageStrings {
   String get wayCash => _l.eventPageWayCash;
   String get wayAtCheckIn => _l.eventPageWayAtCheckIn;
   String get priceHeading => _l.eventPagePriceHeading;
-  String pricePer(String amount, String who) => _l.eventPagePricePer(amount, who);
+  String pricePer(String amount, String who) =>
+      _l.eventPagePricePer(amount, who);
   String priceFree(String who) => _l.eventPagePriceFree(who);
   String priceAgesFrom(int min) => _l.eventPagePriceAgesFrom(min);
   String priceAgesUpTo(int max) => _l.eventPagePriceAgesUpTo(max);
-  String priceAgesBetween(int min, int max) => _l.eventPagePriceAgesBetween(min, max);
+  String priceAgesBetween(int min, int max) =>
+      _l.eventPagePriceAgesBetween(min, max);
   String priceAnyoneElse(String amount) => _l.eventPagePriceAnyoneElse(amount);
-  String pricePerGroup(String amount, String group) => _l.eventPagePricePerGroup(amount, group);
-  String priceCap(String amount, String group) => _l.eventPagePriceCap(amount, group);
-  String priceTier(String label, String date, String prices) => _l.eventPagePriceTier(label, date, prices);
+  String pricePerGroup(String amount, String group) =>
+      _l.eventPagePricePerGroup(amount, group);
+  String priceCap(String amount, String group) =>
+      _l.eventPagePriceCap(amount, group);
+  String priceTier(String label, String date, String prices) =>
+      _l.eventPagePriceTier(label, date, prices);
   String get notOpenHelp => _l.eventPageNotOpenHelp;
   String get closed => _l.eventPageClosed;
   String get placesRemain => _l.eventPagePlacesRemain;
@@ -5917,9 +5934,11 @@ class RegisterFormStrings {
   String get feeTotal => _l.registerFormFeeTotal;
   String feeGroupPrice(String group) => _l.registerFormFeeGroupPrice(group);
   String feeCap(String group) => _l.registerFormFeeCap(group);
-  String feeAddOn(String session, String name) => _l.registerFormFeeAddOn(session, name);
+  String feeAddOn(String session, String name) =>
+      _l.registerFormFeeAddOn(session, name);
   String get feeAdjustments => _l.registerFormFeeAdjustments;
-  String feeNoCategory(String category) => _l.registerFormFeeNoCategory(category);
+  String feeNoCategory(String category) =>
+      _l.registerFormFeeNoCategory(category);
   String get feeFree => _l.registerFormFeeFree;
   String get feeChecking => _l.registerFormFeeChecking;
   String get feeHelp => _l.registerFormFeeHelp;
@@ -6324,6 +6343,11 @@ class CommitteeStrings {
     'adultLinked' => logAdultLinked,
     'adultRemoved' => logAdultRemoved,
     'contactChanged' => logContactChanged,
+    'paymentRecorded' => _l.committeeLogPaymentRecorded,
+    'feeAdjusted' => _l.committeeLogFeeAdjusted,
+    'noFeeSet' => _l.committeeLogNoFeeSet,
+    'noFeeCleared' => _l.committeeLogNoFeeCleared,
+    'newPricesApplied' => _l.committeeLogNewPricesApplied,
     _ => action,
   };
 }
@@ -6526,6 +6550,104 @@ class _LocalizedAuthStrings extends _EnglishAuthStrings {
 }
 
 /// Fees and payments (Spec #321 Req 44, #325), translated (ARB).
+/// A group's money on its registration page, the money line and the
+/// Payment filter (Spec #321 Req 2, 9, 10, 22, 46; #327).
+class MoneyStrings {
+  const MoneyStrings(this._l);
+
+  final AppLocalizations _l;
+
+  String get heading => _l.moneyHeading;
+  String status(PaymentStatus status) => switch (status) {
+    PaymentStatus.unpaid => _l.moneyStatusUnpaid,
+    PaymentStatus.pending => _l.moneyStatusPending,
+    PaymentStatus.partlyPaid => _l.moneyStatusPartlyPaid,
+    PaymentStatus.paid => _l.moneyStatusPaid,
+    PaymentStatus.refunded => _l.moneyStatusRefunded,
+    PaymentStatus.disputed => _l.moneyStatusDisputed,
+    PaymentStatus.noFee => _l.moneyStatusNoFee,
+  };
+  String get notOwing => _l.moneyNotOwing;
+  String adjustment(String reason) => _l.moneyAdjustment(reason);
+  String get noFeeLine => _l.moneyNoFeeLine;
+  String get paid => _l.moneyPaid;
+  String get pending => _l.moneyPending;
+  String get amountToPay => _l.moneyAmountToPay;
+  String get donation => _l.moneyDonation;
+  String donationOf(String received, String pledged) =>
+      _l.moneyDonationOf(received, pledged);
+  String refundDue(String amount) => _l.moneyRefundDue(amount);
+  String get refundDueHelp => _l.moneyRefundDueHelp;
+  String get recordPayment => _l.moneyRecordPayment;
+  String get adjustFee => _l.moneyAdjustFee;
+  String get noFee => _l.moneyNoFee;
+  String get chargeAgain => _l.moneyChargeAgain;
+  String get applyNewPrices => _l.moneyApplyNewPrices;
+  String newPricesNote(String amount) => _l.moneyNewPricesNote(amount);
+  String get historyHeading => _l.moneyHistoryHeading;
+  String get noHistory => _l.moneyNoHistory;
+
+  /// A payment's method by its server name.
+  String method(String? method) => switch (method) {
+    'cash' => _l.moneyEntryCash,
+    'check' => _l.moneyEntryCheck,
+    'zelle' => _l.moneyEntryZelle,
+    'card' => _l.moneyEntryCard,
+    _ => _l.moneyEntryOther,
+  };
+  String get entryRefund => _l.moneyEntryRefund;
+  String get entryAdjusted => _l.moneyEntryAdjusted;
+  String get entryNoFee => _l.moneyEntryNoFee;
+  String get entryChargedAgain => _l.moneyEntryChargedAgain;
+  String get entryNewPrices => _l.moneyEntryNewPrices;
+  String get entryOther => _l.moneyEntryOther;
+  String referenceLine(String reference) => _l.moneyReferenceLine(reference);
+  String get amount => _l.moneyAmount;
+  String get methodLabel => _l.moneyMethod;
+  String get cash => _l.moneyEntryCash;
+  String get check => _l.moneyEntryCheck;
+  String get checkNumber => _l.moneyCheckNumber;
+  String get reference => _l.moneyReference;
+  String get referenceHelp => _l.moneyReferenceHelp;
+  String get amountInvalid => _l.moneyAmountInvalid;
+  String get checkNumberNeeded => _l.moneyCheckNumberNeeded;
+  String get record => _l.moneyRecord;
+  String get recorded => _l.moneyRecorded;
+  String get adjustAdd => _l.moneyAdjustAdd;
+  String get adjustTake => _l.moneyAdjustTake;
+  String get reason => _l.moneyReason;
+  String get reasonOptional => _l.moneyReasonOptional;
+  String get reasonNeeded => _l.moneyReasonNeeded;
+  String get adjust => _l.moneyAdjust;
+  String get adjusted => _l.moneyAdjusted;
+  String get noFeeTitle => _l.moneyNoFeeTitle;
+  String get noFeeBody => _l.moneyNoFeeBody;
+  String get chargeAgainTitle => _l.moneyChargeAgainTitle;
+  String get chargeAgainBody => _l.moneyChargeAgainBody;
+  String get noFeeDone => _l.moneyNoFeeDone;
+  String get chargedAgain => _l.moneyChargedAgain;
+  String get applyTitle => _l.moneyApplyTitle;
+  String applyBody(String old, String now) => _l.moneyApplyBody(old, now);
+  String get apply => _l.moneyApply;
+  String get applied => _l.moneyApplied;
+  String get cancel => _l.moneyCancel;
+  String get failed => _l.moneyFailed;
+  String get notPriced => _l.moneyNotPriced;
+  String get wrongStatus => _l.moneyWrongStatus;
+  String summaryLine({
+    required String billed,
+    required String paid,
+    required String pending,
+    required String outstanding,
+  }) => _l.moneySummaryLine(billed, paid, pending, outstanding);
+  String summaryRefundDue(String amount) => _l.moneySummaryRefundDue(amount);
+  String get summaryOpen => _l.moneySummaryOpen;
+  String get screenTitle => _l.moneyScreenTitle;
+  String screenComing(String group) => _l.moneyScreenComing(group);
+  String get filter => _l.moneyFilter;
+  String get clearFilter => _l.moneyClearFilter;
+}
+
 class MoneySettingsStrings {
   const MoneySettingsStrings(this._l);
 
