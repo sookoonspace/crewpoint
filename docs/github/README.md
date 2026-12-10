@@ -135,10 +135,11 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (227)
+## Pull requests (228)
 
 | # | Title | State |
 | --- | --- | --- |
+| 354 | [fix(money): let a refused Stripe account setup be tried again](pulls/0354-fix-money-let-a-refused-stripe-account-setup-be-tried-again.md) | merged |
 | 353 | [feat(money): let the Owner connect the event's Stripe account](pulls/0353-feat-money-let-the-owner-connect-the-event-s-stripe-account.md) | merged |
 | 352 | [feat(participants): ask what happens to registered people when ages change](pulls/0352-feat-participants-ask-what-happens-to-registered-people-when.md) | merged |
 | 350 | [feat(money): let groups report Zelle and checks for Finance to confirm](pulls/0350-feat-money-let-groups-report-zelle-and-checks-for-finance-to.md) | merged |

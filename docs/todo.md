@@ -123,7 +123,7 @@ These are the next stages to build, so their decisions come soonest. Each starts
     2. In the Stripe dashboard, turn on Connect (Settings › Connect) and choose that connected accounts use their own Stripe dashboard and pay Stripe's fees themselves.
     3. Tell me when it's done; I add its test-mode keys to dev and staging and its live keys to live, as server secrets. Never paste keys in chat: I'll show you where to enter them.
     4. In the Stripe dashboard (test mode first), add a webhook endpoint for events on connected accounts, pointing at the `stripeWebhook` function, with "account.updated" and "account.application.deauthorized" (more are added with card payments). Its signing secret becomes the second server secret. Until both secrets exist, the Stripe connection (built in #329) can't be deployed to dev.
-- [ ] **Stripe's older account setup ("Accounts v1") or its new one ("Accounts v2")** (You, before card payments #330, and before live). Done:
+- [x] **Stripe's older account setup ("Accounts v1") or its new one ("Accounts v2")** (You, before card payments #330, and before live). Done: Dec 10, 2026. You chose Accounts v2; built the same day. Once it's on dev, turn "Accounts v1 support" back off in the sandbox and connect a fresh test event; live never needs the switch.
 
     Stripe now refuses new platforms that make connected accounts the older way unless a switch is on. You turned it on in the sandbox on Dec 10 (Settings › Developers › API policies › Accounts v1 support), so Connect Stripe works on dev. Choose:
     1. Keep the older way: the same switch must be turned on in live mode before anyone connects on live. No code change.
@@ -249,6 +249,7 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 10, 2026 | Stripe account setup: Accounts v2 | You, Claude | You chose v2; event accounts are now made Stripe's new way, same Standard-style account, webhook unchanged |
 | Dec 10, 2026 | Stripe sandbox set up and connected on dev | You, Claude | Platform account, keys and webhook on dev; Accounts v1 switch on; a refused account setup no longer blocks the next try |
 | Dec 9, 2026 | Stripe connection built (#329) | Claude | Owner-only Connect and Disconnect, status on Fees and payments, verified webhook; deploying it waits for your Stripe platform account and its keys |
 | Dec 9, 2026 | Age band changes and people already registered (#351) | You, Claude | You chose a choice each time; built: keep, or move with fees kept or following; C-08 passes |
