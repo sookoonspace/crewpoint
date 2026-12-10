@@ -16,6 +16,7 @@ import {hasPrices} from "../money/settings";
 import {clock} from "../utils/clock";
 import {contactEmail} from "./contact";
 import {reportViews} from "../money/reports";
+import {confirmationTemplate} from "../money/checkout";
 
 /**
  * The committee's registration tools (Spec #233 Req 4, 4a, 37, 52, 64,
@@ -218,7 +219,8 @@ async function sendConfirmation(eventRef: Ref, registrationId: string): Promise<
   const event = eventDoc.data() ?? {};
   await enqueueEmail(db(), {
     to, uid: reg.contactUid ?? null, eventId: eventRef.id,
-    template: reg.status === "waitlisted" ? "registrationWaitlisted" : "registrationConfirmation",
+    template: reg.status === "waitlisted" ? "registrationWaitlisted" :
+      await confirmationTemplate(eventRef, registrationId, event),
     data: {
       eventTitle: String(event.title ?? ""),
       people: people.docs.map((p) => `• ${String(p.data().name ?? "")}`).join("\n"),

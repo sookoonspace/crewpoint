@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:cloud_functions/cloud_functions.dart';
@@ -22,12 +23,22 @@ import 'package:crewpoint_app/app/features/registration/presentation/widgets/wai
 const _k = 'registration.mine';
 
 /// "My registration" for a slug (#242), read through `getMyRegistration`;
-/// Retry invalidates it.
+/// Retry invalidates it. Read again whenever the app comes back to the
+/// foreground (#330), so a card payment made meanwhile shows.
 final myRegistrationProvider = FutureProvider.autoDispose
-    .family<MyRegistrationView, String>(
-      (ref, slug) => ref.watch(memberCallsProvider).getMyRegistration(slug),
-      retry: (_, _) => null,
-    );
+    .family<MyRegistrationView, String>((ref, slug) {
+      final resumed = ref
+          .watch(appLifecycleSourceProvider)
+          .stream
+          .where((s) => s == AppLifecycleState.resumed)
+          .listen((_) => ref.invalidateSelf());
+      ref.onDispose(resumed.cancel);
+      return ref.watch(memberCallsProvider).getMyRegistration(slug);
+    }, retry: (_, _) => null);
+
+/// How often My registration checks for a card payment while its page is
+/// open (Req 16).
+const checkoutPollEvery = Duration(seconds: 15);
 
 /// Just the status of the caller's registration for the public event page
 /// (Spec #233 Req 9), null with none. Kept apart from
@@ -180,12 +191,16 @@ class MyRegistrationScreen extends ConsumerWidget {
           ),
           // The family's own money (Spec #321 Req 45; #328).
           if (v.money case final money?)
-            PaymentsSection(
-              slug: slug,
-              money: money,
-              timeZone: v.timeZone,
-              canReport: r.status == 'submitted' || r.status == 'pending',
-              onChanged: () => ref.invalidate(myRegistrationProvider(key)),
+            _CheckoutWatcher(
+              open: money.checkout != null,
+              onTick: () => ref.invalidate(myRegistrationProvider(key)),
+              child: PaymentsSection(
+                slug: slug,
+                money: money,
+                timeZone: v.timeZone,
+                canReport: r.status == 'submitted' || r.status == 'pending',
+                onChanged: () => ref.invalidate(myRegistrationProvider(key)),
+              ),
             ),
           // Linked adults and invites (#251), while the registration stands.
           if (r.status != 'cancelled')
@@ -531,4 +546,67 @@ class _OfferCardState extends ConsumerState<_OfferCard> {
       ),
     );
   }
+}
+
+/// While a card payment page is open (#330), checks again every
+/// [checkoutPollEvery] until Stripe's confirmation lands, then closes the
+/// in-app browser where the platform allows.
+class _CheckoutWatcher extends ConsumerStatefulWidget {
+  const _CheckoutWatcher({
+    required this.open,
+    required this.onTick,
+    required this.child,
+  });
+
+  final bool open;
+  final VoidCallback onTick;
+  final Widget child;
+
+  @override
+  ConsumerState<_CheckoutWatcher> createState() => _CheckoutWatcherState();
+}
+
+class _CheckoutWatcherState extends ConsumerState<_CheckoutWatcher> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(_CheckoutWatcher old) {
+    super.didUpdateWidget(old);
+    if (old.open && !widget.open) {
+      // The page was paid or expired: the in-app browser is no longer needed.
+      ref
+          .read(paymentServiceProvider)
+          .close()
+          .catchError(
+            (Object e, StackTrace st) => log(
+              'closing the payment page failed',
+              error: e,
+              stackTrace: st,
+            ),
+          );
+    }
+    if (old.open != widget.open) _follow();
+  }
+
+  void _follow() {
+    _timer?.cancel();
+    _timer = widget.open
+        ? Timer.periodic(checkoutPollEvery, (_) => widget.onTick())
+        : null;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

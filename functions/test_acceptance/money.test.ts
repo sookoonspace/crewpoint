@@ -6,6 +6,7 @@
  */
 import {clearFirestoreEmulator, getAdminApp, getAdminDb} from '../test/setup';
 import {computePermissions} from '../src/events/permissions';
+import {FakeGateway, WEBHOOK_SECRET} from '../test/money/fakeGateway';
 
 /* eslint-disable @typescript-eslint/no-var-requires */
 const firebaseFunctionsTest = require('firebase-functions-test');
@@ -17,6 +18,9 @@ const {recordPayment, applyNewPrices} = require('../src/money/finance');
 const {reportPayment, confirmPaymentReport, rejectPaymentReport} = require('../src/money/reports');
 const {saveCategories} = require('../src/participants/saveCategories');
 const {priceGroupNow} = require('../src/money/groupFees');
+const gateway = require('../src/money/gateway');
+const {startCheckout} = require('../src/money/checkout');
+const {handleStripeWebhook} = require('../src/money/stripeWebhook');
 /* eslint-enable @typescript-eslint/no-var-requires */
 
 const E = 'derod';
@@ -73,7 +77,28 @@ beforeEach(async () => {
   await clearFirestoreEmulator();
   await seed();
 });
-afterAll(() => ftest.cleanup());
+afterAll(() => {
+  gateway.useGatewayForTests(null);
+  ftest.cleanup();
+});
+
+/** Card on, with the event's Stripe account Ready, paid through a fake Stripe. */
+async function cardReady(): Promise<FakeGateway> {
+  const fake = new FakeGateway();
+  gateway.useGatewayForTests(fake, WEBHOOK_SECRET);
+  await db().doc(`events/${E}`).update({'settings.money.methods': {card: {on: true}}});
+  await db().doc(`events/${E}/moneyAccount/current`).set({accountId: 'acct_1', status: 'ready'});
+  return fake;
+}
+const payByCard = (uid: string) => ftest.wrap(startCheckout)({auth: {uid}, data: {slug: SLUG, returnTo: 'web'}});
+const stripeSends = (fake: FakeGateway, type: 'checkout.session.completed' | 'checkout.session.expired',
+  sessionId: string, id: string) => {
+  const now = Math.floor(Date.now() / 1000);
+  const {body, signature} = FakeGateway.request(
+    FakeGateway.checkoutEvent(type, fake.sessions.get(sessionId)!, {id}), {nowSeconds: now});
+  return handleStripeWebhook(body, signature, now);
+};
+const ledger = async () => (await db().collection(`events/${E}/ledger`).get()).docs.map((d) => d.data());
 
 describe('C — Fees & payments', () => {
   test('C-01 $150 per adult for every family matches §4: F3 $600 (Neel 17 a kid), F4 $150, F5 $450 (Rohan 18 an adult), F11 $150', async () => {
@@ -234,5 +259,35 @@ describe('C — Fees & payments', () => {
     expect((await moneyOf(f3)).fee.total).toBe(45000);
     expect((await moneyOf(f3)).refunded ?? 0).toBe(0);
     expect(await tally()).toEqual(expect.objectContaining({billed: 45000, refundDue: 15000}));
+  });
+  test('C-17 F4\'s card is declined: nothing is recorded or sent, F4 stays Unpaid and can pay again', async () => {
+    const fake = await cardReady();
+    const id = await registerId('f4', [aged('Vikram', 45)]);
+    await db().collection('mailOutbox').get().then((s) => Promise.all(s.docs.map((d) => d.ref.delete())));
+    const first = await payByCard('f4');
+    // Stripe shows the decline on its own page; the page is never paid and expires.
+    await stripeSends(fake, 'checkout.session.expired', 'cs_test_1', 'evt_c17');
+    expect(await ledger()).toEqual([]);
+    expect((await db().collection('mailOutbox').get()).size).toBe(0);
+    expect(await moneyOf(id)).toEqual(expect.objectContaining({status: 'unpaid', amountToPay: 15000}));
+    const again = await payByCard('f4');
+    expect(again.url).not.toBe(first.url);
+  });
+
+  test('C-18 F5 taps Pay twice and Stripe sends its event three times: one $450 payment', async () => {
+    const fake = await cardReady();
+    const id = await registerId('f5', [aged('Rohan', 18), aged('Meena', 44), aged('Sunil', 47)]);
+    const taps = await Promise.all([payByCard('f5'), payByCard('f5')]);
+    expect(taps[0].url).toBe(taps[1].url);
+    fake.pay('cs_test_1');
+    const results = [];
+    for (const id of ['evt_c18_a', 'evt_c18_a', 'evt_c18_b']) {
+      results.push((await stripeSends(fake, 'checkout.session.completed', 'cs_test_1', id)).result);
+    }
+    expect(results).toEqual(['applied', 'duplicate', 'duplicate']);
+    const entries = await ledger();
+    expect(entries).toEqual([expect.objectContaining({kind: 'payment', method: 'card', amount: 45000})]);
+    expect(await moneyOf(id)).toEqual(expect.objectContaining({paid: 45000, status: 'paid'}));
+    expect((await tally()).paid).toBe(45000);
   });
 });

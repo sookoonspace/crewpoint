@@ -4788,6 +4788,101 @@
   "@moneyRejected": {
     "description": "After rejecting."
   },
+  "moneyCardHeading": "Pay by card",
+  "@moneyCardHeading": {
+    "description": "Heading of the card payment card on My registration."
+  },
+  "moneyCardHelp": "Card, Apple Pay or Google Pay, on Stripe's secure page.",
+  "@moneyCardHelp": {
+    "description": "Under the card heading."
+  },
+  "moneyPayNow": "Pay {amount} now",
+  "@moneyPayNow": {
+    "description": "Pay button with the Amount to pay.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyPayOther": "Pay another amount",
+  "@moneyPayOther": {
+    "description": "Button and sheet title for a part payment."
+  },
+  "moneyPayOffline": "You're offline. Payments need a connection.",
+  "@moneyPayOffline": {
+    "description": "Pay tapped offline."
+  },
+  "moneyPayFailed": "We couldn't open the payment page.",
+  "@moneyPayFailed": {
+    "description": "Opening the payment page failed."
+  },
+  "moneyPayRetry": "Try again",
+  "@moneyPayRetry": {
+    "description": "Button after a failure."
+  },
+  "moneyCardUnavailable": "Card payments aren't available right now",
+  "@moneyCardUnavailable": {
+    "description": "The event's Stripe account is not Ready."
+  },
+  "moneyProcessing": "Payment processing…",
+  "@moneyProcessing": {
+    "description": "While a payment page is open."
+  },
+  "moneyStillWaiting": "Still waiting for confirmation from the card company. You'll get an email when it's done.",
+  "@moneyStillWaiting": {
+    "description": "After 5 minutes of processing."
+  },
+  "moneyPayNothingDue": "Nothing is due now.",
+  "@moneyPayNothingDue": {
+    "description": "Refused: nothingDue."
+  },
+  "moneyPaymentFinishing": "A payment is still finishing. Try again in a few minutes.",
+  "@moneyPaymentFinishing": {
+    "description": "Refused: paymentProcessing."
+  },
+  "moneyPayAmountLabel": "Amount",
+  "@moneyPayAmountLabel": {
+    "description": "Field on Pay another amount."
+  },
+  "moneyPayAmountHelp": "At least {minimum}, or the whole {amount}.",
+  "@moneyPayAmountHelp": {
+    "description": "Help under the amount.",
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyPayAmountTooMuch": "That's more than {amount}, the amount to pay.",
+  "@moneyPayAmountTooMuch": {
+    "description": "Amount above the Amount to pay.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyPayAmountTooSmall": "Pay at least {minimum}.",
+  "@moneyPayAmountTooSmall": {
+    "description": "Amount below the minimum.",
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyPayContinue": "Continue to payment",
+  "@moneyPayContinue": {
+    "description": "Button on Pay another amount."
+  },
+  "moneyPayOpened": "Finish paying on the payment page, then come back here.",
+  "@moneyPayOpened": {
+    "description": "After the payment page opens."
+  },
   "committeeLogPaymentReported": "Payment reported",
   "@committeeLogPaymentReported": {
     "description": "Log entry."

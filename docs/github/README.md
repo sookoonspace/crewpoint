@@ -135,10 +135,11 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (229)
+## Pull requests (230)
 
 | # | Title | State |
 | --- | --- | --- |
+| 356 | [feat(money): ask the Owner the country of the event's Stripe account](pulls/0356-feat-money-ask-the-owner-the-country-of-the-event-s-stripe-a.md) | merged |
 | 355 | [feat(money): make event Stripe accounts with Accounts v2](pulls/0355-feat-money-make-event-stripe-accounts-with-accounts-v2.md) | merged |
 | 354 | [fix(money): let a refused Stripe account setup be tried again](pulls/0354-fix-money-let-a-refused-stripe-account-setup-be-tried-again.md) | merged |
 | 353 | [feat(money): let the Owner connect the event's Stripe account](pulls/0353-feat-money-let-the-owner-connect-the-event-s-stripe-account.md) | merged |

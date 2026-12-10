@@ -32,17 +32,23 @@ class SubmitResult {
     required this.registrationId,
     required this.status,
     this.waitlistPosition,
+    this.amountToPay,
   });
 
   factory SubmitResult.fromMap(Map<String, Object?> data) => SubmitResult(
     registrationId: data['registrationId'] as String? ?? '',
     status: data['status'] as String? ?? 'submitted',
     waitlistPosition: (data['waitlistPosition'] as num?)?.toInt(),
+    amountToPay: (data['amountToPay'] as num?)?.toInt(),
   );
 
   final String registrationId;
   final String status;
   final int? waitlistPosition;
+
+  /// What is due now in cents (#330), for Pay on the result; null without
+  /// a fee or for a repeated submit.
+  final int? amountToPay;
 
   bool get waitlisted => status == 'waitlisted';
 }
@@ -752,6 +758,8 @@ class FormMoney {
     required this.prices,
     this.methods = const [],
     this.payBy,
+    this.partPayments = false,
+    this.partMinimum = 0,
   });
 
   static FormMoney? tryParse(Object? raw) {
@@ -763,6 +771,12 @@ class FormMoney {
         for (final m in (raw['methods'] as List?) ?? const [])
           ?MoneyMethod.tryParse(m),
       ],
+      partPayments:
+          raw['partPayments'] is Map &&
+          (raw['partPayments'] as Map)['on'] == true,
+      partMinimum: raw['partPayments'] is Map
+          ? ((raw['partPayments'] as Map)['minimum'] as num?)?.toInt() ?? 0
+          : 0,
       payBy: raw['payBy'] is num
           ? DateTime.fromMillisecondsSinceEpoch(
               (raw['payBy']! as num).toInt(),
@@ -777,5 +791,9 @@ class FormMoney {
   /// The price rules; only the prices part is set.
   final MoneySettings prices;
   final List<MoneyMethod> methods;
+
+  /// "Pay another amount" on the result (#330), and its minimum in cents.
+  final bool partPayments;
+  final int partMinimum;
   final DateTime? payBy;
 }

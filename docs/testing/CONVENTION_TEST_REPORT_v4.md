@@ -1,8 +1,8 @@
 # Derod Gaam Convention 2027: Test Report (v4)
 
-**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Dec 9, 2026, at the end of Stage 1, on `main` at `540930c` · **First run:** Nov 3, 2026
+**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Dec 9, 2026, at the end of Stage 1, on `main` at `417c552` · **First run:** Nov 3, 2026
 
-**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 56 pass, 20 are partial, 0 fails, 52 are not built, 74 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
+**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 58 pass, 20 are partial, 0 fails, 52 are not built, 72 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
 
 **What Stage 1 changed for this event:**
 
@@ -21,7 +21,7 @@
 
 **How far to trust this:**
 
-- 131 acceptance tests ran against the real app and backend code: 121 passed and 10 failed. A failure is a planned gap for a later stage unless the scenario is on the finished list, which CI protects.
+- 133 acceptance tests ran against the real app and backend code: 123 passed and 10 failed. A failure is a planned gap for a later stage unless the scenario is on the finished list, which CI protects.
 - The tests run on emulators with mocked push, and no message was sent. Live checks were made on dev, with throwaway data: the Stage 1 rollout, Google and Apple sign-in and linking (L-01, L-02), crash reporting on iOS, Android and web (O-02), both alert emails reaching both inboxes (O-01, O-02), and a restore (O-03).
 - Timings come from a Mac and local emulators ([load baselines](load-baselines.md)). Expect phones to be slower, and real delivery times are unmeasured.
 - NOT BUILT comes from reading and searching the code. Those scenarios are registered as skipped tests, with the reason.
@@ -53,7 +53,7 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | A: Event setup | 4 | · | · | 2 | · | · | · | 6 |
 | L: Login | 7 | · | · | · | · | · | · | 7 |
 | B: Registration | 11 | 4 | · | 1 | · | · | · | 16 |
-| C: Fees and payments | 6 | 1 | · | · | 13 | · | · | 20 |
+| C: Fees and payments | 8 | 1 | · | · | 11 | · | · | 20 |
 | D: Sponsorships | · | · | · | · | 16 | · | · | 16 |
 | BG: Budget and sponsorship list | · | · | · | · | 7 | · | 1 | 8 |
 | H: Committee | 5 | · | · | 2 | · | · | · | 7 |
@@ -71,7 +71,7 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | O: Operations | 3 | · | · | 3 | · | 2 | · | 8 |
 | U: Accessibility | · | 4 | · | · | · | 1 | · | 5 |
 | N: Notifications | 3 | 7 | · | 8 | 14 | · | · | 32 |
-| **Total** | **56** | **20** | **0** | **52** | **74** | **3** | **1** | **206** |
+| **Total** | **58** | **20** | **0** | **52** | **72** | **3** | **1** | **206** |
 
 ### 2.1 Cost (S-08)
 
@@ -126,8 +126,8 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | C-14 | Zelle never arrives: finance rejects the pending report → the family is told and… | PASS | `C-14` tests (1 pass) | Built in #328: Finance rejects the pending report with a reason; the contact is emailed paymentReportRejected in their language and the group returns to unpaid. | · | P1 |
 | C-15 | Zelle amount differs from the fee → finance records the actual amount; the balance… | PASS | `C-15` tests (1 pass) | Built in #328: Finance confirms the amount actually received ($400 of a $450 fee); the balance shows the $50 difference. | · | P1 |
 | C-16 | Partial payment: F3 pays $300 of $600 → balance $300; reminders use the new balance. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
-| C-17 | Failed card: the family stays unpaid and is told why; no receipt. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
-| C-18 | Double submit or retried webhook → one charge and one receipt. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
+| C-17 | Failed card: the family stays unpaid and is told why; no receipt. | PASS | `C-17` tests (1 pass) | Built in #330: Stripe shows the decline on its own page; CrewPoint records nothing and sends nothing, the group stays unpaid, and Pay opens a new page. | · | P1 |
+| C-18 | Double submit or retried webhook → one charge and one receipt. | PASS | `C-18` tests (1 pass) | Built in #330: taps at the same moment get one payment page, and a payment is recorded once per page however often Stripe sends its event. | · | P1 |
 | C-19 | Chargeback: finance is notified; the family returns to owing. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
 | C-20 | Card processing fee: report net vs gross. Who absorbs the fee is `[OWNER INPUT]`. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
 | D-01 | A family picks an open item to sponsor and pledges an amount. Families see only… | PLATFORM | · | Platform requirement for Stage 2 (contributions and receipts), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |

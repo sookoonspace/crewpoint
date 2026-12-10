@@ -1,6 +1,7 @@
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {feeToStore} from "../money/fees";
 import {writeMoney} from "../money/record";
+import {confirmationTemplate} from "../money/checkout";
 import {moneyOf} from "../money/moneyOf";
 import {hasPrices} from "../money/settings";
 import {clock} from "../utils/clock";
@@ -246,12 +247,13 @@ export const submitRegistration = onCall({timeoutSeconds: 60}, async (request) =
         prices: money.prices, priced: hasPrices(money), money: undefined, now: clock.now(),
         people: form.people.map((p, i) => ({id: personRefs[i].id, categoryId: p.categoryId, addOns: p.signUps})),
       });
+      let amountToPay: number | null = null;
       if (fee) {
-        writeMoney(tx, {
+        amountToPay = writeMoney(tx, {
           eventRef, regRef: registrationRef, registrationStatus: decision.status, registrationPaymentStatus: null,
           money: undefined, group: {ref: groupRef, paymentStatus: null},
           people: personRefs.map((ref) => ({ref, paymentStatus: null})),
-        }, {fee});
+        }, {fee})?.amountToPay ?? null;
       }
       tx.set(tallyRef, {
         placesUsed: decision.placesUsed,
@@ -264,7 +266,9 @@ export const submitRegistration = onCall({timeoutSeconds: 60}, async (request) =
       applyRegistrationMembership.write(tx, membership, decision.status);
       return {
         created: true,
-        result: {registrationId: registrationRef.id, status: decision.status, waitlistPosition},
+        // What the result screen's Pay offers (#330).
+        result: {registrationId: registrationRef.id, status: decision.status, waitlistPosition,
+          ...(amountToPay === null ? {} : {amountToPay})},
         email: form.email ?? normaliseEmail(request.auth?.token?.email),
         title: String(event.title ?? ""),
         names: form.people.map((p) => p.name),
@@ -278,7 +282,8 @@ export const submitRegistration = onCall({timeoutSeconds: 60}, async (request) =
       await enqueueEmail(db(), {
         to: outcome.email,
         uid,
-        template: waiting ? "registrationWaitlisted" : "registrationConfirmation",
+        template: waiting ? "registrationWaitlisted" :
+          await confirmationTemplate(db().collection("events").doc(eventId), outcome.result.registrationId),
         eventId,
         data: {
           eventTitle: outcome.title,

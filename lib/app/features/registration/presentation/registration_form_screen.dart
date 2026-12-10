@@ -16,6 +16,8 @@ import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
 import 'package:crewpoint_app/app/core/labels/label_resolver.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
+import 'package:crewpoint_app/app/features/money/presentation/widgets/pay_card.dart';
 import 'package:crewpoint_app/app/features/auth/application/auth_provider.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_format.dart';
 import 'package:crewpoint_app/app/features/money/domain/pricing.dart';
@@ -1593,18 +1595,52 @@ class _ResultView extends StatelessWidget {
         s.registeredBody(spec.titleIn(context.languageCode)),
       ),
     };
+    final outcome = CpEmptyState(
+      key: Key('$_k.result.${result.status}'),
+      icon: icon,
+      title: title,
+      message: body,
+      actionLabel: s.seeMine,
+      actionKey: const Key('$_k.result.mine'),
+      onAction: () => context.go('/e/$slug/registration'),
+    );
+    // Pay by card straight away (Spec #321 Req 16; #330).
+    final money = spec.money;
+    final due = result.amountToPay ?? 0;
+    final pay =
+        money != null &&
+        money.methods.contains(MoneyMethod.card) &&
+        due > 0 &&
+        (result.status == 'submitted' || result.status == 'pending');
     return Scaffold(
       backgroundColor: cp.colors.background,
       body: SafeArea(
-        child: CpEmptyState(
-          key: Key('$_k.result.${result.status}'),
-          icon: icon,
-          title: title,
-          message: body,
-          actionLabel: s.seeMine,
-          actionKey: const Key('$_k.result.mine'),
-          onAction: () => context.go('/e/$slug/registration'),
-        ),
+        child: !pay
+            ? outcome
+            : ListView(
+                padding: EdgeInsets.all(cp.space.lg),
+                children: [
+                  ContentMaxWidth(
+                    maxWidth: cp.sizes.phoneColumn,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: cp.space.lg,
+                      children: [
+                        outcome,
+                        PayCard(
+                          keyPrefix: '$_k.result.card',
+                          slug: slug,
+                          currency: money.currency,
+                          amountToPay: due,
+                          cardReady: true,
+                          partPayments: money.partPayments,
+                          partMinimum: money.partMinimum,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

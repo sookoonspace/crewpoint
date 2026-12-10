@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Return to CrewPoint</title>
+<!--
+  Where Stripe's payment page returns on phones (Spec #321 Req 16; #330):
+  a link inside an in-app browser does not reopen the app, so this page
+  only says to go back to CrewPoint, which reloads My registration. In
+  English and Gujarati, since it cannot know the family's language.
+  ?status=done after paying, ?status=cancelled after leaving the page.
+-->
+<style>
+  :root {
+    --fg: #2D3436;
+    --muted: #636E72;
+    --bg: #F8F9FA;
+    --accent: #4A6B5A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #ECEFF1; --muted: #B0BEC5; --bg: #1E2326; --accent: #8FB9A1; }
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Gujarati", sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 48px 20px; text-align: center; }
+  .mark { font-size: 48px; color: var(--accent); }
+  h1 { font-size: 1.5rem; margin: 8px 0; }
+  p { margin: 8px 0; color: var(--muted); }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark" aria-hidden="true">✓</div>
+  <section id="done">
+    <h1>Payment received. Return to CrewPoint.</h1>
+    <p>Your registration updates once the card company confirms the payment.</p>
+    <h1 lang="gu">ચુકવણી મળી. CrewPoint પર પાછા જાઓ.</h1>
+    <p lang="gu">કાર્ડ કંપની ચુકવણીની પુષ્ટિ કરે એટલે તમારી નોંધણી અપડેટ થશે.</p>
+  </section>
+  <section id="cancelled" hidden>
+    <h1>No payment was made. Return to CrewPoint.</h1>
+    <p>You can pay again from your registration.</p>
+    <h1 lang="gu">કોઈ ચુકવણી થઈ નથી. CrewPoint પર પાછા જાઓ.</h1>
+    <p lang="gu">તમે તમારી નોંધણી પરથી ફરી ચૂકવી શકો છો.</p>
+  </section>
+</main>
+<script>
+  if (new URLSearchParams(location.search).get('status') === 'cancelled') {
+    document.getElementById('done').hidden = true;
+    document.getElementById('cancelled').hidden = false;
+    document.querySelector('.mark').textContent = '←';
+  }
+</script>
+</body>
+</html>

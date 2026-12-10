@@ -8,15 +8,17 @@
  * the same transaction as its effect, so a repeat changes nothing; an
  * event older than the last one applied is recorded and skipped.
  *
- * Handled now: `account.updated` (the account's status) and
+ * Handled now: `account.updated` (the account's status),
  * `account.application.deauthorized` (the organizer removed CrewPoint in
- * Stripe). Payments, refunds and disputes join with #330, #333 and #334.
+ * Stripe), and `checkout.session.completed` and `.expired` (card payments,
+ * #330, `money/checkout.ts`). Refunds and disputes join with #333 and #334.
  */
 import {onRequest} from "firebase-functions/v2/https";
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
 import {STRIPE_WEBHOOK_SECRET, verifyStripeSignature, webhookSecret} from "./gateway";
 import {alertStripeNotReady, moneyAccountRef, projectTag, statusOf, writeAccountStatus} from "./stripeAccount";
+import {applyCheckoutEvent} from "./checkout";
 
 const db = () => getFirestore();
 type Data = Record<string, unknown>;
@@ -91,9 +93,21 @@ async function applyAccountEvent(event: StripeEvent): Promise<WebhookOutcome> {
   return {status: 200, result: outcome.result};
 }
 
+/** A card payment page finished or expired; see `money/checkout.ts`. */
+async function checkoutEvent(event: StripeEvent): Promise<WebhookOutcome> {
+  const result = await applyCheckoutEvent(event, (tx, eventId, account, outcome) =>
+    tx.set(providerEventRef(event.id), {
+      type: event.type, eventId, account, created: event.created, result: outcome,
+      at: FieldValue.serverTimestamp(),
+    }), providerEventRef(event.id));
+  return {status: 200, result};
+}
+
 const HANDLERS: Record<string, (event: StripeEvent) => Promise<WebhookOutcome>> = {
   "account.updated": applyAccountEvent,
   "account.application.deauthorized": applyAccountEvent,
+  "checkout.session.completed": checkoutEvent,
+  "checkout.session.expired": checkoutEvent,
 };
 
 /** Checks and applies one webhook request; see the module comment. */

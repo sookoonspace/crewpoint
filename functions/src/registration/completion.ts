@@ -17,6 +17,7 @@ import {applyRegistrationMembership} from "./membership";
 import {loadFormInputs, privateDetails, readConsent, readForm} from "./submitRegistration";
 import {acceptedAs, acceptedOf, requiredProblems, writeAcceptances} from "./waiverAcceptance";
 import {flagDuplicates} from "./duplicateFlags";
+import {confirmationTemplate} from "../money/checkout";
 
 /**
  * "Complete your registration" (Spec #233 Req 5, 66; #249). A group the
@@ -286,7 +287,7 @@ export async function submitCompletion(
     const waiting = outcome.status === "waitlisted";
     await enqueueEmail(db(), {
       to: outcome.email, uid, eventId: eventRef.id,
-      template: waiting ? "registrationWaitlisted" : "registrationConfirmation",
+      template: waiting ? "registrationWaitlisted" : await confirmationTemplate(eventRef, outcome.registrationId),
       data: {
         eventTitle: outcome.title, people: outcome.names!.map((n) => `• ${n}`).join("\n"),
         position: String(outcome.waitlistPosition ?? ""),

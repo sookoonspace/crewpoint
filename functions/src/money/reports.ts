@@ -33,6 +33,7 @@ import {registrationOf} from "../registration/registrationSettings";
 import {contactEmail} from "../registration/contact";
 import {moneyDoc, storedFeeOf} from "./fees";
 import {formMoneyOf} from "./moneyOf";
+import {cardOffered, openCheckoutOf} from "./checkout";
 import {figuresOf, readMoneyContext, writeMoney} from "./record";
 import {allocatePayment, moneyState} from "./state";
 
@@ -308,7 +309,9 @@ export async function reportViews(eventRef: Ref, registrationId: string) {
  * `getMyRegistration`: the fee by person, the donation, payments and
  * refunds from the ledger, their reports (pending and rejected; confirmed
  * ones are payments), the figures and status, and the ways to pay with
- * Zelle and check details and the refund policy. Null without a fee.
+ * Zelle and check details and the refund policy, whether card is offered
+ * (`cardOffered`) and the open card payment page (`checkout`, #330). Null
+ * without a fee.
  */
 export async function ownMoney(eventRef: Ref, event: Data, registrationId: string, names: Map<string, {
   name: string; categoryId: string | null;
@@ -351,5 +354,8 @@ export async function ownMoney(eventRef: Ref, event: Data, registrationId: strin
       }),
     reports: reports.filter((r) => r.status !== "confirmed"),
     ways: formMoneyOf(event, account.data()?.status === "ready"),
+    // Card offered at all, Ready or not (Req 16a), and the open payment page.
+    cardOffered: cardOffered(event),
+    checkout: openCheckoutOf(m, clock.now()),
   };
 }

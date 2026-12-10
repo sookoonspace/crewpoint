@@ -13,6 +13,7 @@ import {eventBySlug} from "./registrationForm";
 import {applyRegistrationMembership} from "./membership";
 import {expireOffers, Offer, planOffers, WaitingGroup} from "./allocate";
 import {findMyRegistration} from "./myGroups";
+import {confirmationTemplate} from "../money/checkout";
 
 /**
  * Waitlist offers (Spec #233 Req 32, 32a, 34, 52, 65; TD 11; #248). When
@@ -212,7 +213,8 @@ export const respondToOffer = onCall({timeoutSeconds: 60}, async (request) => {
       const contact = await contactOf(eventRef.id, outcome.registrationId);
       if (contact) {
         await enqueueEmail(db(), {
-          to: contact.to, uid: contact.uid, template: "registrationConfirmation", eventId: eventRef.id,
+          to: contact.to, uid: contact.uid, eventId: eventRef.id,
+          template: await confirmationTemplate(eventRef, outcome.registrationId),
           data: {eventTitle: ctx.title, people: outcome.names.map((n) => `• ${n}`).join("\n"), position: "", link: ctx.link},
         });
       }
