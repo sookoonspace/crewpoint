@@ -1,6 +1,6 @@
 # What CrewPoint Can Do
 
-As of Dec 9, 2026
+As of Dec 10, 2026
 
 > Copy of the Claude Doc "What CrewPoint Can Do"
 > (<https://claude.ai/artifact/AjRxavgkUBfmpgqZVsdSmd>). Update both together
@@ -8,7 +8,7 @@ As of Dec 9, 2026
 
 ## About this document
 
-This is what CrewPoint can do as of December 9, 2026, in plain English. Each section covers one area of the app: what organizers can do, what guests and families see, and any limits.
+This is what CrewPoint can do as of December 10, 2026, in plain English. Each section covers one area of the app: what organizers can do, what guests and families see, and any limits.
 
 It is updated whenever a feature is added or a fix lands. Each update gets a dated line in the change log at the end, and the date at the top moves forward. Anything built but not yet checked on real phones or inboxes is listed under "Not yet built or not yet checked".
 
@@ -294,6 +294,7 @@ Each feature or fix adds a line here, newest first.
 
 | Date | Change | Area |
 | --- | --- | --- |
+| Dec 10, 2026 | If Stripe refuses to set up an event's account, the Owner can try Connect Stripe again straight away instead of being stuck for a day, and sees "Stripe isn't available here" rather than a general error | Money |
 | Dec 9, 2026 | The Owner connects the event's Stripe account from Fees and payments, with its status shown; CrewPoint hears Stripe's updates securely | Money |
 | Dec 9, 2026 | Changing an age band's ages asks what happens to people already registered: keep them, or move them with their fees kept or following | Attendees, money |
 | Dec 9, 2026 | Groups see their fee, payments and balance on My registration and report Zelle or a mailed check; Finance confirms the amount received or rejects with a reason, which emails the group | Money |

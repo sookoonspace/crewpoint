@@ -20,7 +20,8 @@ import {withStructuredLogs} from "../utils/logging";
 import {holdersOf, requirePermission} from "../events/members";
 import {hostingDomain} from "../account/signInLink";
 import {enqueueEmail, normaliseEmail} from "../mail/outbox";
-import {ConnectedAccount, GatewayRefused, paymentGateway, STRIPE_SECRET_KEY} from "./gateway";
+import {logger} from "firebase-functions";
+import {ConnectedAccount, GatewayRefused, paymentGateway, STRIPE_SECRET_KEY, StripeError} from "./gateway";
 import {moneyCurrencySupported} from "./settings";
 
 const db = () => getFirestore();
@@ -121,16 +122,28 @@ export const startStripeOnboarding = onCall({timeoutSeconds: 60, secrets: [STRIP
     }
     const gateway = paymentGateway();
     const saved = (await moneyAccountRef(eventRef).get()).data();
+    const existing = typeof saved?.accountId === "string" && saved.accountId ? saved.accountId : null;
+    // Stripe replays an idempotency key's first answer for 24 hours, a
+    // refusal included, so after a refusal (nothing made) the next try
+    // takes a new key; any other failure keeps it, in case one was made.
+    const refusals = typeof saved?.createRefusals === "number" ? saved.createRefusals : 0;
     let account: ConnectedAccount;
     try {
-      account = typeof saved?.accountId === "string" && saved.accountId ?
-        await gateway.retrieveAccount(saved.accountId) :
+      account = existing ?
+        await gateway.retrieveAccount(existing) :
         await gateway.createAccount({
           metadata: {eventId: eventRef.id, project: projectTag()},
-          idempotencyKey: `account-${projectTag()}-${eventRef.id}`,
+          idempotencyKey: `account-${projectTag()}-${eventRef.id}-${refusals}`,
         });
     } catch (e) {
       if (e instanceof GatewayRefused) throw unavailable();
+      if (!existing && e instanceof StripeError && e.refused) {
+        await moneyAccountRef(eventRef).set({
+          status: saved?.status ?? "notConnected", createRefusals: FieldValue.increment(1),
+        }, {merge: true});
+        logger.error("Stripe refused to make the event's account", {eventId: eventRef.id, error: e.message});
+        throw unavailable();
+      }
       throw e;
     }
     const status = statusOf(account);

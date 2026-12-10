@@ -2,7 +2,7 @@
  * A [PaymentGateway] for tests (#329): records every call, keeps accounts
  * in memory, and makes webhook requests signed as Stripe signs them.
  */
-import {ConnectedAccount, PaymentGateway, signStripePayload} from '../../src/money/gateway';
+import {ConnectedAccount, PaymentGateway, signStripePayload, StripeError} from '../../src/money/gateway';
 
 export const WEBHOOK_SECRET = 'whsec_test_secret';
 
@@ -10,9 +10,20 @@ export class FakeGateway implements PaymentGateway {
   readonly calls: {op: string; args: unknown}[] = [];
   readonly accounts = new Map<string, ConnectedAccount>();
   private next = 0;
+  private createRefusal: number | null = null;
+
+  /** The next account creation fails with Stripe's HTTP [status]. */
+  refuseNextCreate(status: number): void {
+    this.createRefusal = status;
+  }
 
   async createAccount(args: {metadata: Record<string, string>; idempotencyKey: string}) {
     this.calls.push({op: 'createAccount', args});
+    if (this.createRefusal !== null) {
+      const status = this.createRefusal;
+      this.createRefusal = null;
+      throw new StripeError('accounts', status, 'refused by the fake');
+    }
     const id = `acct_${++this.next}`;
     const account = {id, chargesEnabled: false, detailsSubmitted: false, metadata: args.metadata};
     this.accounts.set(id, account);

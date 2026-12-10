@@ -19,7 +19,7 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 332 | [Stage 2B: Receipts](issues/0332-stage-2b-receipts.md) | open |
 | 331 | [Stage 2B: Donations](issues/0331-stage-2b-donations.md) | open |
 | 330 | [Stage 2B: Card payments](issues/0330-stage-2b-card-payments.md) | open |
-| 329 | [Stage 2B: Stripe connection](issues/0329-stage-2b-stripe-connection.md) | open |
+| 329 | [Stage 2B: Stripe connection](issues/0329-stage-2b-stripe-connection.md) | closed |
 | 328 | [Stage 2B: Zelle and check reports and My registration Payments](issues/0328-stage-2b-zelle-and-check-reports-and-my-registration-payment.md) | closed |
 | 327 | [Stage 2B: Money record, statuses and Finance recording](issues/0327-stage-2b-money-record-statuses-and-finance-recording.md) | closed |
 | 326 | [Stage 2B: Pricing and fees on every registration](issues/0326-stage-2b-pricing-and-fees-on-every-registration.md) | closed |
@@ -135,10 +135,11 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (226)
+## Pull requests (227)
 
 | # | Title | State |
 | --- | --- | --- |
+| 353 | [feat(money): let the Owner connect the event's Stripe account](pulls/0353-feat-money-let-the-owner-connect-the-event-s-stripe-account.md) | merged |
 | 352 | [feat(participants): ask what happens to registered people when ages change](pulls/0352-feat-participants-ask-what-happens-to-registered-people-when.md) | merged |
 | 350 | [feat(money): let groups report Zelle and checks for Finance to confirm](pulls/0350-feat-money-let-groups-report-zelle-and-checks-for-finance-to.md) | merged |
 | 349 | [feat(money): show Finance each group's money and payment status](pulls/0349-feat-money-show-finance-each-group-s-money-and-payment-statu.md) | merged |
