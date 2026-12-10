@@ -81,6 +81,62 @@ describe('the gateway seam', () => {
     expect(await refusal(call(startStripeOnboarding))).toBe('stripeUnavailable');
   });
 
+  describe('Stripe\'s API', () => {
+    type Sent = {url: string; init: {method: string; headers: Record<string, string>; body?: string}};
+    const fetching = (status: number, body: object) => {
+      const sent: Sent[] = [];
+      const fn = (async (url: string, init: Sent['init']) => {
+        sent.push({url, init});
+        return {ok: status < 300, status, json: async () => body};
+      }) as unknown as typeof fetch;
+      return {sent, fn};
+    };
+
+    test('accounts are made with Accounts v2: full Stripe dashboard, Stripe collects fees and losses, card payments, the tags and key', async () => {
+      const {sent, fn} = fetching(200, {id: 'acct_v2', object: 'v2.core.account', metadata: {eventId: E, project: 'p'}});
+      const made = await new gateway.StripeGateway('sk_test_x', fn).createAccount({
+        metadata: {eventId: E, project: 'p'}, idempotencyKey: 'account-p-evt-0',
+      });
+      expect(made).toEqual({id: 'acct_v2', chargesEnabled: false, detailsSubmitted: false, metadata: {eventId: E, project: 'p'}});
+      expect(sent).toHaveLength(1);
+      const {url, init} = sent[0];
+      expect(url).toBe('https://api.stripe.com/v2/core/accounts');
+      expect(init.method).toBe('POST');
+      expect(init.headers).toEqual(expect.objectContaining({
+        'Authorization': 'Bearer sk_test_x', 'Content-Type': 'application/json',
+        'Stripe-Version': gateway.STRIPE_V2_API_VERSION, 'Idempotency-Key': 'account-p-evt-0',
+      }));
+      expect(JSON.parse(init.body!)).toEqual({
+        dashboard: 'full',
+        defaults: {responsibilities: {fees_collector: 'stripe', losses_collector: 'stripe'}},
+        configuration: {merchant: {capabilities: {card_payments: {requested: true}}}},
+        metadata: {eventId: E, project: 'p'},
+      });
+    });
+
+    test('retrieving an account and its onboarding link stay on the v1 API, which reads v2 accounts too', async () => {
+      const {sent, fn} = fetching(200, {id: 'acct_v2', charges_enabled: true, details_submitted: true, metadata: {}, url: 'https://connect.stripe.com/x'});
+      const stripe = new gateway.StripeGateway('sk_test_x', fn);
+      expect(await stripe.retrieveAccount('acct_v2')).toEqual(expect.objectContaining({chargesEnabled: true, detailsSubmitted: true}));
+      await stripe.createAccountLink({accountId: 'acct_v2', refreshUrl: 'https://r', returnUrl: 'https://b'});
+      expect(sent.map((s) => s.url)).toEqual(['https://api.stripe.com/v1/accounts/acct_v2', 'https://api.stripe.com/v1/account_links']);
+      expect(sent.every((s) => s.init.headers['Stripe-Version'] === gateway.STRIPE_API_VERSION)).toBe(true);
+    });
+
+    test('a refusal from Accounts v2 is a StripeError with its status', async () => {
+      const {fn} = fetching(400, {error: {code: 'account_creation_invalid', message: 'no'}});
+      const failed = await new gateway.StripeGateway('sk_test_x', fn)
+        .createAccount({metadata: {}, idempotencyKey: 'k'}).catch((e: unknown) => e);
+      expect(failed).toBeInstanceOf(gateway.StripeError);
+      expect((failed as {status: number; refused: boolean})).toEqual(expect.objectContaining({status: 400, refused: true}));
+    });
+
+    test('no JSON request may set an application fee either', () => {
+      expect(() => gateway.jsonBody({configuration: {merchant: {application_fee_amount: 5}}})).toThrow(/application fee/);
+      expect(gateway.jsonBody({dashboard: 'full'})).toBe('{"dashboard":"full"}');
+    });
+  });
+
   test('no request may set an application fee', () => {
     expect(() => gateway.formEncode({amount: 100, application_fee_amount: 5})).toThrow(/application fee/);
     expect(() => gateway.formEncode({payment_intent_data: {application_fee_amount: 5}})).toThrow(/application fee/);

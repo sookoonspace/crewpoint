@@ -294,6 +294,7 @@ Each feature or fix adds a line here, newest first.
 
 | Date | Change | Area |
 | --- | --- | --- |
+| Dec 10, 2026 | Connecting Stripe now sets up the event's account the way Stripe requires of new platforms (Accounts v2); nothing changes for the Owner, and the account is still the organizer's own | Money |
 | Dec 10, 2026 | If Stripe refuses to set up an event's account, the Owner can try Connect Stripe again straight away instead of being stuck for a day, and sees "Stripe isn't available here" rather than a general error | Money |
 | Dec 9, 2026 | The Owner connects the event's Stripe account from Fees and payments, with its status shown; CrewPoint hears Stripe's updates securely | Money |
 | Dec 9, 2026 | Changing an age band's ages asks what happens to people already registered: keep them, or move them with their fees kept or following | Attendees, money |

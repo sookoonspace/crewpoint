@@ -16,8 +16,15 @@ import {isTestEnvironment} from "../mail/transport";
 export const STRIPE_SECRET_KEY = defineSecret("STRIPE_SECRET_KEY");
 export const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
 
-/** The Stripe API version CrewPoint is written against. */
+/** The Stripe API version CrewPoint's v1 calls are written against. */
 export const STRIPE_API_VERSION = "2024-06-20";
+
+/**
+ * The version for Stripe's v2 API, used only to make accounts (Accounts
+ * v2, which Stripe requires of new platforms). Accounts made this way work
+ * with every v1 call and still send v1 `account.updated` events.
+ */
+export const STRIPE_V2_API_VERSION = "2026-11-18.endive";
 
 /** What CrewPoint needs to know about a connected account. */
 export interface ConnectedAccount {
@@ -66,12 +73,35 @@ export function formEncode(params: Record<string, unknown>, prefix = ""): string
   return out;
 }
 
-const accountOf = (raw: Record<string, unknown>): ConnectedAccount => ({
+/** [params] as JSON for Stripe's v2 API, refusing any application fee. */
+export function jsonBody(params: Record<string, unknown>): string {
+  const check = (value: unknown): void => {
+    if (!value || typeof value !== "object") return;
+    for (const [k, v] of Object.entries(value)) {
+      if (/application_fee/.test(k)) throw new Error("CrewPoint never sets an application fee");
+      check(v);
+    }
+  };
+  check(params);
+  return JSON.stringify(params);
+}
+
+const accountOf =(raw: Record<string, unknown>): ConnectedAccount => ({
   id: String(raw.id ?? ""),
   chargesEnabled: raw.charges_enabled === true,
   detailsSubmitted: raw.details_submitted === true,
   metadata: (raw.metadata ?? {}) as Record<string, string>,
 });
+
+/** Stripe's answer as JSON, or a [StripeError] with its status. */
+async function answer(path: string, response: Response): Promise<Record<string, unknown>> {
+  const json = await response.json().catch(() => ({})) as Record<string, unknown>;
+  if (!response.ok) {
+    const error = (json.error ?? {}) as {message?: string; code?: string};
+    throw new StripeError(path, response.status, `${error.code ?? ""} ${error.message ?? ""}`);
+  }
+  return json;
+}
 
 /** Stripe's HTTP API (https://docs.stripe.com/api). */
 export class StripeGateway implements PaymentGateway {
@@ -93,16 +123,40 @@ export class StripeGateway implements PaymentGateway {
       },
       ...(method === "POST" ? {body} : {}),
     });
-    const json = await response.json().catch(() => ({})) as Record<string, unknown>;
-    if (!response.ok) {
-      const error = (json.error ?? {}) as {message?: string; code?: string};
-      throw new StripeError(path, response.status, `${error.code ?? ""} ${error.message ?? ""}`);
-    }
-    return json;
+    return answer(path, response);
   }
 
+  /** A POST to Stripe's v2 API (JSON, its own version). */
+  private async callV2(path: string, params: Record<string, unknown>, idempotencyKey: string) {
+    const response = await this.fetchFn(`https://api.stripe.com/v2/${path}`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${this.secretKey}`,
+        "Stripe-Version": STRIPE_V2_API_VERSION,
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: jsonBody(params),
+    });
+    return answer(path, response);
+  }
+
+  /**
+   * A Standard account in Accounts v2 terms: the organizer's own full
+   * Stripe dashboard, Stripe collecting its fees and any losses from them,
+   * card payments requested. A new account never takes charges yet.
+   */
   async createAccount({metadata, idempotencyKey}: {metadata: Record<string, string>; idempotencyKey: string}) {
-    return accountOf(await this.call("POST", "accounts", {type: "standard", metadata}, idempotencyKey));
+    const made = await this.callV2("core/accounts", {
+      dashboard: "full",
+      defaults: {responsibilities: {fees_collector: "stripe", losses_collector: "stripe"}},
+      configuration: {merchant: {capabilities: {card_payments: {requested: true}}}},
+      metadata,
+    }, idempotencyKey);
+    return {
+      id: String(made.id ?? ""), chargesEnabled: false, detailsSubmitted: false,
+      metadata: (made.metadata ?? metadata) as Record<string, string>,
+    };
   }
 
   async retrieveAccount(accountId: string) {
