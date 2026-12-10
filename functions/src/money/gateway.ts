@@ -37,6 +37,22 @@ export interface PaymentGateway {
 
 export class GatewayRefused extends Error {}
 
+/** Stripe answered with an error ([status] is its HTTP status). */
+export class StripeError extends Error {
+  constructor(readonly path: string, readonly status: number, detail: string) {
+    super(`Stripe refused ${path} (${status}): ${detail}`);
+  }
+
+  /**
+   * A 4xx answer: Stripe checked the request and did nothing. A 5xx or a
+   * lost connection may have done it, so the same idempotency key must be
+   * used again.
+   */
+  get refused(): boolean {
+    return this.status >= 400 && this.status < 500;
+  }
+}
+
 /** Flattens [params] into Stripe's form encoding (`metadata[eventId]=…`). */
 export function formEncode(params: Record<string, unknown>, prefix = ""): string[] {
   const out: string[] = [];
@@ -80,7 +96,7 @@ export class StripeGateway implements PaymentGateway {
     const json = await response.json().catch(() => ({})) as Record<string, unknown>;
     if (!response.ok) {
       const error = (json.error ?? {}) as {message?: string; code?: string};
-      throw new Error(`Stripe refused ${path} (${response.status}): ${error.code ?? ""} ${error.message ?? ""}`);
+      throw new StripeError(path, response.status, `${error.code ?? ""} ${error.message ?? ""}`);
     }
     return json;
   }

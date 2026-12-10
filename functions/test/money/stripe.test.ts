@@ -107,7 +107,7 @@ describe('connecting and disconnecting', () => {
     const result = await call(startStripeOnboarding);
     expect(result).toEqual({status: 'pending', url: 'https://connect.stripe.test/setup/acct_1'});
     expect(fake.calls[0]).toEqual({op: 'createAccount', args: {
-      metadata: {eventId: E, project: projectTag()}, idempotencyKey: `account-${projectTag()}-${E}`,
+      metadata: {eventId: E, project: projectTag()}, idempotencyKey: `account-${projectTag()}-${E}-0`,
     }});
     const link = fake.calls[1].args as {returnUrl: string; refreshUrl: string};
     expect(link.returnUrl).toMatch(new RegExp(`/dashboard/event/${E}/settings/money\\?stripe=return$`));
@@ -121,6 +121,28 @@ describe('connecting and disconnecting', () => {
     expect((await account())!.status).toBe('ready');
     // No call carried an application fee.
     expect(JSON.stringify(fake.calls)).not.toMatch(/application_fee/);
+  });
+
+  test('after Stripe refuses to make the account, the next try asks again with a new key, never replaying the refusal', async () => {
+    await seed();
+    fake.refuseNextCreate(400);
+    expect(await refusal(call(startStripeOnboarding))).toBe('stripeUnavailable');
+    expect(await account()).toEqual(expect.objectContaining({status: 'notConnected', createRefusals: 1}));
+    expect(await call(startStripeOnboarding)).toEqual({status: 'pending', url: 'https://connect.stripe.test/setup/acct_1'});
+    const keys = fake.calls.filter((c) => c.op === 'createAccount')
+      .map((c) => (c.args as {idempotencyKey: string}).idempotencyKey);
+    expect(keys).toEqual([`account-${projectTag()}-${E}-0`, `account-${projectTag()}-${E}-1`]);
+    expect(await account()).toEqual(expect.objectContaining({accountId: 'acct_1', status: 'pending'}));
+  });
+
+  test('a Stripe server error or lost connection keeps the same key, as Stripe may have made the account', async () => {
+    await seed();
+    fake.refuseNextCreate(500);
+    await expect(call(startStripeOnboarding)).rejects.toThrow();
+    await call(startStripeOnboarding);
+    const keys = fake.calls.filter((c) => c.op === 'createAccount')
+      .map((c) => (c.args as {idempotencyKey: string}).idempotencyKey);
+    expect(keys).toEqual([`account-${projectTag()}-${E}-0`, `account-${projectTag()}-${E}-0`]);
   });
 
   test('only the Owner: Co-owners, Finance and others are refused', async () => {
