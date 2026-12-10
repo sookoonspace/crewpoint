@@ -1402,8 +1402,8 @@ class FakeMemberCalls implements MemberCalls {
     return changed;
   }
 
-  /// Every Stripe call (#329), newest last: `connect:eventId`,
-  /// `disconnect:eventId`.
+  /// Every Stripe call (#329), newest last: `connect:eventId:country`
+  /// (no country when continuing setup), `disconnect:eventId`.
   final stripeActions = <String>[];
 
   /// A `details.reason` the next Stripe call refuses with, then clears.
@@ -1421,11 +1421,14 @@ class FakeMemberCalls implements MemberCalls {
   }
 
   @override
-  Future<StripeOnboarding> startStripeOnboarding(String eventId) async {
+  Future<StripeOnboarding> startStripeOnboarding(
+    String eventId, {
+    String? country,
+  }) async {
     calls.add('startStripeOnboarding:$eventId');
     _maybeFail();
     _stripeRefusal();
-    stripeActions.add('connect:$eventId');
+    stripeActions.add(['connect', eventId, ?country].join(':'));
     final status = stripeReady ? StripeStatus.ready : StripeStatus.pending;
     await firestore?.doc('events/$eventId/moneyAccount/current').set({
       'accountId': 'acct_1',

@@ -34,9 +34,22 @@ export interface ConnectedAccount {
   metadata: Record<string, string>;
 }
 
+/** The countries an event's Stripe account may be in (CrewPoint's launch countries). */
+export const STRIPE_COUNTRIES = ["US", "CA", "GB"] as const;
+export type StripeCountry = typeof STRIPE_COUNTRIES[number];
+
+export interface CreateAccountArgs {
+  metadata: Record<string, string>;
+  idempotencyKey: string;
+  country: StripeCountry;
+}
+
 export interface PaymentGateway {
-  /** A new Standard account for an event, tagged with [metadata]. */
-  createAccount(args: {metadata: Record<string, string>; idempotencyKey: string}): Promise<ConnectedAccount>;
+  /**
+   * A new Standard account for an event, tagged with [metadata], in
+   * [country] (ISO code; Stripe can never change it).
+   */
+  createAccount(args: CreateAccountArgs): Promise<ConnectedAccount>;
   retrieveAccount(accountId: string): Promise<ConnectedAccount>;
   /** Stripe's onboarding page for [accountId]. */
   createAccountLink(args: {accountId: string; refreshUrl: string; returnUrl: string}): Promise<{url: string}>;
@@ -146,8 +159,10 @@ export class StripeGateway implements PaymentGateway {
    * Stripe dashboard, Stripe collecting its fees and any losses from them,
    * card payments requested. A new account never takes charges yet.
    */
-  async createAccount({metadata, idempotencyKey}: {metadata: Record<string, string>; idempotencyKey: string}) {
+  async createAccount({metadata, idempotencyKey, country}: CreateAccountArgs) {
     const made = await this.callV2("core/accounts", {
+      // Stripe needs the country before the merchant configuration.
+      identity: {country: country.toLowerCase()},
       dashboard: "full",
       defaults: {responsibilities: {fees_collector: "stripe", losses_collector: "stripe"}},
       configuration: {merchant: {capabilities: {card_payments: {requested: true}}}},

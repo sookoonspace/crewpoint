@@ -21,7 +21,9 @@ import {holdersOf, requirePermission} from "../events/members";
 import {hostingDomain} from "../account/signInLink";
 import {enqueueEmail, normaliseEmail} from "../mail/outbox";
 import {logger} from "firebase-functions";
-import {ConnectedAccount, GatewayRefused, paymentGateway, STRIPE_SECRET_KEY, StripeError} from "./gateway";
+import {
+  ConnectedAccount, GatewayRefused, paymentGateway, STRIPE_COUNTRIES, STRIPE_SECRET_KEY, StripeError,
+} from "./gateway";
 import {moneyCurrencySupported} from "./settings";
 
 const db = () => getFirestore();
@@ -109,7 +111,10 @@ const unavailable = () => new HttpsError("failed-precondition", "Stripe isn't av
  * (Req 5): a Standard account tagged with the event and this project is
  * made the first time, then Stripe's onboarding page is returned (`url`),
  * returning to Fees and payments. An account already Ready returns
- * `url: null`. Refusals: `currencyUnsupported`, `stripeUnavailable`.
+ * `url: null`. A new account needs `country` (`US`, `CA`, `GB`; owner
+ * decision Dec 10, 2026: the Owner picks it, as Stripe can never change it),
+ * kept on the account document. Refusals: `currencyUnsupported`,
+ * `countryRequired`, `stripeUnavailable`.
  */
 export const startStripeOnboarding = onCall({timeoutSeconds: 60, secrets: [STRIPE_SECRET_KEY]}, async (request) => {
   const uid = request.auth?.uid;
@@ -127,6 +132,12 @@ export const startStripeOnboarding = onCall({timeoutSeconds: 60, secrets: [STRIP
     // refusal included, so after a refusal (nothing made) the next try
     // takes a new key; any other failure keeps it, in case one was made.
     const refusals = typeof saved?.createRefusals === "number" ? saved.createRefusals : 0;
+    // A new account needs the Owner's country, which Stripe can never change.
+    const country = STRIPE_COUNTRIES.find((c) => c === data.country);
+    if (!existing && !country) {
+      throw new HttpsError("invalid-argument", "Choose the country of the event's Stripe account.",
+        {reason: "countryRequired"});
+    }
     let account: ConnectedAccount;
     try {
       account = existing ?
@@ -134,6 +145,7 @@ export const startStripeOnboarding = onCall({timeoutSeconds: 60, secrets: [STRIP
         await gateway.createAccount({
           metadata: {eventId: eventRef.id, project: projectTag()},
           idempotencyKey: `account-${projectTag()}-${eventRef.id}-${refusals}`,
+          country: country!,
         });
     } catch (e) {
       if (e instanceof GatewayRefused) throw unavailable();
@@ -157,6 +169,7 @@ export const startStripeOnboarding = onCall({timeoutSeconds: 60, secrets: [STRIP
         change: {
           accountId: account.id, status,
           ...(before?.accountId ? {} : {connectedBy: uid, connectedAt: FieldValue.serverTimestamp()}),
+          ...(existing ? {} : {country}),
         },
       });
     });

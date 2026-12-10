@@ -40,6 +40,7 @@ async function seed({currency = 'USD', paymentToConfirm = false} = {}) {
 let fake: FakeGateway;
 const call = (fn: unknown, uid = 'owner', data: object = {}) =>
   ftest.wrap(fn)({auth: {uid}, data: {eventId: E, ...data}});
+const connect = (uid = 'owner', data: object = {country: 'US'}) => call(startStripeOnboarding, uid, data);
 const account = async () => (await db().doc(`events/${E}/moneyAccount/current`).get()).data();
 const event = async () => (await db().doc(`events/${E}`).get()).data()!;
 const mail = async () => (await db().collection('mailOutbox').where('template', '==', 'stripeNotReady').get())
@@ -78,7 +79,7 @@ describe('the gateway seam', () => {
     gateway.useGatewayForTests(null);
     expect(gateway.paymentGateway()).toBeInstanceOf(gateway.RefusingGateway);
     expect(gateway.webhookSecret()).toBeNull();
-    expect(await refusal(call(startStripeOnboarding))).toBe('stripeUnavailable');
+    expect(await refusal(connect())).toBe('stripeUnavailable');
   });
 
   describe('Stripe\'s API', () => {
@@ -95,7 +96,7 @@ describe('the gateway seam', () => {
     test('accounts are made with Accounts v2: full Stripe dashboard, Stripe collects fees and losses, card payments, the tags and key', async () => {
       const {sent, fn} = fetching(200, {id: 'acct_v2', object: 'v2.core.account', metadata: {eventId: E, project: 'p'}});
       const made = await new gateway.StripeGateway('sk_test_x', fn).createAccount({
-        metadata: {eventId: E, project: 'p'}, idempotencyKey: 'account-p-evt-0',
+        metadata: {eventId: E, project: 'p'}, idempotencyKey: 'account-p-evt-0', country: 'CA',
       });
       expect(made).toEqual({id: 'acct_v2', chargesEnabled: false, detailsSubmitted: false, metadata: {eventId: E, project: 'p'}});
       expect(sent).toHaveLength(1);
@@ -107,6 +108,7 @@ describe('the gateway seam', () => {
         'Stripe-Version': gateway.STRIPE_V2_API_VERSION, 'Idempotency-Key': 'account-p-evt-0',
       }));
       expect(JSON.parse(init.body!)).toEqual({
+        identity: {country: 'ca'},
         dashboard: 'full',
         defaults: {responsibilities: {fees_collector: 'stripe', losses_collector: 'stripe'}},
         configuration: {merchant: {capabilities: {card_payments: {requested: true}}}},
@@ -126,7 +128,7 @@ describe('the gateway seam', () => {
     test('a refusal from Accounts v2 is a StripeError with its status', async () => {
       const {fn} = fetching(400, {error: {code: 'account_creation_invalid', message: 'no'}});
       const failed = await new gateway.StripeGateway('sk_test_x', fn)
-        .createAccount({metadata: {}, idempotencyKey: 'k'}).catch((e: unknown) => e);
+        .createAccount({metadata: {}, idempotencyKey: 'k', country: 'US'}).catch((e: unknown) => e);
       expect(failed).toBeInstanceOf(gateway.StripeError);
       expect((failed as {status: number; refused: boolean})).toEqual(expect.objectContaining({status: 400, refused: true}));
     });
@@ -160,20 +162,22 @@ describe('the gateway seam', () => {
 describe('connecting and disconnecting', () => {
   test('the Owner connects: a tagged Standard account, Verification pending, and Stripe\'s link back to Fees and payments', async () => {
     await seed();
-    const result = await call(startStripeOnboarding);
+    const result = await connect();
     expect(result).toEqual({status: 'pending', url: 'https://connect.stripe.test/setup/acct_1'});
     expect(fake.calls[0]).toEqual({op: 'createAccount', args: {
-      metadata: {eventId: E, project: projectTag()}, idempotencyKey: `account-${projectTag()}-${E}-0`,
+      metadata: {eventId: E, project: projectTag()}, idempotencyKey: `account-${projectTag()}-${E}-0`, country: 'US',
     }});
     const link = fake.calls[1].args as {returnUrl: string; refreshUrl: string};
     expect(link.returnUrl).toMatch(new RegExp(`/dashboard/event/${E}/settings/money\\?stripe=return$`));
     expect(link.refreshUrl).toMatch(/\?stripe=refresh$/);
-    expect(await account()).toEqual(expect.objectContaining({accountId: 'acct_1', status: 'pending', connectedBy: 'owner'}));
+    expect(await account()).toEqual(expect.objectContaining({
+      accountId: 'acct_1', status: 'pending', connectedBy: 'owner', country: 'US',
+    }));
     // Again: the same account, checked with Stripe, never a second one.
-    await call(startStripeOnboarding);
+    await connect();
     expect(fake.calls.filter((c) => c.op === 'createAccount')).toHaveLength(1);
     fake.setReady('acct_1');
-    expect(await call(startStripeOnboarding)).toEqual({status: 'ready', url: null});
+    expect(await connect()).toEqual({status: 'ready', url: null});
     expect((await account())!.status).toBe('ready');
     // No call carried an application fee.
     expect(JSON.stringify(fake.calls)).not.toMatch(/application_fee/);
@@ -182,9 +186,9 @@ describe('connecting and disconnecting', () => {
   test('after Stripe refuses to make the account, the next try asks again with a new key, never replaying the refusal', async () => {
     await seed();
     fake.refuseNextCreate(400);
-    expect(await refusal(call(startStripeOnboarding))).toBe('stripeUnavailable');
+    expect(await refusal(connect())).toBe('stripeUnavailable');
     expect(await account()).toEqual(expect.objectContaining({status: 'notConnected', createRefusals: 1}));
-    expect(await call(startStripeOnboarding)).toEqual({status: 'pending', url: 'https://connect.stripe.test/setup/acct_1'});
+    expect(await connect()).toEqual({status: 'pending', url: 'https://connect.stripe.test/setup/acct_1'});
     const keys = fake.calls.filter((c) => c.op === 'createAccount')
       .map((c) => (c.args as {idempotencyKey: string}).idempotencyKey);
     expect(keys).toEqual([`account-${projectTag()}-${E}-0`, `account-${projectTag()}-${E}-1`]);
@@ -194,17 +198,29 @@ describe('connecting and disconnecting', () => {
   test('a Stripe server error or lost connection keeps the same key, as Stripe may have made the account', async () => {
     await seed();
     fake.refuseNextCreate(500);
-    await expect(call(startStripeOnboarding)).rejects.toThrow();
-    await call(startStripeOnboarding);
+    await expect(connect()).rejects.toThrow();
+    await connect();
     const keys = fake.calls.filter((c) => c.op === 'createAccount')
       .map((c) => (c.args as {idempotencyKey: string}).idempotencyKey);
     expect(keys).toEqual([`account-${projectTag()}-${E}-0`, `account-${projectTag()}-${E}-0`]);
   });
 
+  test('a new account needs the Owner\'s country (US, Canada or UK), which Stripe can never change; continuing setup does not', async () => {
+    await seed();
+    expect(await refusal(connect('owner', {}))).toBe('countryRequired');
+    expect(await refusal(connect('owner', {country: 'IN'}))).toBe('countryRequired');
+    expect(fake.calls).toEqual([]);
+    await connect('owner', {country: 'GB'});
+    expect((fake.calls[0].args as {country: string}).country).toBe('GB');
+    // Continue setup: the account exists, so no country is asked again.
+    expect(await connect('owner', {})).toEqual(expect.objectContaining({status: 'pending'}));
+    expect((await account())!.country).toBe('GB');
+  });
+
   test('only the Owner: Co-owners, Finance and others are refused', async () => {
     await seed();
     for (const uid of ['co', 'fin', 'reg']) {
-      expect(await refusal(call(startStripeOnboarding, uid))).toBe('permission-denied');
+      expect(await refusal(connect(uid))).toBe('permission-denied');
       expect(await refusal(call(disconnectStripe, uid))).toBe('permission-denied');
     }
     expect(fake.calls).toEqual([]);
@@ -212,14 +228,14 @@ describe('connecting and disconnecting', () => {
 
   test('a currency Stripe cards are not offered in is refused', async () => {
     await seed({currency: 'JPY'});
-    expect(await refusal(call(startStripeOnboarding))).toBe('currencyUnsupported');
+    expect(await refusal(connect())).toBe('currencyUnsupported');
   });
 
   test('disconnecting a Ready account turns "Payment needed to confirm" off and alerts the Owner and Finance', async () => {
     await seed({paymentToConfirm: true});
-    await call(startStripeOnboarding);
+    await connect();
     fake.setReady('acct_1');
-    await call(startStripeOnboarding);
+    await connect();
     expect(await call(disconnectStripe)).toEqual({status: 'notConnected'});
     expect(await account()).toEqual(expect.objectContaining({
       accountId: null, status: 'notConnected', previousAccountId: 'acct_1', disconnectedBy: 'owner',
@@ -235,10 +251,10 @@ describe('connecting and disconnecting', () => {
 describe('the webhook', () => {
   async function connected(ready = false) {
     await seed({paymentToConfirm: ready});
-    await call(startStripeOnboarding);
+    await connect();
     if (ready) {
       fake.setReady('acct_1');
-      await call(startStripeOnboarding);
+      await connect();
     }
     return fake.accounts.get('acct_1')!;
   }

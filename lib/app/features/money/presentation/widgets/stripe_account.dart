@@ -11,6 +11,7 @@ import 'package:crewpoint_app/app/core/i18n/app_strings.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_account.dart';
+import 'package:crewpoint_app/app/features/participants/domain/models/phone.dart';
 
 const _k = 'money.settings.stripe';
 
@@ -90,18 +91,31 @@ class _StripeAccountCardState extends ConsumerState<StripeAccountCard> {
     return switch (details is Map ? details['reason'] : null) {
       'stripeUnavailable' => s.stripeUnavailable,
       'currencyUnsupported' => s.stripeCurrency,
+      'countryRequired' => s.stripeCountryRequired,
       _ => s.stripeFailed,
     };
   }
 
   Future<void> _connect() async {
     final s = context.strings.moneySettings;
+    // A new account asks the country first: Stripe can never change it.
+    String? country;
+    if (!widget.connected) {
+      country = await showCpSheet<String>(
+        context: context,
+        title: s.stripeCountryTitle,
+        builder: (_) => StripeCountrySheet(
+          initial: countryForTimeZone(widget.event.timeZone).code,
+        ),
+      );
+      if (country == null || !mounted) return;
+    }
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     setState(() => _busy = true);
     try {
       final result = await ref
           .read(memberCallsProvider)
-          .startStripeOnboarding(widget.event.id);
+          .startStripeOnboarding(widget.event.id, country: country);
       final url = result.url;
       if (url != null) {
         await ref.read(urlLauncherProvider).launch(Uri.parse(url));
@@ -202,6 +216,59 @@ class _StripeAccountCardState extends ConsumerState<StripeAccountCard> {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Asks the country of a new Stripe account (owner decision Dec 10, 2026):
+/// US, Canada or UK, starting from the event's time zone, with a note that
+/// Stripe can never change it. Pops the chosen code.
+class StripeCountrySheet extends StatefulWidget {
+  const StripeCountrySheet({super.key, required this.initial});
+
+  /// `US`, `CA` or `GB`.
+  final String initial;
+
+  static const codes = ['US', 'CA', 'GB'];
+
+  @override
+  State<StripeCountrySheet> createState() => _StripeCountrySheetState();
+}
+
+class _StripeCountrySheetState extends State<StripeCountrySheet> {
+  late String _chosen = widget.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings.moneySettings;
+    final cp = context.cp;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: cp.space.md,
+      children: [
+        Text(
+          s.stripeCountryHelp,
+          style: cp.type.bodyMedium.copyWith(color: cp.colors.textMuted),
+        ),
+        CpRowGroup(
+          children: [
+            for (final code in StripeCountrySheet.codes)
+              CpListRow(
+                key: Key('$_k.country.$code'),
+                title: s.stripeCountry(code),
+                selected: code == _chosen,
+                onTap: () => setState(() => _chosen = code),
+              ),
+          ],
+        ),
+        CpButton(
+          key: const Key('$_k.country.continue'),
+          label: s.stripeCountryContinue,
+          expand: true,
+          onPressed: () => Navigator.of(context).pop(_chosen),
+        ),
+      ],
     );
   }
 }

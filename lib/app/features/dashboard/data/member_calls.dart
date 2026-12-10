@@ -418,9 +418,13 @@ abstract interface class MemberCalls {
 
   /// The Owner connects the event's Stripe account (Spec #321 Req 5,
   /// #329): its status, and Stripe's onboarding page to open unless it is
-  /// already Ready. Refusals carry `details.reason`: `currencyUnsupported`,
-  /// `stripeUnavailable`.
-  Future<StripeOnboarding> startStripeOnboarding(String eventId);
+  /// already Ready. A new account needs [country] (`US`, `CA` or `GB`),
+  /// which Stripe can never change. Refusals carry `details.reason`:
+  /// `currencyUnsupported`, `countryRequired`, `stripeUnavailable`.
+  Future<StripeOnboarding> startStripeOnboarding(
+    String eventId, {
+    String? country,
+  });
 
   /// The Owner stops CrewPoint using the event's Stripe account (#329).
   Future<void> disconnectStripe(String eventId);
@@ -1121,8 +1125,14 @@ class FirebaseMemberCalls implements MemberCalls {
       0;
 
   @override
-  Future<StripeOnboarding> startStripeOnboarding(String eventId) async {
-    final result = await _call('startStripeOnboarding', {'eventId': eventId});
+  Future<StripeOnboarding> startStripeOnboarding(
+    String eventId, {
+    String? country,
+  }) async {
+    final result = await _call('startStripeOnboarding', {
+      'eventId': eventId,
+      'country': ?country,
+    });
     return (
       status: StripeStatus.parse(result['status']),
       url: result['url'] as String?,
