@@ -6774,6 +6774,17 @@ class MoneySettingsStrings {
   String get stripeFailed => _l.moneySettingsStripeFailed;
   String get stripeUnavailable => _l.moneySettingsStripeUnavailable;
   String get stripeCurrency => _l.moneySettingsStripeCurrency;
+  String get stripeCountryTitle => _l.moneySettingsStripeCountryTitle;
+  String get stripeCountryHelp => _l.moneySettingsStripeCountryHelp;
+  String get stripeCountryContinue => _l.moneySettingsStripeCountryContinue;
+  String get stripeCountryRequired => _l.moneySettingsStripeCountryRequired;
+
+  /// The name of a Stripe account country (`US`, `CA` or `GB`).
+  String stripeCountry(String code) => switch (code) {
+    'CA' => _l.moneySettingsStripeCountryCA,
+    'GB' => _l.moneySettingsStripeCountryGB,
+    _ => _l.moneySettingsStripeCountryUS,
+  };
   String get pricesHeading => _l.moneySettingsPricesHeading;
   String get pricesHelp => _l.moneySettingsPricesHelp;
   String pricePer(String category) => _l.moneySettingsPricePer(category);

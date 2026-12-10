@@ -4989,5 +4989,33 @@
   "moneySettingsStripeCurrency": "Card payments aren't available in this event's currency.",
   "@moneySettingsStripeCurrency": {
     "description": "Refused: currencyUnsupported."
+  },
+  "moneySettingsStripeCountryTitle": "Country of the Stripe account",
+  "@moneySettingsStripeCountryTitle": {
+    "description": "Sheet title before connecting Stripe."
+  },
+  "moneySettingsStripeCountryHelp": "Choose where the organizer receiving the money is based. Stripe uses it for the account's bank and tax details, and it can't be changed later.",
+  "@moneySettingsStripeCountryHelp": {
+    "description": "Under the country sheet title."
+  },
+  "moneySettingsStripeCountryUS": "United States",
+  "@moneySettingsStripeCountryUS": {
+    "description": "Country choice."
+  },
+  "moneySettingsStripeCountryCA": "Canada",
+  "@moneySettingsStripeCountryCA": {
+    "description": "Country choice."
+  },
+  "moneySettingsStripeCountryGB": "United Kingdom",
+  "@moneySettingsStripeCountryGB": {
+    "description": "Country choice."
+  },
+  "moneySettingsStripeCountryContinue": "Continue to Stripe",
+  "@moneySettingsStripeCountryContinue": {
+    "description": "Button on the country sheet."
+  },
+  "moneySettingsStripeCountryRequired": "Choose the country of the Stripe account first.",
+  "@moneySettingsStripeCountryRequired": {
+    "description": "Refused: countryRequired."
   }
 }

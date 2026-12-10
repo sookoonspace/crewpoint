@@ -33,6 +33,7 @@ void main() {
     String? initialLocation,
     Map<String, Object?>? stripe,
     _Launcher? launcher,
+    String timeZone = 'America/Chicago',
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -60,7 +61,7 @@ void main() {
     final event = harness.firestore.doc('events/${RolesHarness.eventId}');
     await event.update({
       'templateId': 'convention',
-      'timeZone': 'America/Chicago',
+      'timeZone': timeZone,
       'currency': currency,
       'languages': languages,
       'settings': {
@@ -388,7 +389,22 @@ void main() {
       robot.expectHidden(const Key('$st.disconnect'));
       await robot.tap(const Key('$st.connect'));
       await robot.settle();
-      expect(harness.calls.stripeActions, ['connect:${RolesHarness.eventId}']);
+      // The country comes first: it starts from the event's time zone and
+      // can never change in Stripe.
+      expect(harness.calls.stripeActions, isEmpty);
+      expect(
+        tester
+            .widget<CpListRow>(find.byKey(const Key('$st.country.US')))
+            .selected,
+        isTrue,
+      );
+      expect(find.textContaining("can't be changed later"), findsOneWidget);
+      await robot.tap(const Key('$st.country.CA'));
+      await robot.tap(const Key('$st.country.continue'));
+      await robot.settle();
+      expect(harness.calls.stripeActions, [
+        'connect:${RolesHarness.eventId}:CA',
+      ]);
       expect(launcher.opened, [
         Uri.parse('https://connect.stripe.test/setup/acct_1'),
       ]);
@@ -428,6 +444,41 @@ void main() {
       await robot.finish();
     });
 
+    testWidgets('the country starts from a UK time zone; closing the '
+        'question connects nothing', (tester) async {
+      final robot = await open(tester, as: 'owner', timeZone: 'Europe/London');
+      await robot.tap(const Key('$st.connect'));
+      await robot.settle();
+      expect(
+        tester
+            .widget<CpListRow>(find.byKey(const Key('$st.country.GB')))
+            .selected,
+        isTrue,
+      );
+      await tester.tapAt(const Offset(10, 10));
+      await robot.settle();
+      expect(harness.calls.stripeActions, isEmpty);
+      await robot.finish();
+    });
+
+    testWidgets('Continue Stripe setup asks no country: the account has one', (
+      tester,
+    ) async {
+      final launcher = _Launcher();
+      final robot = await open(
+        tester,
+        as: 'owner',
+        launcher: launcher,
+        stripe: const {'accountId': 'acct_1', 'status': 'pending'},
+      );
+      await robot.tap(const Key('$st.connect'));
+      await robot.settle();
+      robot.expectHidden(const Key('$st.country.continue'));
+      expect(harness.calls.stripeActions, ['connect:${RolesHarness.eventId}']);
+      expect(launcher.opened, hasLength(1));
+      await robot.finish();
+    });
+
     testWidgets('without Ready, "Payment needed to confirm" cannot be turned '
         'on', (tester) async {
       final robot = await open(
@@ -460,6 +511,8 @@ void main() {
       final robot = await open(tester, as: 'owner');
       harness.calls.stripeRefusal = 'currencyUnsupported';
       await robot.tap(const Key('$st.connect'));
+      await robot.settle();
+      await robot.tap(const Key('$st.country.continue'));
       await robot.settle();
       expect(
         find.text("Card payments aren't available in this event's currency."),

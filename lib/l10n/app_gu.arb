@@ -1001,5 +1001,12 @@
   "moneySettingsStripeOwnerOnly": "ફક્ત માલિક જ Stripe જોડી કે દૂર કરી શકે છે.",
   "moneySettingsStripeFailed": "Stripe સુધી પહોંચી શકાયું નહીં. ફરી પ્રયાસ કરો.",
   "moneySettingsStripeUnavailable": "અહીં Stripe ઉપલબ્ધ નથી.",
-  "moneySettingsStripeCurrency": "આ કાર્યક્રમના ચલણમાં કાર્ડ ચુકવણી ઉપલબ્ધ નથી."
+  "moneySettingsStripeCurrency": "આ કાર્યક્રમના ચલણમાં કાર્ડ ચુકવણી ઉપલબ્ધ નથી.",
+  "moneySettingsStripeCountryTitle": "Stripe ખાતાનો દેશ",
+  "moneySettingsStripeCountryHelp": "પૈસા મેળવનાર આયોજક ક્યાં સ્થિત છે તે પસંદ કરો. Stripe તેનો ઉપયોગ ખાતાની બેંક અને કરની વિગતો માટે કરે છે, અને પછીથી તે બદલી શકાતો નથી.",
+  "moneySettingsStripeCountryUS": "યુનાઇટેડ સ્ટેટ્સ",
+  "moneySettingsStripeCountryCA": "કેનેડા",
+  "moneySettingsStripeCountryGB": "યુનાઇટેડ કિંગડમ",
+  "moneySettingsStripeCountryContinue": "Stripe પર આગળ વધો",
+  "moneySettingsStripeCountryRequired": "પહેલાં Stripe ખાતાનો દેશ પસંદ કરો."
 }
