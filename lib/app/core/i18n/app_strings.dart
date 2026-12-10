@@ -6697,6 +6697,26 @@ class MoneyStrings {
   String get reportTooMuch => _l.moneyReportTooMuch;
   String get reportFutureDate => _l.moneyReportFutureDate;
   String get reportOffline => _l.moneyReportOffline;
+  String get cardHeading => _l.moneyCardHeading;
+  String get cardHelp => _l.moneyCardHelp;
+  String payNow(String amount) => _l.moneyPayNow(amount);
+  String get payOther => _l.moneyPayOther;
+  String get payOffline => _l.moneyPayOffline;
+  String get payFailed => _l.moneyPayFailed;
+  String get payRetry => _l.moneyPayRetry;
+  String get cardUnavailable => _l.moneyCardUnavailable;
+  String get processing => _l.moneyProcessing;
+  String get stillWaiting => _l.moneyStillWaiting;
+  String get payNothingDue => _l.moneyPayNothingDue;
+  String get paymentFinishing => _l.moneyPaymentFinishing;
+  String get payAmountLabel => _l.moneyPayAmountLabel;
+  String payAmountHelp(String minimum, String amount) =>
+      _l.moneyPayAmountHelp(minimum, amount);
+  String payAmountTooMuch(String amount) => _l.moneyPayAmountTooMuch(amount);
+  String payAmountTooSmall(String minimum) =>
+      _l.moneyPayAmountTooSmall(minimum);
+  String get payContinue => _l.moneyPayContinue;
+  String get payOpened => _l.moneyPayOpened;
   String get reportWaiting => _l.moneyReportWaiting;
   String get reportsHeading => _l.moneyReportsHeading;
   String reportLine(String method, String amount, String date) =>

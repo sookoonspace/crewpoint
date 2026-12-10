@@ -14,6 +14,12 @@
     "text": "નમસ્તે,\n\nઆભાર. {{eventTitle}} માટે તમારા {{word.group.one.lower}} ના આ લોકોની {{word.registration.one.lower}} મળી ગઈ છે:\n\n{{people}}\n\nનોંધણી બંધ થાય તે પહેલાં તમે તેને જોઈ કે બદલી શકો છો:\n\n{{link}}\n\nCrewPoint",
     "push": "{{eventTitle}} માટે તમારી નોંધણી થઈ ગઈ છે."
   },
+  "registrationConfirmationPay": {
+    "subject": "{{eventTitle}} માટે તમારી નોંધણી થઈ ગઈ છે",
+    "text": "નમસ્તે,\n\nઆભાર. {{eventTitle}} માટે તમારા {{word.group.one.lower}} ના આ લોકોની {{word.registration.one.lower}} મળી ગઈ છે:\n\n{{people}}\n\nચુકવણી બાકી છે. તમે કાર્ડથી ચૂકવી શકો છો, અથવા ચુકવણીની બીજી રીતો તમારી {{word.registration.one.lower}} પર જોઈ શકો છો:\n\n{{link}}\n\nનોંધણી બંધ થાય તે પહેલાં તમે ત્યાં તેને જોઈ કે બદલી પણ શકો છો.\n\nCrewPoint",
+    "push": "{{eventTitle}} માટે તમારી નોંધણી થઈ ગઈ છે.",
+    "button": "હમણાં ચૂકવો"
+  },
   "registrationWaitlisted": {
     "subject": "{{eventTitle}} માટે તમે રાહ યાદીમાં છો",
     "text": "નમસ્તે,\n\n{{eventTitle}} હાલમાં ભરાઈ ગયો છે, તેથી તમારા {{word.group.one.lower}} ના આ લોકો રાહ યાદીમાં નંબર {{position}} પર છે:\n\n{{people}}\n\nજગ્યા ખાલી થશે તો અમે તમને ઇમેઇલથી ઓફર મોકલીશું. તમારી {{word.registration.one.lower}} અહીં જુઓ:\n\n{{link}}\n\nCrewPoint",

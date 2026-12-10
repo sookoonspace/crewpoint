@@ -1440,6 +1440,38 @@ class FakeMemberCalls implements MemberCalls {
     );
   }
 
+  /// Card payment pages asked for (#330), newest last:
+  /// `slug:amount|due:returnTo`.
+  final checkouts = <String>[];
+
+  /// A `details.reason` the next [startCheckout] refuses with, then clears.
+  String? checkoutRefusal;
+
+  @override
+  Future<({String url, int amount})> startCheckout({
+    required String slug,
+    int? amount,
+    required String returnTo,
+  }) async {
+    calls.add('startCheckout:$slug');
+    _maybeFail();
+    final refusal = checkoutRefusal;
+    if (refusal != null) {
+      checkoutRefusal = null;
+      throw FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: 'Refused.',
+        details: {'reason': refusal},
+      );
+    }
+    checkouts.add('$slug:${amount ?? 'due'}:$returnTo');
+    final due = myRegistrations[slug.toLowerCase()]?.money?.amountToPay ?? 0;
+    return (
+      url: 'https://checkout.stripe.test/${checkouts.length}',
+      amount: amount ?? due,
+    );
+  }
+
   @override
   Future<void> disconnectStripe(String eventId) async {
     calls.add('disconnectStripe:$eventId');

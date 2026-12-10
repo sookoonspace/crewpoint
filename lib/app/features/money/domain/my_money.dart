@@ -150,6 +150,10 @@ class MyMoney {
     this.checkPayee,
     this.checkAddress,
     this.refundPolicy,
+    this.cardOffered = false,
+    this.partPayments = false,
+    this.partMinimum = 0,
+    this.checkout,
   });
 
   static MyMoney? tryParse(Object? raw) {
@@ -163,6 +167,10 @@ class MyMoney {
         : const <Object?, Object?>{};
     final zelle = ways['zelle'] is Map ? ways['zelle'] as Map : null;
     final check = ways['check'] is Map ? ways['check'] as Map : null;
+    final parts = ways['partPayments'] is Map
+        ? ways['partPayments'] as Map
+        : const <Object?, Object?>{};
+    final page = raw['checkout'] is Map ? raw['checkout'] as Map : null;
     final lines = [
       for (final l in (fee['lines'] as List?) ?? const [])
         if (l is Map)
@@ -214,6 +222,17 @@ class MyMoney {
       checkPayee: check?['payee'] as String?,
       checkAddress: check?['address'] as String?,
       refundPolicy: RefundPolicy.tryParse(ways['refundPolicy']),
+      cardOffered: raw['cardOffered'] == true,
+      partPayments: parts['on'] == true,
+      partMinimum: _int(parts['minimum']),
+      checkout: page == null
+          ? null
+          : OpenCheckout(
+              amount: _int(page['amount']),
+              openedAt:
+                  _time(page['openedAt']) ??
+                  DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+            ),
     );
   }
 
@@ -249,11 +268,57 @@ class MyMoney {
   final String? checkAddress;
   final RefundPolicy? refundPolicy;
 
+  /// Whether the event offers card at all (Req 16a), even while its Stripe
+  /// account is not Ready.
+  final bool cardOffered;
+
+  /// Whether "Pay another amount" is offered, and its minimum in cents.
+  final bool partPayments;
+  final int partMinimum;
+
+  /// The card payment page open now, shown as "Payment processing…".
+  final OpenCheckout? checkout;
+
+  /// Card can be used now: offered and the Stripe account Ready.
+  bool get cardReady => methods.contains(MoneyMethod.card);
+
   bool get offersZelle => methods.contains(MoneyMethod.zelle);
   bool get offersCheck => methods.contains(MoneyMethod.check);
 
   /// The fee with the donation pledged.
   int get grandTotal => total + donationPledged;
+}
+
+/// A card payment page open and not yet paid or expired (Req 16).
+@immutable
+class OpenCheckout {
+  const OpenCheckout({required this.amount, required this.openedAt});
+
+  final int amount;
+  final DateTime openedAt;
+}
+
+/// After this long, "Payment processing…" adds that the card company has
+/// not confirmed yet (Req 16a).
+const stillWaitingAfter = Duration(minutes: 5);
+
+/// Why "Pay another amount" cannot be paid (Req 17), checked as the server
+/// does: not an amount above $0, more than [amountToPay], or below
+/// [minimum] when it is not the whole remainder.
+enum PayAmountProblem { invalid, tooMuch, belowMinimum }
+
+PayAmountProblem? payAmountProblem({
+  required String amountText,
+  required int amountToPay,
+  required int minimum,
+}) {
+  final amount = parseAmount(amountText);
+  if (amount == null || amount <= 0) return PayAmountProblem.invalid;
+  if (amount > amountToPay) return PayAmountProblem.tooMuch;
+  if (amount < amountToPay && amount < minimum) {
+    return PayAmountProblem.belowMinimum;
+  }
+  return null;
 }
 
 /// What is wrong with a report before it is sent (Req 16a), checked on

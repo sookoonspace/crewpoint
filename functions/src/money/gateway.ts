@@ -44,6 +44,38 @@ export interface CreateAccountArgs {
   country: StripeCountry;
 }
 
+/** One line on a payment page: its name and amount in cents. */
+export interface CheckoutLine {
+  name: string;
+  amount: number;
+}
+
+export interface CreateCheckoutArgs {
+  /** The event's connected account; the page and payment are on it. */
+  accountId: string;
+  currency: string;
+  lines: CheckoutLine[];
+  /** `eventId`, `registrationId`, `project`, on the page and its payment. */
+  metadata: Record<string, string>;
+  successUrl: string;
+  cancelUrl: string;
+  /** Seconds since the epoch, 30 minutes to 24 hours ahead. */
+  expiresAt: number;
+  idempotencyKey: string;
+  customerEmail: string | null;
+}
+
+/** A Stripe Checkout session, as CrewPoint needs it. */
+export interface CheckoutSession {
+  id: string;
+  url: string | null;
+  status: "open" | "complete" | "expired";
+  /** `paid` once the card payment went through. */
+  paymentStatus: string;
+  amountTotal: number;
+  paymentIntent: string | null;
+}
+
 export interface PaymentGateway {
   /**
    * A new Standard account for an event, tagged with [metadata], in
@@ -53,6 +85,26 @@ export interface PaymentGateway {
   retrieveAccount(accountId: string): Promise<ConnectedAccount>;
   /** Stripe's onboarding page for [accountId]. */
   createAccountLink(args: {accountId: string; refreshUrl: string; returnUrl: string}): Promise<{url: string}>;
+  /** A hosted payment page on the event's account (direct charge, no application fee). */
+  createCheckoutSession(args: CreateCheckoutArgs): Promise<CheckoutSession>;
+  /** Closes an open payment page; Stripe refuses one already paid. */
+  expireCheckoutSession(accountId: string, sessionId: string): Promise<CheckoutSession>;
+  retrieveCheckoutSession(accountId: string, sessionId: string): Promise<CheckoutSession>;
+}
+
+/** A Checkout session from Stripe's JSON. */
+export function sessionOf(raw: Record<string, unknown>): CheckoutSession {
+  const status = raw.status === "complete" || raw.status === "expired" ? raw.status : "open";
+  const intent = raw.payment_intent;
+  return {
+    id: String(raw.id ?? ""),
+    url: typeof raw.url === "string" ? raw.url : null,
+    status,
+    paymentStatus: String(raw.payment_status ?? ""),
+    amountTotal: typeof raw.amount_total === "number" ? raw.amount_total : 0,
+    paymentIntent: typeof intent === "string" ? intent :
+      intent && typeof intent === "object" ? String((intent as {id?: unknown}).id ?? "") || null : null,
+  };
 }
 
 export class GatewayRefused extends Error {}
@@ -124,7 +176,7 @@ export class StripeGateway implements PaymentGateway {
   ) {}
 
   private async call(method: "GET" | "POST", path: string, params: Record<string, unknown> = {},
-    idempotencyKey?: string): Promise<Record<string, unknown>> {
+    idempotencyKey?: string, account?: string): Promise<Record<string, unknown>> {
     const body = formEncode(params).join("&");
     const response = await this.fetchFn(`https://api.stripe.com/v1/${path}${method === "GET" && body ? `?${body}` : ""}`, {
       method,
@@ -133,6 +185,8 @@ export class StripeGateway implements PaymentGateway {
         "Stripe-Version": STRIPE_API_VERSION,
         ...(method === "POST" ? {"Content-Type": "application/x-www-form-urlencoded"} : {}),
         ...(idempotencyKey ? {"Idempotency-Key": idempotencyKey} : {}),
+        // On the event's own account (Connect direct charges).
+        ...(account ? {"Stripe-Account": account} : {}),
       },
       ...(method === "POST" ? {body} : {}),
     });
@@ -184,6 +238,33 @@ export class StripeGateway implements PaymentGateway {
     });
     return {url: String(link.url ?? "")};
   }
+
+  async createCheckoutSession(a: CreateCheckoutArgs) {
+    return sessionOf(await this.call("POST", "checkout/sessions", {
+      mode: "payment",
+      line_items: a.lines.map((l) => ({
+        quantity: 1,
+        price_data: {currency: a.currency.toLowerCase(), unit_amount: l.amount, product_data: {name: l.name}},
+      })),
+      metadata: a.metadata,
+      payment_intent_data: {metadata: a.metadata},
+      client_reference_id: a.metadata.registrationId,
+      success_url: a.successUrl,
+      cancel_url: a.cancelUrl,
+      expires_at: a.expiresAt,
+      customer_email: a.customerEmail ?? undefined,
+    }, a.idempotencyKey, a.accountId));
+  }
+
+  async expireCheckoutSession(accountId: string, sessionId: string) {
+    return sessionOf(await this.call("POST", `checkout/sessions/${encodeURIComponent(sessionId)}/expire`,
+      {}, undefined, accountId));
+  }
+
+  async retrieveCheckoutSession(accountId: string, sessionId: string) {
+    return sessionOf(await this.call("GET", `checkout/sessions/${encodeURIComponent(sessionId)}`,
+      {}, undefined, accountId));
+  }
 }
 
 /** Reaches nothing. The default under the emulators and `demo-` projects. */
@@ -198,6 +279,15 @@ export class RefusingGateway implements PaymentGateway {
     return this.refuse();
   }
   async createAccountLink(): Promise<{url: string}> {
+    return this.refuse();
+  }
+  async createCheckoutSession(): Promise<CheckoutSession> {
+    return this.refuse();
+  }
+  async expireCheckoutSession(): Promise<CheckoutSession> {
+    return this.refuse();
+  }
+  async retrieveCheckoutSession(): Promise<CheckoutSession> {
     return this.refuse();
   }
 }

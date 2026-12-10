@@ -74,6 +74,7 @@ import 'package:crewpoint_app/app/features/onboarding/application/onboarding_pro
 import 'package:crewpoint_app/app/features/profile/data/firestore_user_repository.dart';
 import 'package:crewpoint_app/app/features/profile/domain/repositories/i_user_repository.dart';
 import 'package:crewpoint_app/app/core/services/i_chat_service.dart';
+import 'package:crewpoint_app/app/core/services/payment_service.dart';
 import 'package:crewpoint_app/app/core/services/url_launcher_service.dart';
 import 'package:crewpoint_app/app/features/budget/domain/repositories/i_expense_repository.dart';
 import 'package:crewpoint_app/app/features/budget/application/settle_up_controller.dart';
@@ -740,6 +741,11 @@ final chatMessagesProvider =
 /// `package:url_launcher` seam (testable).
 final urlLauncherProvider = Provider<IUrlLauncher>(
   (_) => const UrlLauncherService(),
+);
+
+/// Opens card payment pages (#330; `FakePaymentService` in tests).
+final paymentServiceProvider = Provider<IPaymentService>(
+  (_) => const PaymentService(),
 );
 
 /// Settle-Up controller — picks a `PayLinkBuilder` deep link based on

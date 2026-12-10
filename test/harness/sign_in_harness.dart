@@ -19,7 +19,9 @@ import 'package:crewpoint_app/l10n/gen/app_localizations.dart';
 import '../app/features/auth/fake_auth_service.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
+import 'fake_app_lifecycle.dart';
 import 'fake_connectivity.dart';
+import 'fake_payment_service.dart';
 import 'fake_member_calls.dart';
 import 'memory_draft_store.dart';
 import 'fake_qr.dart';
@@ -43,6 +45,11 @@ class SignInHarness {
 
   /// What was shared from the device (#251).
   final shares = FakeShareSheet();
+
+  /// Card payment pages opened (#330), and the app coming back to the
+  /// foreground after one.
+  final payments = FakePaymentService();
+  final lifecycle = FakeAppLifecycleSource();
 
   /// "My events": events the signed-in person is a member of.
   final myEvents = <EventModel>[];
@@ -123,6 +130,8 @@ class SignInHarness {
           connectivityProvider.overrideWithValue(connectivity),
           draftStoreProvider.overrideWithValue(drafts),
           shareSheetProvider.overrideWithValue(shares),
+          paymentServiceProvider.overrideWithValue(payments),
+          appLifecycleSourceProvider.overrideWithValue(lifecycle),
           dashboardEventsProvider.overrideWith((ref) => Stream.value(myEvents)),
           ...overrides,
         ],

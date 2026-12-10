@@ -83,4 +83,5 @@ export {reportPayment, confirmPaymentReport, rejectPaymentReport} from "./money/
 export {saveCategories} from "./participants/saveCategories";
 export {startStripeOnboarding, disconnectStripe} from "./money/stripeAccount";
 export {stripeWebhook} from "./money/stripeWebhook";
+export {startCheckout} from "./money/checkout";
 export {onMoneyRegistrationStatus} from "./money/record";

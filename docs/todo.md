@@ -21,7 +21,7 @@ This is every open to-do for CrewPoint, by stage, with step-by-step instructions
 These six checks block the registration release; everything else in 2A is built and tested on dev. All of them use dev (`crewpoint-dev.web.app`) and the test event at `crewpoint-dev.web.app/e/checks-2026`. Never use a password or real card anywhere in these checks. If the page says registration is closed, tell me and I'll reopen it first.
 
 - [ ] **Proofread all Gujarati** (You, about 3–4 hours, can be split over days). Done:
-    1. Print `docs/i18n/gujarati-review.pdf` (1,172 lines, regenerated Dec 10 with Finance's money tools, the Payments section on My registration, the payment report email, the age band change prompt, the Stripe connection and its country question), or open it on a tablet. Each line shows the English beside the Gujarati, with an OK box and a space for a correction.
+    1. Print `docs/i18n/gujarati-review.pdf` (1,194 lines, regenerated Dec 10 with Finance's money tools, the Payments section on My registration, the payment report email, the age band change prompt, the Stripe connection and its country question, and paying by card), or open it on a tablet. Each line shows the English beside the Gujarati, with an OK box and a space for a correction.
     2. For each line, tick OK, or write the correct Gujarati in the space. Check spelling, the formal "you" (તમે), and that it reads naturally to an older family member.
     3. Parts 1 and 4 (63 key words and 56 event words) matter most: they repeat everywhere. Do those first.
     4. Send me the corrections: a photo of each marked page, or type them as "line number: correct Gujarati". Then mark this done.
@@ -128,6 +128,10 @@ These are the next stages to build, so their decisions come soonest. Each starts
     Stripe now refuses new platforms that make connected accounts the older way unless a switch is on. You turned it on in the sandbox on Dec 10 (Settings › Developers › API policies › Accounts v1 support), so Connect Stripe works on dev. Choose:
     1. Keep the older way: the same switch must be turned on in live mode before anyone connects on live. No code change.
     2. Move to Stripe's new way: a code change to how accounts are made and which updates Stripe sends, best done before card payments are built on top. Claude's recommendation: decide before #330 starts.
+- [ ] **Add the payment events to the Stripe webhook** (You, 2 minutes, before testing card payments on dev). Done:
+    1. In the Stripe sandbox, open Developers › Webhooks (Event destinations) and the Snapshot destination for connected accounts.
+    2. Add the events `checkout.session.completed` and `checkout.session.expired` beside `account.updated` and `account.application.deauthorized`, and save. The signing secret stays the same.
+    3. Tell me, and I'll deploy card payments (#330) to dev once you approve.
 - [ ] **The convention's nonprofit connects its Stripe account** (You, with the nonprofit's treasurer, by January 15, 2027). Done:
     1. Once 2B is on live, the event Owner opens Event settings › Fees and payments › Connect Stripe.
     2. The treasurer signs up with the nonprofit's legal name, EIN and bank account. Stripe verifies it, usually within a few days.
@@ -249,6 +253,7 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 10, 2026 | Card payments built (#330) | Claude | Pay by card from My registration, the result after registering and the confirmation email, in full or part; recorded once when Stripe confirms; C-17 and C-18 pass |
 | Dec 10, 2026 | Country of the event's Stripe account | You, Claude | You chose that the Owner picks it (US, Canada or UK) before Connect; built the same day |
 | Dec 10, 2026 | Stripe account setup: Accounts v2 | You, Claude | You chose v2; event accounts are now made Stripe's new way, same Standard-style account, webhook unchanged |
 | Dec 10, 2026 | Stripe sandbox set up and connected on dev | You, Claude | Platform account, keys and webhook on dev; Accounts v1 switch on; a refused account setup no longer blocks the next try |

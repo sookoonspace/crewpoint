@@ -317,16 +317,16 @@
  {
   "id": "C-17",
   "title": "Failed card: the family stays unpaid and is told why; no receipt.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #330: Stripe shows the decline on its own page; CrewPoint records nothing and sends nothing, the group stays unpaid, and Pay opens a new page.",
+  "tested": true
  },
  {
   "id": "C-18",
   "title": "Double submit or retried webhook → one charge and one receipt.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #330: taps at the same moment get one payment page, and a payment is recorded once per page however often Stripe sends its event.",
+  "tested": true
  },
  {
   "id": "C-19",

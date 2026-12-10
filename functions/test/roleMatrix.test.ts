@@ -132,6 +132,7 @@ async function seed(
     // #329: the event's Stripe account, and a processed Stripe event.
     await setDoc(doc(db, `${E}/moneyAccount/current`), {accountId: 'acct_1', status: 'ready'});
     await setDoc(doc(db, 'providerEvents/evt_1'), {type: 'account.updated', eventId: 'matrix'});
+    await setDoc(doc(db, `${E}/checkouts/cs_1`), {registrationId: 'r1', amount: 100, status: 'open'});
     // #328: a family's Zelle report.
     await setDoc(doc(db, `${E}/paymentReports/p1`), {registrationId: 'r1', method: 'zelle', amount: 5000, status: 'pending'});
     await setDoc(doc(db, `${E}/participants/registered`), {
@@ -308,6 +309,8 @@ describe.each(ROLES)('%s', (role) => {
     await assertFails(updateDoc(doc(as(role), `${E}/moneyAccount/current`), {status: 'ready'}));
     await assertFails(getDoc(doc(as(role), 'providerEvents/evt_1')));
     await assertFails(setDoc(doc(as(role), 'providerEvents/evt_2'), {type: 'account.updated'}));
+    await assertFails(getDoc(doc(as(role), `${E}/checkouts/cs_1`)));
+    await assertFails(setDoc(doc(as(role), `${E}/checkouts/cs_2`), {registrationId: 'r1', amount: 1, status: 'open'}));
   });
 
   test('payment status: copied by the server only, never set or changed by a client (#327)', async () => {

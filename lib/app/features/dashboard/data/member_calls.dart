@@ -429,6 +429,17 @@ abstract interface class MemberCalls {
   /// The Owner stops CrewPoint using the event's Stripe account (#329).
   Future<void> disconnectStripe(String eventId);
 
+  /// Opens (or reopens) a card payment page for the caller's registration
+  /// (#330): [amount] in cents, or null for the Amount to pay; [returnTo]
+  /// `web` or `app`. Refusals carry `details.reason`: `cardUnavailable`,
+  /// `nothingDue`, `wrongStatus`, `notPriced`, `tooMuch`, `partsOff`,
+  /// `belowMinimum`, `paymentProcessing`, `stripeUnavailable`.
+  Future<({String url, int amount})> startCheckout({
+    required String slug,
+    int? amount,
+    required String returnTo,
+  });
+
   /// Who would move to another age group if the event's age groups became
   /// [categories] (#351). Writes nothing. Needs `event.manage`.
   Future<CategoryPreview> previewCategories({
@@ -1142,6 +1153,23 @@ class FirebaseMemberCalls implements MemberCalls {
   @override
   Future<void> disconnectStripe(String eventId) =>
       _call('disconnectStripe', {'eventId': eventId});
+
+  @override
+  Future<({String url, int amount})> startCheckout({
+    required String slug,
+    int? amount,
+    required String returnTo,
+  }) async {
+    final result = await _call('startCheckout', {
+      'slug': slug,
+      'amount': ?amount,
+      'returnTo': returnTo,
+    });
+    return (
+      url: result['url'] as String,
+      amount: (result['amount'] as num).toInt(),
+    );
+  }
 
   @override
   Future<CategoryPreview> previewCategories({

@@ -473,6 +473,11 @@ service cloud.firestore {
         allow read: if request.auth != null && can(eventId, 'money.read');
         allow write: if false;
       }
+      // Card payment pages (Spec #321 TD 1; #330): server only; families
+      // see theirs through getMyRegistration.
+      match /checkouts/{sessionId} {
+        allow read, write: if false;
+      }
       // Zelle and check reports (Spec #321 Req 20, 21; #328): families
       // create them only through reportPayment and see their own through
       // getMyRegistration; Finance reads them with money.read.

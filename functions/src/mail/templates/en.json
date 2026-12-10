@@ -14,6 +14,12 @@
     "text": "Hello,\n\nThank you. Your {{word.registration.one.lower}} for {{eventTitle}} is in, for these people in your {{word.group.one.lower}}:\n\n{{people}}\n\nYou can see it or change it before registration closes:\n\n{{link}}\n\nCrewPoint",
     "push": "You're registered for {{eventTitle}}."
   },
+  "registrationConfirmationPay": {
+    "subject": "You're registered for {{eventTitle}}",
+    "text": "Hello,\n\nThank you. Your {{word.registration.one.lower}} for {{eventTitle}} is in, for these people in your {{word.group.one.lower}}:\n\n{{people}}\n\nA payment is due. You can pay by card, or see the other ways to pay, on your {{word.registration.one.lower}}:\n\n{{link}}\n\nYou can also see it or change it there before registration closes.\n\nCrewPoint",
+    "push": "You're registered for {{eventTitle}}.",
+    "button": "Pay now"
+  },
   "registrationWaitlisted": {
     "subject": "You're on the waitlist for {{eventTitle}}",
     "text": "Hello,\n\n{{eventTitle}} is full right now, so your {{word.group.one.lower}} is on the waitlist, number {{position}}:\n\n{{people}}\n\nIf places free up, we'll email you an offer. You can see your {{word.registration.one.lower}} here:\n\n{{link}}\n\nCrewPoint",

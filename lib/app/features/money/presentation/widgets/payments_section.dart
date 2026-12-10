@@ -17,6 +17,7 @@ import 'package:crewpoint_app/app/features/money/domain/my_money.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_format.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_state.dart';
+import 'package:crewpoint_app/app/features/money/presentation/widgets/pay_card.dart';
 import 'package:crewpoint_app/app/features/money/presentation/widgets/payment_status.dart';
 
 const _k = 'registration.mine.payments';
@@ -78,8 +79,9 @@ class _EntryState extends StatelessWidget {
 /// method, date and status, refunds, the balance due in large type with
 /// its status, I paid by Zelle and I'm mailing a check with the details to
 /// copy (no bank link, GAP-WED-15), and the refund policy in one line.
-/// Pay and Download receipt arrive with #330 and #332. Calls [onChanged]
-/// after a report, so the page loads again.
+/// Pay by card (#330, [PayCard]) under the balance; Download receipt
+/// arrives with #332. Calls [onChanged] after a report or once a payment
+/// page opens, so the page loads again.
 class PaymentsSection extends StatelessWidget {
   const PaymentsSection({
     super.key,
@@ -225,6 +227,18 @@ class PaymentsSection extends StatelessWidget {
             ],
           ),
         ),
+        if (canReport && due > 0 && (m.cardReady || m.cardOffered))
+          PayCard(
+            keyPrefix: '$_k.card',
+            slug: slug,
+            currency: m.currency,
+            amountToPay: due,
+            cardReady: m.cardReady,
+            partPayments: m.partPayments,
+            partMinimum: m.partMinimum,
+            processingSince: m.checkout?.openedAt,
+            onOpened: onChanged,
+          ),
         CpCard(
           key: const Key('$_k.fee'),
           child: CpRowGroup(
