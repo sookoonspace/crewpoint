@@ -5112,5 +5112,107 @@
   "moneySettingsStripeCountryRequired": "Choose the country of the Stripe account first.",
   "@moneySettingsStripeCountryRequired": {
     "description": "Refused: countryRequired."
+  },
+  "moneyDonationChoose": "Choose an amount",
+  "@moneyDonationChoose": {
+    "description": "Label over the donation amount chips."
+  },
+  "moneyDonationOther": "Other amount",
+  "@moneyDonationOther": {
+    "description": "Donation chip: type another amount."
+  },
+  "moneyDonationNone": "No, thank you",
+  "@moneyDonationNone": {
+    "description": "Donation chip: no donation."
+  },
+  "moneyDonationAmount": "Donation amount",
+  "@moneyDonationAmount": {
+    "description": "Field for another donation amount."
+  },
+  "moneyDonationStepHelp": "Optional. Your donation is kept apart from the fee, and you can change it later from your registration.",
+  "@moneyDonationStepHelp": {
+    "description": "Under the Donation step's choices."
+  },
+  "moneyProcessingHelpOffer": "Add {amount} to help cover processing fees",
+  "@moneyProcessingHelpOffer": {
+    "description": "Review's optional box, never ticked for them.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyProcessingHelpNote": "Optional, and counted as a donation. Your fee is the same however you pay.",
+  "@moneyProcessingHelpNote": {
+    "description": "Under the processing fees box."
+  },
+  "moneyProcessingHelpLine": "Help with processing fees",
+  "@moneyProcessingHelpLine": {
+    "description": "The donation line for help with processing fees."
+  },
+  "moneyReviewTotals": "Fee {fee} · Donation {donation} · Total {total}",
+  "@moneyReviewTotals": {
+    "description": "Review's line with the fee, donation and total.",
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      },
+      "donation": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyDonationNotSent": "Donation not yet sent: {amount}",
+  "@moneyDonationNotSent": {
+    "description": "My registration, when the fee is paid and a pledged donation is not.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyDonationReceived": "{amount} received",
+  "@moneyDonationReceived": {
+    "description": "Under the donation line: how much of it has arrived.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyDonationChange": "Change donation",
+  "@moneyDonationChange": {
+    "description": "Button on My registration."
+  },
+  "moneyDonationGive": "Give a donation",
+  "@moneyDonationGive": {
+    "description": "Button on My registration when no donation is pledged."
+  },
+  "moneyDonationSheetHelp": "How much would you still like to give? Choose No, thank you to remove what you haven't sent yet.",
+  "@moneyDonationSheetHelp": {
+    "description": "Help at the top of the donation sheet."
+  },
+  "moneyDonationSave": "Save donation",
+  "@moneyDonationSave": {
+    "description": "Save button on the donation sheet."
+  },
+  "moneyDonationSaved": "Donation updated.",
+  "@moneyDonationSaved": {
+    "description": "Shown after saving a donation."
+  },
+  "moneyDonationOffline": "You're offline. Changing a donation needs a connection.",
+  "@moneyDonationOffline": {
+    "description": "Offline on the donation sheet."
+  },
+  "moneyDonationFailed": "Couldn't change the donation. Try again.",
+  "@moneyDonationFailed": {
+    "description": "The donation change failed."
+  },
+  "moneyDonationOff": "This event isn't taking donations now.",
+  "@moneyDonationOff": {
+    "description": "Refused: donationOff."
   }
 }

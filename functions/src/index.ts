@@ -84,4 +84,5 @@ export {saveCategories} from "./participants/saveCategories";
 export {startStripeOnboarding, disconnectStripe} from "./money/stripeAccount";
 export {stripeWebhook} from "./money/stripeWebhook";
 export {startCheckout} from "./money/checkout";
+export {setDonation} from "./money/donation";
 export {onMoneyRegistrationStatus} from "./money/record";

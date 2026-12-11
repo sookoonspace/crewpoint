@@ -56,6 +56,19 @@ export function allocatePayment(
 }
 
 /**
+ * "Add $X to help cover processing fees" (Req 28, #331; owner decision
+ * Dec 11, 2026): what Stripe's US card rate (2.9% + 30c) takes from
+ * [total] cents, so the event receives the whole total. A voluntary
+ * donation line, never a fee: no fee depends on the payment method (L4).
+ */
+export function processingHelpFor(total: number): number {
+  if (total <= 0) return 0;
+  // The smallest gross whose 2.9% + 30c leaves at least the total, in whole cents.
+  const gross = Math.floor(((total + 30) * 1000 + 970) / 971);
+  return gross - total;
+}
+
+/**
  * The state of [f], with the status in the order of Req 2: No fee if
  * marked; Disputed while a dispute is open; Refunded when cancelled with
  * everything paid refunded; Paid at a balance of $0 or less; Pending when a

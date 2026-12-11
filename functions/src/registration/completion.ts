@@ -1,5 +1,6 @@
 import {onCall, HttpsError, CallableRequest} from "firebase-functions/v2/https";
 import {feeToStore, moneyDoc} from "../money/fees";
+import {readDonation} from "../money/donation";
 import {mirrorOf, writeMoney} from "../money/record";
 import {ADDED} from "../money/groupFees";
 import {moneyOf} from "../money/moneyOf";
@@ -263,6 +264,9 @@ export async function submitCompletion(
         })),
       ],
     });
+    // A donation chosen on the form, on top of anything already received (#331).
+    const donation = fee ? readDonation(data.donation, money, fee.total) : null;
+    const received = Number(moneySnap.data()?.donation?.received ?? 0) || 0;
     if (fee) {
       writeMoney(tx, {
         eventRef, regRef, registrationStatus: decision.status, registrationPaymentStatus: completion.paymentStatus ?? null,
@@ -271,7 +275,7 @@ export async function submitCompletion(
           ...personRefs.map((ref) => ({ref, paymentStatus: known.get(ref.id)?.data().paymentStatus ?? null})),
           ...others.map(mirrorOf),
         ],
-      }, {fee});
+      }, {fee, ...(donation ? {donation: {...donation, pledged: donation.pledged + received, received}} : {})});
     }
     tx.set(tallyRef, {
       placesUsed: decision.placesUsed,

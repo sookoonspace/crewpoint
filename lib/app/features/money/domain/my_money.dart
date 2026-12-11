@@ -136,6 +136,9 @@ class MyMoney {
     this.noFee = false,
     this.donationPledged = 0,
     this.donationReceived = 0,
+    this.donationProcessingHelp = 0,
+    this.donationBox = const DonationBox(),
+    this.processingHelp = false,
     this.paid = 0,
     this.refunded = 0,
     this.pending = 0,
@@ -192,6 +195,9 @@ class MyMoney {
       noFee: raw['noFee'] == true,
       donationPledged: _int(donation['pledged']),
       donationReceived: _int(donation['received']),
+      donationProcessingHelp: _int(donation['processingHelp']),
+      donationBox: DonationBox.tryParse(ways['donation']),
+      processingHelp: ways['processingHelp'] == true,
       paid: _int(raw['paid']),
       refunded: _int(raw['refunded']),
       pending: _int(raw['pending']),
@@ -249,6 +255,16 @@ class MyMoney {
   final bool noFee;
   final int donationPledged;
   final int donationReceived;
+
+  /// The part of [donationPledged] that is help with processing fees
+  /// (Req 28, #331).
+  final int donationProcessingHelp;
+
+  /// The event's donation box, for changing the donation (Req 29b).
+  final DonationBox donationBox;
+
+  /// The event offers help with processing fees.
+  final bool processingHelp;
   final int paid;
   final int refunded;
 
@@ -287,6 +303,18 @@ class MyMoney {
 
   /// The fee with the donation pledged.
   int get grandTotal => total + donationPledged;
+
+  /// The donation pledged and not yet received (Req 29a).
+  int get donationOwed => donationPledged - donationReceived;
+
+  /// The donation without help with processing fees.
+  int get donationChosen => donationPledged - donationProcessingHelp;
+
+  /// "Donation not yet sent: $N" shows: the fee is paid, a pledge is not.
+  bool get donationNotSent => balanceDue <= 0 && donationOwed > 0;
+
+  /// Help with processing fees can be added: switched on, cards taken.
+  bool get processingHelpOffered => processingHelp && cardReady;
 }
 
 /// A card payment page open and not yet paid or expired (Req 16).

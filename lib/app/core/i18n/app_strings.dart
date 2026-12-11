@@ -6734,6 +6734,29 @@ class MoneyStrings {
   String get rejectTitle => _l.moneyRejectTitle;
   String get rejectHelp => _l.moneyRejectHelp;
   String get rejected => _l.moneyRejected;
+
+  // Donations (#331).
+  String get donationChoose => _l.moneyDonationChoose;
+  String get donationOther => _l.moneyDonationOther;
+  String get donationNone => _l.moneyDonationNone;
+  String get donationAmount => _l.moneyDonationAmount;
+  String get donationStepHelp => _l.moneyDonationStepHelp;
+  String processingHelpOffer(String amount) =>
+      _l.moneyProcessingHelpOffer(amount);
+  String get processingHelpNote => _l.moneyProcessingHelpNote;
+  String get processingHelpLine => _l.moneyProcessingHelpLine;
+  String reviewTotals(String fee, String donation, String total) =>
+      _l.moneyReviewTotals(fee, donation, total);
+  String donationNotSent(String amount) => _l.moneyDonationNotSent(amount);
+  String donationReceived(String amount) => _l.moneyDonationReceived(amount);
+  String get donationChange => _l.moneyDonationChange;
+  String get donationGive => _l.moneyDonationGive;
+  String get donationSheetHelp => _l.moneyDonationSheetHelp;
+  String get donationSave => _l.moneyDonationSave;
+  String get donationSaved => _l.moneyDonationSaved;
+  String get donationOffline => _l.moneyDonationOffline;
+  String get donationFailed => _l.moneyDonationFailed;
+  String get donationOff => _l.moneyDonationOff;
 }
 
 /// Age group changes and people already registered (#351).

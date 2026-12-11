@@ -440,6 +440,18 @@ abstract interface class MemberCalls {
     required String returnTo,
   });
 
+  /// Sets the caller's donation still to send to [amount] cents (Spec #321
+  /// Req 29b, #331): 0 removes it, and [processingHelp] adds help with
+  /// processing fees worked out again. Expires an open payment page.
+  /// Returns the new Amount to pay. Refusals carry `details.reason`:
+  /// `invalid`, `notRegistered`, `wrongStatus`, `notPriced`, `donationOff`,
+  /// `paymentProcessing`, `stripeUnavailable`.
+  Future<int> setDonation({
+    required String slug,
+    required int amount,
+    bool processingHelp = false,
+  });
+
   /// Who would move to another age group if the event's age groups became
   /// [categories] (#351). Writes nothing. Needs `event.manage`.
   Future<CategoryPreview> previewCategories({
@@ -1169,6 +1181,20 @@ class FirebaseMemberCalls implements MemberCalls {
       url: result['url'] as String,
       amount: (result['amount'] as num).toInt(),
     );
+  }
+
+  @override
+  Future<int> setDonation({
+    required String slug,
+    required int amount,
+    bool processingHelp = false,
+  }) async {
+    final result = await _call('setDonation', {
+      'slug': slug,
+      'amount': amount,
+      'processingHelp': processingHelp,
+    });
+    return (result['amountToPay'] as num?)?.toInt() ?? 0;
   }
 
   @override

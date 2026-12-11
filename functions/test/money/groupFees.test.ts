@@ -203,6 +203,25 @@ describe('completing a group added by hand', () => {
     expect(fee.lines.map((l: any) => [l.personId, l.amount]).sort()).toEqual([['nita', 15000], ['rohan', 5000]]);
     expect((await added().get()).data()!.status).toBe('submitted');
   });
+
+  test('a donation chosen while completing is kept apart from the fee (#331)', async () => {
+    await seed();
+    await db().doc(`events/${E}`).update({
+      'settings.money.donation': {on: true, heading: {en: 'Help'}, note: null, suggested: [2500]},
+    });
+    await priceGroupNow(db(), E, 'g1');
+    const {registrationId} = await ftest.wrap(sendCompletionLink)({
+      auth: {uid: 'owner'}, data: {eventId: E, groupId: 'g1', email: 'nita@example.com'},
+    });
+    await ftest.wrap(submitRegistration)({
+      auth: {uid: 'nita', token: {email: 'nita@example.com', email_verified: true}},
+      data: {slug: SLUG, submissionId: 's1', completeRegistrationId: registrationId, contact: {email: 'nita@example.com'},
+        people: [{id: 'nita', name: 'Nita Shah', birthDate: '1985-02-02', answers: {}}], donation: {pledged: 2500}},
+    });
+    const money = (await added().collection('money').doc('current').get()).data()!;
+    expect(money.donation).toEqual({pledged: 2500, processingHelp: 0, received: 0});
+    expect(money.amountToPay).toBe(money.balanceDue + 2500);
+  });
 });
 
 describe('an event\'s first prices (Req 11)', () => {

@@ -1472,6 +1472,40 @@ class FakeMemberCalls implements MemberCalls {
     );
   }
 
+  /// Donations set (#331), newest last: `slug:amount` with `:help` when
+  /// help with processing fees was ticked.
+  final donations = <String>[];
+
+  /// A `details.reason` the next [setDonation] refuses with, then clears.
+  String? donationRefusal;
+
+  /// My registration as the server would show it after [setDonation], by
+  /// slug.
+  final viewAfterDonation = <String, MyRegistrationView>{};
+
+  @override
+  Future<int> setDonation({
+    required String slug,
+    required int amount,
+    bool processingHelp = false,
+  }) async {
+    calls.add('setDonation:$slug');
+    _maybeFail();
+    final refusal = donationRefusal;
+    if (refusal != null) {
+      donationRefusal = null;
+      throw FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: 'Refused.',
+        details: {'reason': refusal},
+      );
+    }
+    donations.add('$slug:$amount${processingHelp ? ':help' : ''}');
+    final key = slug.toLowerCase();
+    if (viewAfterDonation[key] case final view?) myRegistrations[key] = view;
+    return myRegistrations[key]?.money?.amountToPay ?? 0;
+  }
+
   @override
   Future<void> disconnectStripe(String eventId) async {
     calls.add('disconnectStripe:$eventId');

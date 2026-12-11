@@ -214,7 +214,7 @@ export const startCheckout = onCall({timeoutSeconds: 60, secrets: [STRIPE_SECRET
  * Expires [page] at Stripe and marks it closed. A page Stripe says is
  * already paid refuses with `paymentProcessing`: its payment is on its way.
  */
-async function closePage(eventRef: Ref, page: Data, accountId: string): Promise<void> {
+export async function closePage(eventRef: Ref, page: Data, accountId: string): Promise<void> {
   const gateway = paymentGateway();
   try {
     await gateway.expireCheckoutSession(accountId, page.sessionId);

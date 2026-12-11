@@ -128,7 +128,7 @@ These are the next stages to build, so their decisions come soonest. Each starts
     Stripe now refuses new platforms that make connected accounts the older way unless a switch is on. You turned it on in the sandbox on Dec 10 (Settings › Developers › API policies › Accounts v1 support), so Connect Stripe works on dev. Choose:
     1. Keep the older way: the same switch must be turned on in live mode before anyone connects on live. No code change.
     2. Move to Stripe's new way: a code change to how accounts are made and which updates Stripe sends, best done before card payments are built on top. Claude's recommendation: decide before #330 starts.
-- [ ] **Add the payment events to the Stripe webhook** (You, 2 minutes, before testing card payments on dev). Done:
+- [x] **Add the payment events to the Stripe webhook** (You, 2 minutes, before testing card payments on dev). Done: Dec 11, 2026. A sandbox card payment on a Christmas Party test event was recorded and showed under Participants.
     1. In the Stripe sandbox, open Developers › Webhooks (Event destinations) and the Snapshot destination for connected accounts.
     2. Add the events `checkout.session.completed` and `checkout.session.expired` beside `account.updated` and `account.application.deauthorized`, and save. The signing secret stays the same.
     3. Tell me, and I'll deploy card payments (#330) to dev once you approve.
@@ -253,6 +253,8 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 11, 2026 | Donations built (#331) | You, Claude | You chose that help with processing fees is the card rate (2.9% + 30¢) on the total, offered only when the organizer switches it on; a Donation step before Review, "Fee · Donation · Total" on Review, and Change donation on My registration |
+| Dec 11, 2026 | Card payments tested on dev | You | Payment events added to the Stripe webhook; a sandbox card payment was recorded once and shown to the Owner |
 | Dec 10, 2026 | Card payments built (#330) | Claude | Pay by card from My registration, the result after registering and the confirmation email, in full or part; recorded once when Stripe confirms; C-17 and C-18 pass |
 | Dec 10, 2026 | Country of the event's Stripe account | You, Claude | You chose that the Owner picks it (US, Canada or UK) before Connect; built the same day |
 | Dec 10, 2026 | Stripe account setup: Accounts v2 | You, Claude | You chose v2; event accounts are now made Stripe's new way, same Standard-style account, webhook unchanged |

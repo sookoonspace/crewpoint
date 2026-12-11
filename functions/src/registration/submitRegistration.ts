@@ -1,5 +1,6 @@
 import {onCall, HttpsError} from "firebase-functions/v2/https";
 import {feeToStore} from "../money/fees";
+import {readDonation} from "../money/donation";
 import {writeMoney} from "../money/record";
 import {confirmationTemplate} from "../money/checkout";
 import {moneyOf} from "../money/moneyOf";
@@ -247,13 +248,15 @@ export const submitRegistration = onCall({timeoutSeconds: 60}, async (request) =
         prices: money.prices, priced: hasPrices(money), money: undefined, now: clock.now(),
         people: form.people.map((p, i) => ({id: personRefs[i].id, categoryId: p.categoryId, addOns: p.signUps})),
       });
+      // The donation and help with processing fees, apart from the fee (#331).
+      const donation = fee ? readDonation(data.donation, money, fee.total) : null;
       let amountToPay: number | null = null;
       if (fee) {
         amountToPay = writeMoney(tx, {
           eventRef, regRef: registrationRef, registrationStatus: decision.status, registrationPaymentStatus: null,
           money: undefined, group: {ref: groupRef, paymentStatus: null},
           people: personRefs.map((ref) => ({ref, paymentStatus: null})),
-        }, {fee})?.amountToPay ?? null;
+        }, {fee, ...(donation ? {donation: {...donation, received: 0}} : {})})?.amountToPay ?? null;
       }
       tx.set(tallyRef, {
         placesUsed: decision.placesUsed,

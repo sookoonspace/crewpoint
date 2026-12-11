@@ -17,6 +17,7 @@ import 'package:crewpoint_app/app/core/labels/label_resolver.dart';
 import 'package:crewpoint_app/app/core/providers.dart';
 import 'package:crewpoint_app/app/core/widgets/content_max_width.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
+import 'package:crewpoint_app/app/features/money/presentation/widgets/donation_choice.dart';
 import 'package:crewpoint_app/app/features/money/presentation/widgets/pay_card.dart';
 import 'package:crewpoint_app/app/features/auth/application/auth_provider.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_format.dart';
@@ -408,6 +409,69 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
           s.feeNoCategory(words.one('category').toLowerCase()),
       sessionName: (id) => sessions[id] ?? id,
       group: words.one('group'),
+    );
+  }
+
+  /// Review's "Fee $300 · Donation $51 · Total $351" (Spec #321 Req 29) and
+  /// the optional, never pre-ticked box to help with processing fees (Req
+  /// 28), a donation line; the fee itself never changes.
+  Widget _totalsCard(BuildContext context, Fee fee) {
+    final m = context.strings.money;
+    final cp = context.cp;
+    final currency = _spec.money!.currency;
+    String money(int cents) => formatMoney(cents, currency);
+    final offer = _spec.processingHelpOffer(_draft, fee.total);
+    final donation =
+        _spec.pledgedDonation(_draft) +
+        _spec.processingHelpOf(_draft, fee.total);
+    void toggle(bool on) => _edit((d) => d.copyWith(processingHelp: on));
+    return CpCard(
+      key: const Key('$_k.review.totals'),
+      padding: EdgeInsets.all(cp.space.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: cp.space.md,
+        children: [
+          if (offer > 0) ...[
+            MergeSemantics(
+              child: InkWell(
+                onTap: () => toggle(!_draft.processingHelp),
+                borderRadius: cp.radii.sm,
+                child: Row(
+                  children: [
+                    Checkbox(
+                      key: const Key('$_k.review.processingHelp'),
+                      value: _draft.processingHelp,
+                      onChanged: (v) => toggle(v ?? false),
+                    ),
+                    Expanded(
+                      child: Text(
+                        m.processingHelpOffer(money(offer)),
+                        style: cp.type.bodyLarge.copyWith(
+                          color: cp.colors.text,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Text(
+              m.processingHelpNote,
+              style: cp.type.bodySmall.copyWith(color: cp.colors.textMuted),
+            ),
+          ],
+          Text(
+            m.reviewTotals(
+              money(fee.total),
+              money(donation),
+              money(fee.total + donation),
+            ),
+            key: const Key('$_k.review.totals.line'),
+            style: cp.type.titleSmall.copyWith(color: cp.colors.text),
+          ),
+        ],
+      ),
     );
   }
 
@@ -816,6 +880,43 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
             ),
           ],
         ];
+      case FormStep.donation:
+        final box = _spec.money!.donation;
+        final m = context.strings.money;
+        final language = context.languageCode;
+        return [
+          heading(_stepTitle(context, step)),
+          if (box.note case final note?)
+            Text(
+              _localName(note, language),
+              key: const Key('$_k.donation.note'),
+              style: cp.type.bodyMedium.copyWith(color: cp.colors.text),
+            ),
+          CpCard(
+            padding: EdgeInsets.all(cp.space.lg),
+            child: DonationChoice(
+              keyPrefix: '$_k.donation',
+              currency: _spec.money!.currency,
+              suggested: box.suggested,
+              amount: _draft.donation,
+              other: _draft.donationOther,
+              error: _problem(FormStep.donation, 'donation') == null
+                  ? null
+                  : m.amountInvalid,
+              onChanged: (amount, {required other}) => _edit(
+                (d) => d.copyWith(
+                  donation: amount,
+                  clearDonation: amount == null,
+                  donationOther: other,
+                ),
+              ),
+            ),
+          ),
+          Text(
+            m.donationStepHelp,
+            style: cp.type.bodySmall.copyWith(color: cp.colors.textMuted),
+          ),
+        ];
       case FormStep.review:
         return [
           heading(s.reviewTitle),
@@ -832,8 +933,13 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
               rows: _reviewRows(context, _steps[i]),
             ),
           // The server's fee wins over the device's (Req 13).
-          if (_quote ?? _spec.feeSoFar(_draft, DateTime.now()) case final fee?)
+          if (_quote ?? _spec.feeSoFar(_draft, DateTime.now())
+              case final fee?) ...[
             _feeCard(context, fee, review: true),
+            if (_spec.asksDonation ||
+                _spec.processingHelpOffer(_draft, fee.total) > 0)
+              _totalsCard(context, fee),
+          ],
         ];
       default:
         final section = step.section!;
@@ -921,6 +1027,10 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
       FormStep.sessions => s.sessionsTitle,
       FormStep.waivers => s.waiversTitle,
       FormStep.contact => s.contactTitle,
+      FormStep.donation => switch (_spec.money?.donation.heading) {
+        final heading? => _localName(heading, context.languageCode),
+        null => context.strings.money.donation,
+      },
       _ => _localName(
         step.section!.name,
         Localizations.localeOf(context).languageCode,
@@ -1021,6 +1131,19 @@ class _RegistrationFormState extends ConsumerState<_RegistrationForm> {
                     ? s.waiverAccepted
                     : s.waiverNotAccepted,
               ),
+        ];
+      case FormStep.donation:
+        final m = context.strings.money;
+        final pledged = _spec.pledgedDonation(_draft);
+        return [
+          (
+            m.donation,
+            pledged > 0
+                ? formatMoney(pledged, _spec.money!.currency)
+                : _draft.donation == 0
+                ? m.donationNone
+                : s.notAnswered,
+          ),
         ];
       case FormStep.contact:
         return [

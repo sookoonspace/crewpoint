@@ -6,7 +6,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import {allocatePayment, moneyState, MoneyFigures, owesReminder, tallyShare} from '../../src/money/state';
+import {allocatePayment, moneyState, MoneyFigures, owesReminder, processingHelpFor, tallyShare} from '../../src/money/state';
 
 const fixture = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'money_state_cases.json'), 'utf8'),
@@ -15,6 +15,7 @@ const fixture = JSON.parse(
     expected: {feePart: number; donationPart: number}}[];
   state: {name: string; figures: Partial<MoneyFigures> & {fee: number; atCheckIn?: boolean};
     expected: Record<string, unknown>}[];
+  processingHelp: {name: string; total: number; expected: number}[];
 };
 
 const figures = (f: Partial<MoneyFigures> & {fee: number}): MoneyFigures => ({
@@ -25,6 +26,12 @@ const figures = (f: Partial<MoneyFigures> & {fee: number}): MoneyFigures => ({
 describe('allocatePayment', () => {
   test.each(fixture.allocation.map((c) => [c.name, c] as const))('%s', (_, c) => {
     expect(allocatePayment(c.amount, {balanceDue: c.balanceDue, donationOwed: c.donationOwed})).toEqual(c.expected);
+  });
+});
+
+describe('processingHelpFor', () => {
+  test.each(fixture.processingHelp.map((c) => [c.name, c] as const))('%s', (_, c) => {
+    expect(processingHelpFor(c.total)).toBe(c.expected);
   });
 });
 
