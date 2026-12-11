@@ -31,6 +31,15 @@ void main() {
     }
   });
 
+  group('processingHelpFor', () {
+    for (final raw in fixture['processingHelp'] as List) {
+      final c = raw as Map<String, dynamic>;
+      test(c['name'] as String, () {
+        expect(processingHelpFor(c['total'] as int), c['expected']);
+      });
+    }
+  });
+
   group('moneyState', () {
     for (final raw in fixture['state'] as List) {
       final c = raw as Map<String, dynamic>;

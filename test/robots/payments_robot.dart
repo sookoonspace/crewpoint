@@ -32,4 +32,23 @@ class PaymentsRobot {
     await type(const Key('$k.sheet.checkNumber'), number);
     await tap(const Key('$k.sheet.send'));
   }
+
+  /// Change donation (#331): a suggested amount in cents, or [other] typed,
+  /// or [none] for "No, thank you", then Save.
+  Future<void> changeDonation({
+    int? amount,
+    String? other,
+    bool none = false,
+    bool help = false,
+  }) async {
+    await tap(const Key('$k.donation.change'));
+    if (amount != null) await tap(Key('$k.donation.sheet.amount.$amount'));
+    if (other != null) {
+      await tap(const Key('$k.donation.sheet.other'));
+      await type(const Key('$k.donation.sheet.other.amount'), other);
+    }
+    if (none) await tap(const Key('$k.donation.sheet.none'));
+    if (help) await tap(const Key('$k.donation.sheet.processingHelp'));
+    await tap(const Key('$k.donation.sheet.save'));
+  }
 }

@@ -88,6 +88,16 @@ class MoneyState {
   return (feePart: amount - donationPart, donationPart: donationPart);
 }
 
+/// "Add $X to help cover processing fees" (Req 28, #331): what Stripe's US
+/// card rate (2.9% + 30c) takes from [total] cents, so the event receives
+/// the whole total; see `functions/src/money/state.ts`.
+int processingHelpFor(int total) {
+  if (total <= 0) return 0;
+  // The smallest gross whose 2.9% + 30c leaves at least the total.
+  final gross = ((total + 30) * 1000 + 970) ~/ 971;
+  return gross - total;
+}
+
 /// The state of [f], with the status in the order of Req 2; see
 /// `functions/src/money/state.ts`.
 MoneyState moneyState(MoneyFigures f) {

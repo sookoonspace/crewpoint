@@ -196,6 +196,9 @@ abstract final class CpIcons {
   static const IconData radioOn = LucideIcons.circleDot;
   static const IconData radioOff = LucideIcons.circle;
 
+  /// A donation, apart from the fee (Spec #321 Req 27, #331).
+  static const IconData donation = LucideIcons.handHeart;
+
   // ===== Decorative =====
   static const IconData wavingHand = LucideIcons.hand;
   static const IconData volunteerActivism = LucideIcons.handHeart;

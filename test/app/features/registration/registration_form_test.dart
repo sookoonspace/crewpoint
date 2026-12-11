@@ -354,7 +354,10 @@ void main() {
       final person = (sent['people']! as List).single as Map<String, Object?>;
       expect(person['id'], 'p1');
       expect(person['optOuts'], ['M2']);
-      expect(person['arrivalAt'], DateTime.utc(2027, 7, 17, 16).millisecondsSinceEpoch);
+      expect(
+        person['arrivalAt'],
+        DateTime.utc(2027, 7, 17, 16).millisecondsSinceEpoch,
+      );
     });
 
     test('after the deadline the form is the contact details only', () {
@@ -412,9 +415,16 @@ void main() {
     test('a Waivers step comes before Contact when the block is on', () {
       expect(
         spec().steps.map((s) => s.id),
-        containsAllInOrder([FormStep.sessions, FormStep.waivers, FormStep.contact]),
+        containsAllInOrder([
+          FormStep.sessions,
+          FormStep.waivers,
+          FormStep.contact,
+        ]),
       );
-      final off = RegistrationFormSpec.fromMap({...formMap(), 'waivers': waiverMaps});
+      final off = RegistrationFormSpec.fromMap({
+        ...formMap(),
+        'waivers': waiverMaps,
+      });
       expect(off.steps.map((s) => s.id), isNot(contains(FormStep.waivers)));
       expect(off.waiversFor(asha), isEmpty);
     });
@@ -424,39 +434,47 @@ void main() {
       expect(spec().waiversFor(dev).map((w) => w.id), ['kids']);
     });
 
-    test('Req 28: an earlier version is asked again only when the latest is required', () {
-      const accepted = PersonEntry(
-        name: 'Asha',
-        birthDate: '1980-03-01',
-        signUps: {'park'},
-        waiverVersions: {'park': 1},
-      );
-      expect(spec().waiversFor(accepted).map((w) => w.id), ['park']);
-      const current = PersonEntry(
-        name: 'Asha',
-        birthDate: '1980-03-01',
-        signUps: {'park'},
-        waiverVersions: {'park': 2},
-      );
-      expect(spec().waiversFor(current), isEmpty);
-    });
+    test(
+      'Req 28: an earlier version is asked again only when the latest is required',
+      () {
+        const accepted = PersonEntry(
+          name: 'Asha',
+          birthDate: '1980-03-01',
+          signUps: {'park'},
+          waiverVersions: {'park': 1},
+        );
+        expect(spec().waiversFor(accepted).map((w) => w.id), ['park']);
+        const current = PersonEntry(
+          name: 'Asha',
+          birthDate: '1980-03-01',
+          signUps: {'park'},
+          waiverVersions: {'park': 2},
+        );
+        expect(spec().waiversFor(current), isEmpty);
+      },
+    );
 
-    test('Req 29: a required waiver is a problem until accepted; an optional one is not', () {
-      const draft = RegistrationDraft(
-        submissionId: 's1',
-        groupAnswers: {'hotel': 'Hilton'},
-        email: 'asha@example.com',
-        people: [asha, dev],
-      );
-      expect(
-        spec().problems(draft),
-        [const FormProblem(FormStep.waivers, 'park', person: 0)],
-      );
-      final accepted = draft.copyWith(
-        people: [asha.copyWith(acceptWaivers: {'park'}), dev],
-      );
-      expect(spec().problems(accepted), isEmpty);
-    });
+    test(
+      'Req 29: a required waiver is a problem until accepted; an optional one is not',
+      () {
+        const draft = RegistrationDraft(
+          submissionId: 's1',
+          groupAnswers: {'hotel': 'Hilton'},
+          email: 'asha@example.com',
+          people: [asha, dev],
+        );
+        expect(spec().problems(draft), [
+          const FormProblem(FormStep.waivers, 'park', person: 0),
+        ]);
+        final accepted = draft.copyWith(
+          people: [
+            asha.copyWith(acceptWaivers: {'park'}),
+            dev,
+          ],
+        );
+        expect(spec().problems(accepted), isEmpty);
+      },
+    );
 
     test('what is sent carries accepted waivers that apply, and consent', () {
       final draft = RegistrationDraft(
@@ -480,7 +498,9 @@ void main() {
       final draft = RegistrationDraft(
         submissionId: 's1',
         consentSms: true,
-        people: [asha.copyWith(acceptWaivers: {'park'})],
+        people: [
+          asha.copyWith(acceptWaivers: {'park'}),
+        ],
       );
       final back = RegistrationDraft.tryParse(draft.toMap())!;
       expect(back.consentSms, isTrue);
@@ -495,8 +515,16 @@ void main() {
       const draft = RegistrationDraft(
         submissionId: 's1',
         people: [
-          PersonEntry(name: 'Asha', birthDate: '1980-03-01', photoConsent: true),
-          PersonEntry(name: 'Dev', birthDate: '2016-05-09', photoConsent: false),
+          PersonEntry(
+            name: 'Asha',
+            birthDate: '1980-03-01',
+            photoConsent: true,
+          ),
+          PersonEntry(
+            name: 'Dev',
+            birthDate: '2016-05-09',
+            photoConsent: false,
+          ),
           PersonEntry(name: 'Jaya', birthDate: '1950-02-02'),
         ],
       );
@@ -531,6 +559,139 @@ void main() {
       final older = p.copyWith(age: 10);
       expect((older.id, older.age, older.photoConsent), ('p1', 10, true));
       expect(p.copyWith(clearAge: true).age, isNull);
+    });
+  });
+
+  group('donations (#331)', () {
+    Map<String, Object?> money({
+      bool donation = true,
+      bool help = true,
+      List<String> methods = const ['card', 'zelle'],
+    }) => {
+      'currency': 'USD',
+      'prices': {
+        'byCategory': {'adult': 15000},
+      },
+      'methods': methods,
+      'processingHelp': help,
+      'donation': {
+        'on': donation,
+        'heading': {'en': 'Help the convention', 'gu': 'સંમેલનને મદદ કરો'},
+        'note': {'en': 'Every bit helps.'},
+        'suggested': [2500, 5100, 10100, 25100],
+      },
+    };
+    RegistrationFormSpec withMoney(Map<String, Object?> m, {Object? current}) =>
+        RegistrationFormSpec.fromMap({
+          ...formMap(),
+          'money': m,
+          'current': ?current,
+          'editable': current == null ? null : 'all',
+        });
+    const draft = RegistrationDraft(
+      submissionId: 's1',
+      people: [PersonEntry(name: 'Amit', birthDate: '1980-03-01')],
+      email: 'amit@example.com',
+    );
+
+    test('the Donation step comes before Review with the box on', () {
+      final on = withMoney(money());
+      expect(on.steps.map((s) => s.id).toList().sublist(4), [
+        'contact',
+        'donation',
+        'review',
+      ]);
+      expect(on.money!.donation.heading!.gu, 'સંમેલનને મદદ કરો');
+      expect(on.money!.donation.suggested, [2500, 5100, 10100, 25100]);
+      expect(
+        withMoney(money(donation: false)).steps.map((s) => s.id),
+        isNot(contains('donation')),
+      );
+      expect(spec.steps.map((s) => s.id), isNot(contains('donation')));
+    });
+
+    test('editing never asks: changes come from My registration', () {
+      final editing = withMoney(
+        money(),
+        current: {
+          'people': [
+            {'id': 'p1', 'name': 'Amit', 'birthDate': '1980-03-01'},
+          ],
+        },
+      );
+      expect(editing.steps.map((s) => s.id), isNot(contains('donation')));
+      expect(
+        editing.toSubmitMap(draft.copyWith(donation: 5100)),
+        isNot(contains('donation')),
+      );
+    });
+
+    test('nothing pre-selected sends nothing; a choice is sent as pledged', () {
+      final s = withMoney(money());
+      expect(s.toSubmitMap(draft), isNot(contains('donation')));
+      expect(
+        s.toSubmitMap(draft.copyWith(donation: 0)),
+        isNot(contains('donation')),
+      );
+      expect(s.toSubmitMap(draft.copyWith(donation: 5100))['donation'], {
+        'pledged': 5100,
+      });
+    });
+
+    test('"Other amount" needs an amount above \$0', () {
+      final s = withMoney(money());
+      final other = draft.copyWith(donationOther: true);
+      expect(
+        s.problems(other),
+        contains(const FormProblem(FormStep.donation, 'donation')),
+      );
+      expect(
+        s.problems(other.copyWith(donation: 0)),
+        contains(const FormProblem(FormStep.donation, 'donation')),
+      );
+      expect(
+        s
+            .problems(other.copyWith(donation: 3300))
+            .where((p) => p.step == FormStep.donation),
+        isEmpty,
+      );
+      expect(s.toSubmitMap(other)['donation'], isNull);
+    });
+
+    test('help with processing fees: offered with cards, never ticked, '
+        'worked out on the fee and the donation', () {
+      final s = withMoney(money());
+      final chosen = draft.copyWith(donation: 5100);
+      expect(s.processingHelpOffer(chosen, 30000), 1080);
+      expect(s.processingHelpOf(chosen, 30000), 0);
+      final ticked = chosen.copyWith(processingHelp: true);
+      expect(s.processingHelpOf(ticked, 30000), 1080);
+      expect(s.toSubmitMap(ticked)['donation'], {
+        'pledged': 5100,
+        'processingHelp': true,
+      });
+      expect(
+        withMoney(money(help: false)).processingHelpOffer(chosen, 30000),
+        0,
+      );
+      expect(
+        withMoney(money(methods: ['zelle'])).processingHelpOffer(chosen, 30000),
+        0,
+      );
+    });
+
+    test('drafts keep the choice', () {
+      final kept = RegistrationDraft.tryParse(
+        draft
+            .copyWith(donation: 3300, donationOther: true, processingHelp: true)
+            .toMap(),
+      )!;
+      expect(
+        (kept.donation, kept.donationOther, kept.processingHelp),
+        (3300, true, true),
+      );
+      expect(RegistrationDraft.tryParse(draft.toMap())!.donation, isNull);
+      expect(kept.copyWith(clearDonation: true).donation, isNull);
     });
   });
 }

@@ -55,4 +55,20 @@ class RegistrationRobot {
   /// Turns on accepting [waiverId] for [person] on the waivers step (#246).
   Future<void> acceptWaiver(String waiverId, int person) =>
       tap(Key('$k.waiver.$waiverId.accept.$person'));
+
+  /// The Donation step (#331): a suggested amount in cents.
+  Future<void> donate(int cents) => tap(Key('$k.donation.amount.$cents'));
+
+  /// "Other amount", typed as [amount].
+  Future<void> donateOther(String amount) async {
+    await tap(const Key('$k.donation.other'));
+    await type(const Key('$k.donation.other.amount'), amount);
+  }
+
+  /// "No, thank you".
+  Future<void> noDonation() => tap(const Key('$k.donation.none'));
+
+  /// Review's "Add $X to help cover processing fees" box.
+  Future<void> helpWithProcessingFees() =>
+      tap(const Key('$k.review.processingHelp'));
 }

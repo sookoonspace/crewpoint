@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
+import 'package:crewpoint_app/app/features/money/domain/money_state.dart';
 import 'package:crewpoint_app/app/features/money/domain/pricing.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/custom_field.dart';
@@ -82,6 +83,7 @@ class FormStep {
   static const sessions = 'sessions';
   static const waivers = 'waivers';
   static const contact = 'contact';
+  static const donation = 'donation';
   static const review = 'review';
 }
 
@@ -200,6 +202,9 @@ class RegistrationDraft {
     this.phone = '',
     this.consentEmail = false,
     this.consentSms = false,
+    this.donation,
+    this.donationOther = false,
+    this.processingHelp = false,
   });
 
   final String submissionId;
@@ -214,6 +219,17 @@ class RegistrationDraft {
   final bool consentEmail;
   final bool consentSms;
 
+  /// The donation chosen on the Donation step (Spec #321 Req 27, #331), in
+  /// cents: null until they choose (nothing is pre-selected), 0 for "No,
+  /// thank you". [donationOther] when they chose "Other amount", whose
+  /// amount is [donation] (null while not typed).
+  final int? donation;
+  final bool donationOther;
+
+  /// "Add $X to help cover processing fees" on Review, never pre-ticked
+  /// (Req 28).
+  final bool processingHelp;
+
   /// The draft as kept on the device and on the server (#243): plain JSON,
   /// times in milliseconds since the epoch.
   Map<String, Object?> toMap() => {
@@ -223,6 +239,9 @@ class RegistrationDraft {
     'phone': phone,
     'consentEmail': consentEmail,
     'consentSms': consentSms,
+    'donation': donation,
+    'donationOther': donationOther,
+    'processingHelp': processingHelp,
     'groupAnswers': groupAnswers,
     'people': [
       for (final p in people)
@@ -262,6 +281,11 @@ class RegistrationDraft {
       phone: text(raw['phone']),
       consentEmail: raw['consentEmail'] == true,
       consentSms: raw['consentSms'] == true,
+      donation: raw['donation'] is num && (raw['donation']! as num) >= 0
+          ? (raw['donation']! as num).toInt()
+          : null,
+      donationOther: raw['donationOther'] == true,
+      processingHelp: raw['processingHelp'] == true,
       groupAnswers: answers(raw['groupAnswers']),
       people: [
         for (final p in people)
@@ -311,6 +335,10 @@ class RegistrationDraft {
     String? phone,
     bool? consentEmail,
     bool? consentSms,
+    int? donation,
+    bool clearDonation = false,
+    bool? donationOther,
+    bool? processingHelp,
   }) => RegistrationDraft(
     submissionId: submissionId,
     people: people ?? this.people,
@@ -320,6 +348,9 @@ class RegistrationDraft {
     phone: phone ?? this.phone,
     consentEmail: consentEmail ?? this.consentEmail,
     consentSms: consentSms ?? this.consentSms,
+    donation: clearDonation ? null : donation ?? this.donation,
+    donationOther: donationOther ?? this.donationOther,
+    processingHelp: processingHelp ?? this.processingHelp,
   );
 }
 
@@ -570,8 +601,35 @@ class RegistrationFormSpec {
           if (has(RegistrationBlock.waivers) && waivers.isNotEmpty)
             const FormStep(FormStep.waivers),
           if (has(RegistrationBlock.contact)) const FormStep(FormStep.contact),
+          if (asksDonation) const FormStep(FormStep.donation),
           const FormStep(FormStep.review),
         ];
+
+  /// Whether the form asks for a donation (Req 27): the event's donation
+  /// box is on, and this is a new registration; changes come from My
+  /// registration (`setDonation`).
+  bool get asksDonation => !editing && (money?.donation.on ?? false);
+
+  /// The donation [draft] pledges, in cents: 0 for none or while "Other
+  /// amount" is not a valid amount.
+  int pledgedDonation(RegistrationDraft draft) {
+    if (!asksDonation) return 0;
+    final d = draft.donation ?? 0;
+    return d > 0 && d <= maxDonation ? d : 0;
+  }
+
+  /// "Add $X to help cover processing fees" for [feeTotal] (Req 28):
+  /// offered with the event's switch on and cards taken, worked out on the
+  /// fee and the donation; 0 when not offered.
+  int processingHelpOffer(RegistrationDraft draft, int feeTotal) {
+    final m = money;
+    if (editing || m == null || !m.processingHelpOffered) return 0;
+    return processingHelpFor(feeTotal + pledgedDonation(draft));
+  }
+
+  /// The help [draft] adds, ticked, in cents.
+  int processingHelpOf(RegistrationDraft draft, int feeTotal) =>
+      draft.processingHelp ? processingHelpOffer(draft, feeTotal) : 0;
 
   /// [person]'s category on the event's first day, from their birth date,
   /// or their age when the event asks for age only; null while unknown.
@@ -686,6 +744,13 @@ class RegistrationFormSpec {
         !_email.hasMatch(draft.email.trim())) {
       found.add(const FormProblem(FormStep.contact, 'email'));
     }
+    // "Other amount" needs an amount (Req 27).
+    if (asksDonation && draft.donationOther) {
+      final d = draft.donation;
+      if (d == null || d <= 0 || d > maxDonation) {
+        found.add(const FormProblem(FormStep.donation, 'donation'));
+      }
+    }
     return found;
   }
 
@@ -712,6 +777,12 @@ class RegistrationFormSpec {
         },
       if (has(RegistrationBlock.contact) && !editing)
         'consent': {'email': draft.consentEmail, 'sms': draft.consentSms},
+      if (pledgedDonation(draft) > 0 ||
+          (draft.processingHelp && (money?.processingHelpOffered ?? false)))
+        'donation': {
+          'pledged': pledgedDonation(draft),
+          if (draft.processingHelp) 'processingHelp': true,
+        },
       'people': [
         for (final p in draft.people)
           {
@@ -760,11 +831,15 @@ class FormMoney {
     this.payBy,
     this.partPayments = false,
     this.partMinimum = 0,
+    this.donation = const DonationBox(),
+    this.processingHelp = false,
   });
 
   static FormMoney? tryParse(Object? raw) {
     if (raw is! Map) return null;
     return FormMoney(
+      donation: DonationBox.tryParse(raw['donation']),
+      processingHelp: raw['processingHelp'] == true,
       currency: raw['currency'] as String? ?? 'USD',
       prices: MoneySettings.fromMaps({'prices': raw['prices']}, null),
       methods: [
@@ -796,4 +871,14 @@ class FormMoney {
   final bool partPayments;
   final int partMinimum;
   final DateTime? payBy;
+
+  /// The Donation step (Req 27, #331).
+  final DonationBox donation;
+
+  /// The event offers help with processing fees (Req 28).
+  final bool processingHelp;
+
+  /// Help with processing fees is offered: switched on, and cards taken.
+  bool get processingHelpOffered =>
+      processingHelp && methods.contains(MoneyMethod.card);
 }

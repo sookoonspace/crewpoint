@@ -17,6 +17,7 @@ import 'package:crewpoint_app/app/features/money/domain/my_money.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_format.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_state.dart';
+import 'package:crewpoint_app/app/features/money/presentation/widgets/donation_sheet.dart';
 import 'package:crewpoint_app/app/features/money/presentation/widgets/pay_card.dart';
 import 'package:crewpoint_app/app/features/money/presentation/widgets/payment_status.dart';
 
@@ -127,6 +128,20 @@ class PaymentsSection extends StatelessWidget {
     final due = m.amountToPay;
     final reportable = canReport && due > 0;
 
+    // Change, remove or add to the donation (Req 29b, #331).
+    Future<void> changeDonation() async {
+      final saved = await showCpSheet<bool>(
+        context: context,
+        title: m.donationPledged > 0 ? s.donationChange : s.donationGive,
+        builder: (_) => DonationSheet(
+          keyPrefix: '$_k.donation.sheet',
+          slug: slug,
+          money: m,
+        ),
+      );
+      if (saved == true) onChanged();
+    }
+
     Future<void> report(ReportMethod method) async {
       final sentOk = await showCpSheet<bool>(
         context: context,
@@ -224,6 +239,13 @@ class PaymentsSection extends StatelessWidget {
                 ),
               if (m.refundDue > 0)
                 Text(s.refundDue(amount(m.refundDue)), style: muted),
+              // The fee is paid; a pledged donation is not (Req 29a).
+              if (m.donationNotSent)
+                Text(
+                  s.donationNotSent(amount(m.donationOwed)),
+                  key: const Key('$_k.donationNotSent'),
+                  style: muted,
+                ),
             ],
           ),
         ),
@@ -254,11 +276,21 @@ class PaymentsSection extends StatelessWidget {
                   trailing: figure(amount(m.extras)),
                 ),
               if (m.noFee) CpListRow(title: s.noFeeLine),
-              if (m.donationPledged > 0)
+              // Donations kept apart from the fee (Req 48, L14).
+              if (m.donationChosen > 0)
                 CpListRow(
                   key: const Key('$_k.donation'),
                   title: s.donation,
-                  trailing: figure(amount(m.donationPledged)),
+                  subtitle: m.donationReceived > 0
+                      ? s.donationReceived(amount(m.donationReceived))
+                      : null,
+                  trailing: figure(amount(m.donationChosen)),
+                ),
+              if (m.donationProcessingHelp > 0)
+                CpListRow(
+                  key: const Key('$_k.processingHelp'),
+                  title: s.processingHelpLine,
+                  trailing: figure(amount(m.donationProcessingHelp)),
                 ),
               CpListRow(
                 key: const Key('$_k.total'),
@@ -268,6 +300,14 @@ class PaymentsSection extends StatelessWidget {
             ],
           ),
         ),
+        if (canReport && m.donationBox.on)
+          CpButton.secondary(
+            key: const Key('$_k.donation.change'),
+            label: m.donationPledged > 0 ? s.donationChange : s.donationGive,
+            icon: CpIcons.donation,
+            expand: true,
+            onPressed: changeDonation,
+          ),
         if (entries.isEmpty)
           Text(s.noPayments, key: const Key('$_k.none'), style: muted)
         else

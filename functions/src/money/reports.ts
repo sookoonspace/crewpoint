@@ -342,7 +342,10 @@ export async function ownMoney(eventRef: Ref, event: Data, registrationId: strin
       groupPrice: fee.groupPrice, capApplied: fee.capApplied, adjustments: fee.adjustments, total: fee.total,
     },
     noFee: m.noFee === true,
-    donation: {pledged: num(m.donation?.pledged), received: num(m.donation?.received)},
+    donation: {
+      pledged: num(m.donation?.pledged), processingHelp: num(m.donation?.processingHelp),
+      received: num(m.donation?.received),
+    },
     paid: num(m.paid), refunded: num(m.refunded), pending: num(m.pending),
     balanceDue: num(m.balanceDue), amountToPay: num(m.amountToPay), refundDue: num(m.refundDue),
     status: typeof m.status === "string" ? m.status : null,

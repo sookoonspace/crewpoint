@@ -1,5 +1,5 @@
 {
-  "_comment": "Spec #321 Req 2, 9, 10, 21, 29a, 30, 41 (#327, #328): a registration's balance due, Amount to pay, Refund due and payment status, and how a payment splits between fee and donation. Run by functions/test/money/state.test.ts and test/app/features/money/money_state_test.dart; change functions/src/money/state.ts and lib/app/features/money/domain/money_state.dart together. Amounts are cents. Figures left out are 0 or false.",
+  "_comment": "Spec #321 Req 2, 9, 10, 21, 29a, 30, 41 (#327, #328): a registration's balance due, Amount to pay, Refund due and payment status, and how a payment splits between fee and donation, and help with processing fees (#331: what Stripe's US card rate, 2.9% + 30c, takes from the total, so the event receives the whole total). Run by functions/test/money/state.test.ts and test/app/features/money/money_state_test.dart; change functions/src/money/state.ts and lib/app/features/money/domain/money_state.dart together. Amounts are cents. Figures left out are 0 or false.",
   "allocation": [
     {"name": "a payment of exactly the balance goes to the fee", "amount": 30000, "balanceDue": 30000, "donationOwed": 5100, "expected": {"feePart": 30000, "donationPart": 0}},
     {"name": "the fee is paid first, the donation last", "amount": 35100, "balanceDue": 30000, "donationOwed": 5100, "expected": {"feePart": 30000, "donationPart": 5100}},
@@ -27,5 +27,12 @@
     {"name": "the status looks at the fee only: a pledged donation leaves it Paid (Req 29a)", "figures": {"fee": 30000, "paid": 30000, "donationPledged": 5100}, "expected": {"balanceDue": 0, "amountToPay": 5100, "outstanding": 0, "refundDue": 0, "status": "paid", "remind": false}},
     {"name": "Amount to pay is the balance plus the donation not yet received", "figures": {"fee": 30000, "paid": 10000, "donationPledged": 5100, "donationReceived": 1000}, "expected": {"balanceDue": 20000, "amountToPay": 24100, "outstanding": 20000, "refundDue": 0, "status": "partlyPaid", "remind": true}},
     {"name": "paying at check-in gets no unpaid reminders (Req 23)", "figures": {"fee": 30000, "atCheckIn": true}, "expected": {"balanceDue": 30000, "amountToPay": 30000, "outstanding": 30000, "refundDue": 0, "status": "unpaid", "remind": false}}
+  ],
+  "processingHelp": [
+    {"name": "a $351 total gets $10.80, so the event receives $351 after 2.9% + 30c", "total": 35100, "expected": 1080},
+    {"name": "a $100 total gets $3.30", "total": 10000, "expected": 330},
+    {"name": "a $25 total gets $1.06", "total": 2500, "expected": 106},
+    {"name": "nothing to pay gets nothing", "total": 0, "expected": 0},
+    {"name": "a negative total gets nothing", "total": -500, "expected": 0}
   ]
 }

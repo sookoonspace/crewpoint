@@ -400,3 +400,37 @@ class MoneySettings {
   @override
   int get hashCode => _canonical.hashCode;
 }
+
+/// The largest donation one form or change takes, in cents: $100,000, as
+/// the server's `MAX_DONATION`.
+const maxDonation = 10000000;
+
+/// The event's donation box (Req 27): on, its heading and note in English
+/// and Gujarati, and suggested amounts in cents.
+@immutable
+class DonationBox {
+  const DonationBox({
+    this.on = false,
+    this.heading,
+    this.note,
+    this.suggested = const [],
+  });
+
+  static DonationBox tryParse(Object? raw) {
+    if (raw is! Map) return const DonationBox();
+    return DonationBox(
+      on: raw['on'] == true,
+      heading: LocalText.tryParse(raw['heading']),
+      note: LocalText.tryParse(raw['note']),
+      suggested: [
+        for (final a in (raw['suggested'] as List?) ?? const [])
+          if (a is num && a > 0) a.toInt(),
+      ],
+    );
+  }
+
+  final bool on;
+  final LocalText? heading;
+  final LocalText? note;
+  final List<int> suggested;
+}
