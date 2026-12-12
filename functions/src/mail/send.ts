@@ -3,10 +3,12 @@ import {logger} from "firebase-functions/v2";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import {defineSecret} from "firebase-functions/params";
 import {sendCategorizedPush} from "../notifications/sendPush";
-import {MAIL_SETTINGS, MailStatus, OUTBOX, normaliseEmail} from "./outbox";
+import {getStorage} from "firebase-admin/storage";
+import {EmailAttachmentRef, MAIL_SETTINGS, MailStatus, OUTBOX, normaliseEmail} from "./outbox";
 import {MailRenderError, renderEmail} from "./render";
 import {eventTitleIn} from "../events/eventText";
 import {
+  EmailAttachment,
   EmailTransport,
   RefusingTransport,
   ResendTransport,
@@ -45,7 +47,19 @@ export interface SendDeps {
   transport: EmailTransport;
   projectId: string;
   push?: PushFn;
+  /** Reads an attachment's bytes by Storage path; the default bucket by default. */
+  readFile?: (path: string) => Promise<Buffer>;
 }
+
+/** Reads a file from the project's default Storage bucket. */
+async function readStorageFile(path: string): Promise<Buffer> {
+  const [bytes] = await getStorage().bucket().file(path).download();
+  return bytes;
+}
+
+/** The content type of an attachment, by its name. */
+const contentTypeOf = (filename: string): string =>
+  filename.toLowerCase().endsWith(".pdf") ? "application/pdf" : "application/octet-stream";
 
 export interface MailSettings {
   deliveryEnabled: boolean;
@@ -139,6 +153,18 @@ export async function processOutboxMessage(
   const blocked = blockedReason(to, settings, deps.projectId);
   if (blocked) return finish("notSent", {reason: blocked, subject: rendered.subject});
 
+  let attachments: EmailAttachment[] = [];
+  try {
+    const refs = Array.isArray(message.attachments) ? message.attachments as EmailAttachmentRef[] : [];
+    const read = deps.readFile ?? readStorageFile;
+    attachments = await Promise.all(refs.map(async (a) => ({
+      filename: String(a.filename), content: await read(String(a.path)), contentType: contentTypeOf(String(a.filename)),
+    })));
+  } catch (err) {
+    return finish("failed", {reason: `Attachment missing: ${err instanceof Error ? err.message : String(err)}`,
+      subject: rendered.subject});
+  }
+
   try {
     const {providerId} = await deps.transport.send({
       from: settings.from as string,
@@ -147,6 +173,7 @@ export async function processOutboxMessage(
       text: rendered.text,
       html: rendered.html,
       messageId,
+      ...(attachments.length ? {attachments} : {}),
     });
     await finish("sent", {providerId, subject: rendered.subject, sentAt: FieldValue.serverTimestamp()});
   } catch (err) {

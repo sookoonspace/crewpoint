@@ -78,7 +78,7 @@ jobs:
       - name: Run backend acceptance tests
         working-directory: functions
         run: |
-          firebase emulators:exec --project demo-crewpoint --only firestore,auth \
+          firebase emulators:exec --project demo-crewpoint --only firestore,auth,storage \
             "npx jest --runInBand --config jest.acceptance.config.js --json --outputFile=$RUNNER_TEMP/jest.json" || true
 
       - name: Keep results

@@ -432,6 +432,7 @@ async function groupMoney(eventRef: Ref, event: Data, groupId: string, registrat
         id: d.id, kind: String(e.kind ?? ""), method: e.method ?? null, amount: n(e.amount),
         feePart: n(e.feePart), donationPart: n(e.donationPart), reference: e.reference ?? null,
         reason: e.reason ?? null, by: nameOf.get(String(e.by)) ?? "", at: millis(e.at),
+        receiptNumber: typeof e.receiptNumber === "string" ? e.receiptNumber : null,
         ...(typeof e.noFee === "boolean" ? {noFee: e.noFee} : {}),
         ...(e.newPrices === true ? {newPrices: true} : {}),
       };

@@ -21,7 +21,7 @@ covers all of it.
 
 | Step | Result | Date | Notes |
 | --- | --- | --- | --- |
-| Sheet generated from `main` | ✅ | Dec 9, 2026 | 1,165 items: 63 key words (Fee ફી replacing Charge), screen text including Fees and payments, the fee on the form, Finance's money tools, the Payments section, the age band change prompt and the Stripe connection, 14 emails, 56 event words; first made Dec 6 with 870 |
+| Sheet generated from `main` | ✅ | Dec 11, 2026 | 1,259 items: 63 key words (Fee ફી replacing Charge), screen text including Fees and payments, the fee on the form, Finance's money tools, the Payments section, donations, Download receipt, the age band change prompt and the Stripe connection, the emails (now with the receipt emails), 56 event words, and a new Part 5 with the words on receipt PDFs; first made Dec 6 with 870 |
 | Every line marked OK or corrected by the reviewer | Not yet | | |
 | Corrections made in the ARB, email templates, label defaults and templates | Not yet | | |
 | Corrected spellings added to `docs/i18n/gujarati_terms.json` (with the wrong spelling under `wrong`), `"reviewed": true` | Not yet | | |

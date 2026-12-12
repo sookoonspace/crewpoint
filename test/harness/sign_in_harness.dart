@@ -26,6 +26,7 @@ import 'fake_member_calls.dart';
 import 'memory_draft_store.dart';
 import 'fake_qr.dart';
 import 'fake_share_sheet.dart';
+import 'recording_file_exporter.dart';
 
 /// The real router over fake auth, calls and device storage, for the light
 /// sign-in (#241). [auth] backs both the auth state and the sign-in calls.
@@ -50,6 +51,9 @@ class SignInHarness {
   /// foreground after one.
   final payments = FakePaymentService();
   final lifecycle = FakeAppLifecycleSource();
+
+  /// Files saved or shared from the device, such as receipts (#332).
+  final files = RecordingFileExporter();
 
   /// "My events": events the signed-in person is a member of.
   final myEvents = <EventModel>[];
@@ -131,6 +135,7 @@ class SignInHarness {
           draftStoreProvider.overrideWithValue(drafts),
           shareSheetProvider.overrideWithValue(shares),
           paymentServiceProvider.overrideWithValue(payments),
+          fileExporterProvider.overrideWithValue(files),
           appLifecycleSourceProvider.overrideWithValue(lifecycle),
           dashboardEventsProvider.overrideWith((ref) => Stream.value(myEvents)),
           ...overrides,

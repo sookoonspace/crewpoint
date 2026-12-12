@@ -353,7 +353,10 @@ export async function ownMoney(eventRef: Ref, event: Data, registrationId: strin
       .filter((d) => ["payment", "refund", "refundReversed"].includes(String(d.data().kind)))
       .map((d) => {
         const e = d.data();
-        return {id: d.id, kind: String(e.kind), method: e.method ?? null, amount: num(e.amount), at: millis(e.at)};
+        return {
+          id: d.id, kind: String(e.kind), method: e.method ?? null, amount: num(e.amount), at: millis(e.at),
+          receiptNumber: typeof e.receiptNumber === "string" ? e.receiptNumber : null,
+        };
       }),
     reports: reports.filter((r) => r.status !== "confirmed"),
     ways: formMoneyOf(event, account.data()?.status === "ready"),

@@ -25,6 +25,8 @@ import {createHash} from "crypto";
 import {FieldValue, Firestore, getFirestore} from "firebase-admin/firestore";
 import {onDocumentUpdated} from "firebase-functions/v2/firestore";
 import {moneyDoc, storedFeeOf} from "./fees";
+import {moneyOf} from "./moneyOf";
+import {clock} from "../utils/clock";
 import {MoneyFigures, MoneyState, moneyState, PaymentStatus, tallyShare, TallyShare} from "./state";
 
 type Ref = FirebaseFirestore.DocumentReference;
@@ -128,6 +130,70 @@ export interface MoneyContext {
   group: Mirror | null;
   /** The group's people as they will be after this transaction. */
   people: Mirror[];
+  /**
+   * The event's receipt counter as read in this transaction (#332): the
+   * next sequence number and the organizer's prefix. Needed by any change
+   * that records a payment or refund; [writeMoney] moves `next` on.
+   */
+  receipts?: ReceiptCounter;
+}
+
+export interface ReceiptCounter {
+  next: number;
+  prefix: string;
+}
+
+/** Ledger kinds that get a numbered receipt (Req 37). */
+export const RECEIPTED: ReadonlySet<string> = new Set(["payment", "refund"]);
+
+/**
+ * A receipt number (Req 37; L22): the organizer's prefix, a hyphen and the
+ * sequence padded to four digits, `DGC-2027-0042`; without a prefix only
+ * the digits. The sequence never resets, so a number is never reused even
+ * when the prefix changes.
+ */
+export function receiptNumber(prefix: string, seq: number): string {
+  const digits = String(seq).padStart(4, "0");
+  if (!prefix) return digits;
+  return prefix.endsWith("-") ? `${prefix}${digits}` : `${prefix}-${digits}`;
+}
+
+/** The receipts collection: `events/{id}/receipts/{number}`, server only. */
+export const receiptsOf = (eventRef: Ref) => eventRef.collection("receipts");
+
+/** Where a receipt's PDF is kept in Storage. */
+export const receiptPdfPath = (eventId: string, number: string): string =>
+  `events/${eventId}/receipts/${number}.pdf`;
+
+/**
+ * What a receipt records when it is issued (#332): the payment or refund,
+ * and the fee, donation and figures just after it, so the receipt never
+ * changes when the money does later. Names and the organizer's details are
+ * added when the PDF is made (`receipts.ts`). `status` starts `queued`.
+ */
+function receiptRecord(ctx: MoneyContext, after: Data, state: MoneyState | null, e: LedgerEntry, entryId: string,
+  number: string, seq: number): Data {
+  const fee = storedFeeOf(after);
+  return {
+    number, seq, kind: e.kind, registrationId: ctx.regRef.id, groupId: ctx.group?.ref.id ?? null, entryId,
+    method: e.method, reference: e.reference, amount: e.amount, feePart: e.feePart, donationPart: e.donationPart,
+    by: e.by, issuedAt: clock.now(), at: FieldValue.serverTimestamp(),
+    fee: fee ? {
+      lines: fee.lines.map((l) => ({personId: l.personId, categoryId: l.categoryId, amount: l.amount})),
+      addOns: fee.addOns.map((a) => ({personId: a.personId, sessionId: a.sessionId, amount: a.amount})),
+      groupPrice: fee.groupPrice, capApplied: fee.capApplied,
+      adjustments: (Array.isArray(after.adjustments) ? after.adjustments : [])
+        .map((a: Data) => ({amount: num(a.amount), reason: String(a.reason ?? "")})),
+      total: fee.total,
+    } : null,
+    noFee: after.noFee === true,
+    donation: {
+      pledged: num(after.donation?.pledged), processingHelp: num(after.donation?.processingHelp),
+      received: num(after.donation?.received),
+    },
+    paid: num(after.paid), refunded: num(after.refunded),
+    balanceDue: state?.balanceDue ?? 0, status: "queued",
+  };
 }
 
 /**
@@ -144,12 +210,23 @@ export function writeMoney(tx: Tx, ctx: MoneyContext, change: Data = {}, entries
   const was = (ctx.money?.tallied ?? null) as TallyShare | null;
   const now = FieldValue.serverTimestamp();
 
+  const firstReceipt = ctx.receipts?.next;
   for (const e of entries) {
     const {extra, ...entry} = e;
+    const ref = ledgerRef(ctx.eventRef, e.idempotencyKey);
+    let number: string | null = null;
+    if (RECEIPTED.has(e.kind)) {
+      if (!ctx.receipts) throw new Error("writeMoney: a payment or refund needs the receipt counter");
+      number = receiptNumber(ctx.receipts.prefix, ctx.receipts.next);
+      tx.create(receiptsOf(ctx.eventRef).doc(number), receiptRecord(ctx, after, state, e, ref.id, number,
+        ctx.receipts.next));
+      ctx.receipts.next++;
+    }
     tx.create(ledgerRef(ctx.eventRef, e.idempotencyKey), {
-      ...entry, ...(extra ?? {}), registrationId: ctx.regRef.id, at: now,
+      ...entry, ...(extra ?? {}), registrationId: ctx.regRef.id, at: now, ...(number ? {receiptNumber: number} : {}),
     });
   }
+  const receiptsMoved = ctx.receipts !== undefined && ctx.receipts.next !== firstReceipt;
 
   const derived = {
     balanceDue: state?.balanceDue ?? null,
@@ -166,8 +243,9 @@ export function writeMoney(tx: Tx, ctx: MoneyContext, change: Data = {}, entries
   }
 
   const delta = tallyDelta(was, share);
-  if (Object.keys(delta).length > 0) {
+  if (Object.keys(delta).length > 0 || receiptsMoved) {
     const increments: Record<string, unknown> = {updatedAt: now};
+    if (receiptsMoved) increments.nextReceipt = ctx.receipts!.next;
     const statuses: Record<string, unknown> = {};
     for (const [k, d] of Object.entries(delta)) {
       if (k.startsWith("statuses.")) statuses[k.slice("statuses.".length)] = FieldValue.increment(d);
@@ -203,11 +281,14 @@ export async function readMoneyContext(tx: Tx, eventRef: Ref, registrationId: st
   if (!reg.exists) return null;
   const r = reg.data()!;
   const groupRef = typeof r.groupId === "string" && r.groupId ? eventRef.collection("groups").doc(r.groupId) : null;
-  const [money, group, people] = await Promise.all([
+  const [money, group, people, tally, event] = await Promise.all([
     tx.get(moneyDoc(regRef)),
     groupRef ? tx.get(groupRef) : Promise.resolve(null),
     groupRef ? tx.get(eventRef.collection("participants").where("groupId", "==", groupRef.id)) : Promise.resolve(null),
+    tx.get(moneyTallyRef(eventRef)),
+    tx.get(eventRef),
   ]);
+  const next = tally.data()?.nextReceipt;
   return {
     registration: r,
     people: people?.docs ?? [],
@@ -218,6 +299,10 @@ export async function readMoneyContext(tx: Tx, eventRef: Ref, registrationId: st
       money: money.exists ? money.data() : undefined,
       group: group?.exists ? mirrorOf(group) : null,
       people: (people?.docs ?? []).map(mirrorOf),
+      receipts: {
+        next: Number.isInteger(next) && next > 0 ? next : 1,
+        prefix: moneyOf(event.data() ?? {}).receipt.prefix,
+      },
     },
   };
 }

@@ -111,6 +111,7 @@ class MyPayment {
     required this.amount,
     this.method,
     this.at,
+    this.receiptNumber,
   });
 
   final String id;
@@ -122,6 +123,10 @@ class MyPayment {
   /// `cash`, `check`, `zelle` or `card`.
   final String? method;
   final DateTime? at;
+
+  /// Its numbered receipt (#332), downloadable through `getReceipt`; null
+  /// for one recorded before receipts.
+  final String? receiptNumber;
 }
 
 /// A family's own money (Req 45), from `getMyRegistration`'s `money`.
@@ -213,6 +218,7 @@ class MyMoney {
               amount: _int(p['amount']),
               method: p['method'] as String?,
               at: _time(p['at']),
+              receiptNumber: p['receiptNumber'] as String?,
             ),
       ],
       reports: [

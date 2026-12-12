@@ -132,6 +132,16 @@ These are the next stages to build, so their decisions come soonest. Each starts
     1. In the Stripe sandbox, open Developers › Webhooks (Event destinations) and the Snapshot destination for connected accounts.
     2. Add the events `checkout.session.completed` and `checkout.session.expired` beside `account.updated` and `account.application.deauthorized`, and save. The signing secret stays the same.
     3. Tell me, and I'll deploy card payments (#330) to dev once you approve.
+- [ ] **Check a Gujarati receipt on your phone** (You, 5 minutes, once receipts are on dev). Done:
+    1. Set your account to Gujarati (Profile › ગુજરાતી), then pay a test registration by card, or have Finance record a check for it.
+    2. On My registration, tap "રસીદ … ડાઉનલોડ કરો" under the payment, or open the receipt email.
+    3. Check the Gujarati reads right, the amounts match the English, and the English tax lines are there (if the event is marked 501(c)(3) in Fees and payments).
+- [ ] **Approve the receipt tax wording (Z-06)** (You, with the nonprofit's treasurer or lawyer, before registration opens). Done:
+
+    For a 501(c)(3) organizer, receipts print under the donation: "No goods or services were provided in exchange for this donation of $X. [Legal name] is a tax-exempt organization under section 501(c)(3) of the Internal Revenue Code, EIN [EIN]. Date received: [date]." Under the fee: "Registration fee: not tax-deductible." Gujarati receipts add the Gujarati beside it (Part 5 of the Gujarati review PDF). Tell me any change.
+- [ ] **Text message wording for sign-in codes** (You, before live). Done:
+
+    Firebase sends the code as "123456 is your verification code for [the website's address]" and its wording can't be changed. Choose: keep it (the live address will read crewpoint.sookoon.space; recommended), or send our own texts through a paid service such as Twilio to set the wording ourselves (a few days of work, about 1–5¢ per text, and US sender registration).
 - [ ] **The convention's nonprofit connects its Stripe account** (You, with the nonprofit's treasurer, by January 15, 2027). Done:
     1. Once 2B is on live, the event Owner opens Event settings › Fees and payments › Connect Stripe.
     2. The treasurer signs up with the nonprofit's legal name, EIN and bank account. Stripe verifies it, usually within a few days.
@@ -253,6 +263,7 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 11, 2026 | Receipts built (#332) | Claude | Every payment gets a numbered receipt PDF in the group's language, with the 501(c)(3) wording for a nonprofit, emailed with the PDF and downloadable from My registration and the group's money history; C-03 and C-07 pass, Z-06 waits for your approval of the wording |
 | Dec 11, 2026 | Donations built (#331) | You, Claude | You chose that help with processing fees is the card rate (2.9% + 30¢) on the total, offered only when the organizer switches it on; a Donation step before Review, "Fee · Donation · Total" on Review, and Change donation on My registration |
 | Dec 11, 2026 | Card payments tested on dev | You | Payment events added to the Stripe webhook; a sandbox card payment was recorded once and shown to the Owner |
 | Dec 10, 2026 | Card payments built (#330) | Claude | Pay by card from My registration, the result after registering and the confirmation email, in full or part; recorded once when Stripe confirms; C-17 and C-18 pass |

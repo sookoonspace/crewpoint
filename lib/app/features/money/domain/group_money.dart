@@ -100,6 +100,7 @@ class MoneyHistoryEntry {
     this.at,
     this.noFee,
     this.newPrices = false,
+    this.receiptNumber,
   });
 
   final String id;
@@ -120,6 +121,9 @@ class MoneyHistoryEntry {
 
   /// Whether this was "Apply new prices".
   final bool newPrices;
+
+  /// A payment's or refund's receipt number (#332), or null.
+  final String? receiptNumber;
 }
 
 @immutable
@@ -218,6 +222,7 @@ class GroupMoney {
               at: _time(e['at']),
               noFee: e['noFee'] as bool?,
               newPrices: e['newPrices'] == true,
+              receiptNumber: e['receiptNumber'] as String?,
             ),
       ],
       atNewPrices: (raw['atNewPrices'] as num?)?.toInt(),

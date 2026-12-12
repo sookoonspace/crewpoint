@@ -478,6 +478,13 @@ service cloud.firestore {
       match /checkouts/{sessionId} {
         allow read, write: if false;
       }
+      // Receipts (Spec #321 Req 37; TD 1; #332): numbered by the server in
+      // the transaction that records the payment or refund; money.read
+      // reads them, families get theirs through getReceipt.
+      match /receipts/{number} {
+        allow read: if request.auth != null && can(eventId, 'money.read');
+        allow write: if false;
+      }
       // Zelle and check reports (Spec #321 Req 20, 21; #328): families
       // create them only through reportPayment and see their own through
       // getMyRegistration; Finance reads them with money.read.

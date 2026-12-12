@@ -7,6 +7,7 @@
     "lib/app/core/i18n/app_strings.dart",
     "lib/l10n/app_en.arb",
     "functions/src/mail/templates/en.json",
+    "functions/src/money/receipt_words.json",
     "functions/src/shared/label_defaults.json",
     "assets/templates/*.json"
   ],
