@@ -1045,5 +1045,8 @@
   "moneyDonationSaved": "દાન અપડેટ થયું.",
   "moneyDonationOffline": "તમે ઑફલાઇન છો. દાન બદલવા માટે કનેક્શન જોઈએ.",
   "moneyDonationFailed": "દાન બદલી શકાયું નહીં. ફરી પ્રયાસ કરો.",
-  "moneyDonationOff": "આ કાર્યક્રમ હમણાં દાન લેતો નથી."
+  "moneyDonationOff": "આ કાર્યક્રમ હમણાં દાન લેતો નથી.",
+  "moneyReceiptDownload": "રસીદ {number} ડાઉનલોડ કરો",
+  "moneyReceiptOffline": "તમે ઑફલાઇન છો. રસીદ ડાઉનલોડ કરવા માટે કનેક્શન જોઈએ.",
+  "moneyReceiptFailed": "રસીદ મેળવી શકાઈ નહીં. ફરી પ્રયાસ કરો."
 }

@@ -294,6 +294,13 @@ describe.each(ROLES)('%s', (role) => {
     await assertFails(setDoc(doc(as(role), `${E}/moneyTally/current`), {paid: 0}));
   });
 
+  test(`receipts: ${holds(role, 'money.read') ? 'reads them' : 'cannot read them'}, and nobody writes them (#332)`, async () => {
+    await expectAccess(holds(role, 'money.read'), getDoc(doc(as(role), `${E}/receipts/DGC-0001`)));
+    await assertFails(setDoc(doc(as(role), `${E}/receipts/DGC-0002`), {registrationId: 'r1', amount: 1}));
+    await assertFails(updateDoc(doc(as(role), `${E}/receipts/DGC-0001`), {amount: 1}));
+    await assertFails(deleteDoc(doc(as(role), `${E}/receipts/DGC-0001`)));
+  });
+
   test(`Zelle and check reports: ${holds(role, 'money.read') ? 'reads them' : 'cannot read them'}, and nobody writes them (#328)`, async () => {
     const money = holds(role, 'money.read');
     await expectAccess(money, getDoc(doc(as(role), `${E}/paymentReports/p1`)));

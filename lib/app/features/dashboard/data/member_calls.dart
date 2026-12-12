@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:crewpoint_app/app/features/dashboard/domain/models/expense_access.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
@@ -450,6 +453,15 @@ abstract interface class MemberCalls {
     required String slug,
     required int amount,
     bool processingHelp = false,
+  });
+
+  /// A receipt's PDF (Spec #321 Req 37, #332): by [slug] for the group's
+  /// contact or a linked adult, or by [eventId] for them or money.read.
+  /// Refusals carry `details.reason`: `invalid`, `notFound`, `notAllowed`.
+  Future<({String filename, Uint8List pdf})> getReceipt({
+    String? slug,
+    String? eventId,
+    required String number,
   });
 
   /// Who would move to another age group if the event's age groups became
@@ -1195,6 +1207,23 @@ class FirebaseMemberCalls implements MemberCalls {
       'processingHelp': processingHelp,
     });
     return (result['amountToPay'] as num?)?.toInt() ?? 0;
+  }
+
+  @override
+  Future<({String filename, Uint8List pdf})> getReceipt({
+    String? slug,
+    String? eventId,
+    required String number,
+  }) async {
+    final result = await _call('getReceipt', {
+      'slug': ?slug,
+      'eventId': ?eventId,
+      'number': number,
+    });
+    return (
+      filename: result['filename'] as String? ?? '$number.pdf',
+      pdf: base64Decode(result['pdf'] as String),
+    );
   }
 
   @override

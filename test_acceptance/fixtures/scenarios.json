@@ -219,8 +219,8 @@
  {
   "id": "C-03",
   "title": "Zelle: family marks \"sent by Zelle\" → status **pending**; finance confirms → **paid** + receipt; totals before/after match §4.",
-  "status": "PARTIAL",
-  "gap": "Built in #328: the family reports Zelle on My registration, it stays Pending (shown apart, never paid, reminders paused), Finance confirms it as a ledger payment and the group is Paid, with the event's totals moving from pending to paid. The receipt arrives with #332.",
+  "status": "PASS",
+  "gap": "Built in #328 and #332: the family reports Zelle on My registration, it stays Pending (shown apart, never paid, reminders paused), Finance confirms it as a ledger payment and the group is Paid, with the event's totals moving from pending to paid, and the payment gets its numbered receipt, emailed with a PDF.",
   "tested": true
  },
  {
@@ -247,9 +247,9 @@
  {
   "id": "C-07",
   "title": "Receipts name the organization and the payment method.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #332: every payment gets a receipt numbered within the event with the organizer's prefix (DGC-2027-0042), naming the organization's legal name, address and EIN and the method with its reference (\"Check #1043\", \"Zelle from …\", Card), as a PDF in the group's language, emailed and downloadable from My registration.",
+  "tested": true
  },
  {
   "id": "C-08",
@@ -1115,9 +1115,9 @@
  {
   "id": "Z-06",
   "title": "Tax and legal wording on receipts is approved, and records are kept for the required period `[OWNER INPUT]`.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (receipts), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PARTIAL",
+  "gap": "Built in #332: fee and donation are separate lines; for a 501(c)(3) organizer the donation line carries the legal name, EIN, date and the no-goods-or-services statement and the fee line says it is not tax-deductible, kept in English beside the Gujarati. Still open: the owner's (and the lawyer's) approval of the wording, and keeping records for 7 years after an account is deleted (#338).",
+  "tested": true
  },
  {
   "id": "Z-07",

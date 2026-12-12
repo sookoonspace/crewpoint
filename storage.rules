@@ -17,18 +17,41 @@ service firebase.storage {
         && request.resource.size < 10 * 1024 * 1024;  // Max 10MB
     }
 
-    // Event receipts — only event members can read/write; ≤5MB image only
+    // Expense receipt photos — only event members can read/write; ≤5MB
+    // image only. Payment receipt PDFs share the folder (below), so this
+    // rule never covers a .pdf.
     match /events/{eventId}/receipts/{filename} {
       allow read: if request.auth != null
+        && !filename.matches('.*[.]pdf')
         && request.auth.uid in firestore.get(
           /databases/(default)/documents/events/$(eventId)
         ).data.memberIds;
       allow write: if request.auth != null
+        && !filename.matches('.*[.]pdf')
         && request.auth.uid in firestore.get(
           /databases/(default)/documents/events/$(eventId)
         ).data.memberIds
         && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|heic|webp)');
+    }
+
+    // Payment and refund receipt PDFs (Spec #321 Req 37; TD 1; #332),
+    // `{number}.pdf`, written only by the server with the group's ID in the
+    // file's metadata: the group's contact and linked adults (its
+    // `adultUids`) and money.read read them; nobody writes them.
+    match /events/{eventId}/receipts/{number} {
+      allow read: if request.auth != null
+        && number.matches('[A-Z0-9-]+[.]pdf')
+        && (
+          ('groupId' in resource.metadata
+            && request.auth.uid in firestore.get(
+              /databases/(default)/documents/events/$(eventId)/groups/$(resource.metadata.groupId)
+            ).data.get('adultUids', []))
+          || 'money.read' in firestore.get(
+            /databases/(default)/documents/events/$(eventId)/members/$(request.auth.uid)
+          ).data.permissions
+        );
+      allow write: if false;
     }
 
     // Roster imports (Req 44a): a CSV of at most 5 MB, read and written only

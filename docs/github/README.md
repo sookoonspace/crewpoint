@@ -135,10 +135,11 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (231)
+## Pull requests (232)
 
 | # | Title | State |
 | --- | --- | --- |
+| 358 | [feat(money): let families add a donation and help with processing fees](pulls/0358-feat-money-let-families-add-a-donation-and-help-with-process.md) | open |
 | 357 | [feat(money): let families pay by card through Stripe Checkout](pulls/0357-feat-money-let-families-pay-by-card-through-stripe-checkout.md) | merged |
 | 356 | [feat(money): ask the Owner the country of the event's Stripe account](pulls/0356-feat-money-ask-the-owner-the-country-of-the-event-s-stripe-a.md) | merged |
 | 355 | [feat(money): make event Stripe accounts with Accounts v2](pulls/0355-feat-money-make-event-stripe-accounts-with-accounts-v2.md) | merged |

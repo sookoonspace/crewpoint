@@ -166,7 +166,7 @@ describe('C — Fees & payments', () => {
   const decide = (fn: unknown, data: object) =>
     ftest.wrap(fn)({auth: {uid: 'treasurer'}, data: {eventId: E, ...data}});
 
-  test('C-03 F4 sends Zelle: Pending until the treasurer confirms it, then Paid; totals before and after match', async () => {
+  test('C-03 F4 sends Zelle: Pending until the treasurer confirms it, then Paid with a receipt; totals before and after match', async () => {
     const f4 = await registerId('f4', [aged('Savita', 74)]);
     const before = await tally();
     expect(before).toEqual(expect.objectContaining({billed: 15000, outstanding: 15000}));
@@ -180,6 +180,11 @@ describe('C — Fees & payments', () => {
     expect(await tally()).toEqual(expect.objectContaining({billed: 15000, paid: 15000, pending: 0, outstanding: 0}));
     const [entry] = (await db().collection(`events/${E}/ledger`).get()).docs.map((d) => d.data());
     expect(entry).toEqual(expect.objectContaining({kind: 'payment', method: 'zelle', amount: 15000, reportId}));
+    // The confirmed payment gets its numbered receipt (#332), naming the sender.
+    const receipts = (await db().collection(`events/${E}/receipts`).get()).docs.map((d) => d.data());
+    expect(receipts).toEqual([expect.objectContaining({number: '0001', method: 'zelle', reference: 'Savita Shah',
+      amount: 15000, registrationId: f4})]);
+    expect(entry.receiptNumber).toBe('0001');
   });
 
   test('C-14 F11\'s Zelle never arrives: the treasurer rejects the report, the family is emailed and is unpaid again', async () => {
@@ -289,5 +294,70 @@ describe('C — Fees & payments', () => {
     expect(entries).toEqual([expect.objectContaining({kind: 'payment', method: 'card', amount: 45000})]);
     expect(await moneyOf(id)).toEqual(expect.objectContaining({paid: 45000, status: 'paid'}));
     expect((await tally()).paid).toBe(45000);
+  });
+});
+
+describe('Receipts (#332)', () => {
+  const {issueReceipt, useReceiptRendererForTests} = require('../src/money/receipts');
+  const {receiptHtml} = require('../src/money/receiptHtml');
+  const pages: string[] = [];
+  beforeEach(async () => {
+    pages.length = 0;
+    useReceiptRendererForTests({render: async (html: string) => {
+      pages.push(html);
+      return Buffer.from(html, 'utf8');
+    }});
+    await db().doc(`events/${E}`).update({'settings.money.receipt': {
+      legalName: 'Derod Gaam Samaj Inc.', address: '1 Main St, Dallas TX', ein: '12-3456789', charity501c3: true,
+      prefix: 'DGC-2027',
+    }});
+  });
+  afterAll(() => useReceiptRendererForTests(null));
+
+  test('C-07 receipts name the organization and the payment method: check #1043 and a card payment each get the next number', async () => {
+    const fake = await cardReady();
+    const f4 = await registerId('f4', [aged('Neha', 40)]);
+    await treasurer(recordPayment, {registrationId: f4, amount: 15000, method: 'check', reference: '1043'});
+    await registerId('f5', [aged('Rohan', 18), aged('Meena', 44), aged('Sunil', 47)]);
+    await payByCard('f5');
+    fake.pay('cs_test_1');
+    await stripeSends(fake, 'checkout.session.completed', 'cs_test_1', 'evt_c07');
+
+    const numbers = (await db().collection(`events/${E}/receipts`).orderBy('seq').get()).docs.map((d) => d.id);
+    expect(numbers).toEqual(['DGC-2027-0001', 'DGC-2027-0002']);
+    for (const n of numbers) await issueReceipt(E, n);
+    const [check, card] = pages;
+    for (const page of pages) {
+      expect(page).toContain('Derod Gaam Samaj Inc.');
+      expect(page).toContain('EIN 12-3456789');
+    }
+    expect(check).toContain('Check #1043');
+    expect(check).toContain('DGC-2027-0001');
+    expect(card).toContain('Card');
+    expect(card).toContain('DGC-2027-0002');
+    const mail = await db().collection('mailOutbox').where('template', '==', 'paymentReceipt').get();
+    expect(mail.docs.map((d) => d.data().attachments[0].filename).sort())
+      .toEqual(['DGC-2027-0001.pdf', 'DGC-2027-0002.pdf']);
+  });
+
+  test('Z-06 the 501(c)(3) wording: fee and donation apart, the no-goods-or-services statement with legal name, EIN and date, kept in English on a Gujarati receipt', () => {
+    const view = {
+      language: 'gu', kind: 'payment', number: 'DGC-2027-0007', issuedAt: Date.UTC(2027, 1, 10, 18),
+      timeZone: 'America/Chicago', currency: 'USD', eventTitle: 'દેરોદ ગામ સંમેલન 2027', words: {fee: 'ફી', group: 'પરિવાર'},
+      organization: {legalName: 'Derod Gaam Samaj Inc.', address: '', ein: '12-3456789', charity501c3: true},
+      groupName: 'Patel', contactName: 'Asha Patel', method: 'zelle', reference: 'Asha Patel',
+      amount: 25100, feePart: 15000, donationPart: 10100, fee: null, noFee: false, paid: 15000, refunded: 0,
+      balanceDue: 0, donationReceived: 10100, refundPolicy: null,
+    };
+    const page = receiptHtml(view);
+    expect(page).toContain('Registration fee: not tax-deductible.');
+    expect(page).toContain('No goods or services were provided in exchange for this donation of $101.00. ' +
+      'Derod Gaam Samaj Inc. is a tax-exempt organization under section 501(c)(3) of the Internal Revenue Code, ' +
+      'EIN 12-3456789. Date received: February 10, 2027.');
+    expect(page).toContain('નોંધણી ફી: કરમાં બાદ મળવાપાત્ર નથી.');
+    expect(page).toContain('$150.00');
+    expect(page).toContain('$101.00');
+    const english = receiptHtml({...view, language: 'en'});
+    expect(english).not.toContain('નોંધણી');
   });
 });

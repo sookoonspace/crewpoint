@@ -17,6 +17,7 @@ import 'package:crewpoint_app/app/features/money/domain/group_money.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_format.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart'
     show parseAmount;
+import 'package:crewpoint_app/app/features/money/presentation/widgets/receipt_download.dart';
 import 'package:crewpoint_app/app/features/money/presentation/widgets/payment_status.dart';
 import 'package:crewpoint_app/app/features/money/presentation/widgets/report_review.dart';
 import 'package:crewpoint_app/app/features/schedule/domain/models/session.dart';
@@ -390,7 +391,7 @@ class _MoneySectionState extends ConsumerState<MoneySection> {
             key: const Key('$_k.history'),
             child: CpRowGroup(
               children: [
-                for (final e in m.history)
+                for (final e in m.history) ...[
                   CpListRow(
                     key: Key('$_k.entry.${e.id}'),
                     leading: Icon(
@@ -413,6 +414,15 @@ class _MoneySectionState extends ConsumerState<MoneySection> {
                     ].join(' · '),
                     trailing: amountText(e.amount),
                   ),
+                  // Its numbered receipt (#332), which money.read may read.
+                  if (e.receiptNumber case final number?)
+                    ReceiptDownload(
+                      key: Key('$_k.receiptRow.$number'),
+                      keyPrefix: '$_k.receipt',
+                      number: number,
+                      eventId: event.id,
+                    ),
+                ],
               ],
             ),
           ),

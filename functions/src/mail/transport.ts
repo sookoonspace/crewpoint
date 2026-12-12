@@ -12,6 +12,14 @@ export interface OutgoingEmail {
   html: string;
   /** Sent as the provider's idempotency key, so a retry never sends twice. */
   messageId: string;
+  /** Files attached (#332), read from Storage by the send function. */
+  attachments?: EmailAttachment[];
+}
+
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType: string;
 }
 
 export interface EmailTransport {
@@ -42,6 +50,11 @@ export class ResendTransport implements EmailTransport {
         subject: email.subject,
         text: email.text,
         html: email.html,
+        ...(email.attachments?.length ? {
+          attachments: email.attachments.map((a) => ({
+            filename: a.filename, content: a.content.toString("base64"), content_type: a.contentType,
+          })),
+        } : {}),
       }),
     });
     const body = await response.json().catch(() => ({})) as {id?: string; message?: string};

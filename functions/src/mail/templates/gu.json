@@ -76,5 +76,17 @@
     "subject": "{{eventTitle}} માટે કાર્ડથી ચુકવણી બંધ થઈ છે",
     "text": "નમસ્તે,\n\nStripe જણાવે છે કે {{eventTitle}} જે ખાતાથી કાર્ડ ચુકવણી લે છે તે હવે તૈયાર નથી, તેથી હાલ {{word.group.other.lower}} કાર્ડથી ચૂકવી શકતા નથી. \"પુષ્ટિ માટે ચુકવણી જરૂરી\" બંધ કરવામાં આવ્યું છે, તેથી નવી નોંધણીઓ કાર્ડ ચુકવણીની રાહમાં રોકાતી નથી.\n\nમાલિક ખાતું તપાસી શકે છે અને Stripe જે માંગે તે અહીં પૂરું કરી શકે છે:\n\n{{link}}\n\nCrewPoint",
     "push": "{{eventTitle}} માટે કાર્ડથી ચુકવણી બંધ થઈ છે. Stripe ખાતું તપાસો."
+  },
+  "paymentReceipt": {
+    "subject": "{{eventTitle}} માટે તમારી રસીદ {{number}}",
+    "text": "નમસ્તે,\n\n{{eventTitle}} માટે તમારી ચુકવણી બદલ આભાર. તમારી રસીદ {{number}} PDF તરીકે સાથે જોડેલી છે.\n\nતમે તેને ફરીથી તમારી {{word.registration.one.lower}}માંથી ડાઉનલોડ કરી શકો છો:\n\n{{link}}\n\nCrewPoint",
+    "push": "{{eventTitle}} માટે તમારી રસીદ {{number}} તૈયાર છે.",
+    "button": "મારી {{word.registration.one.lower}} જુઓ"
+  },
+  "refundReceipt": {
+    "subject": "{{eventTitle}} માટે તમારી રિફંડ રસીદ {{number}}",
+    "text": "નમસ્તે,\n\n{{eventTitle}} માટે રિફંડ કરવામાં આવ્યું છે. તમારી રિફંડ રસીદ {{number}} PDF તરીકે સાથે જોડેલી છે.\n\nતમે તેને ફરીથી તમારી {{word.registration.one.lower}}માંથી ડાઉનલોડ કરી શકો છો:\n\n{{link}}\n\nCrewPoint",
+    "push": "{{eventTitle}} માટે તમારી રિફંડ રસીદ {{number}} તૈયાર છે.",
+    "button": "મારી {{word.registration.one.lower}} જુઓ"
   }
 }

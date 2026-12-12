@@ -29,6 +29,16 @@ export interface QueuedEmail {
   push?: boolean;
   /** Where a tapped push opens in the app. */
   deepLink?: string | null;
+  /**
+   * Files sent with it, named by their Storage path (Spec #321 TD 8; #332):
+   * the send function reads them when sending, so no bytes are kept here.
+   */
+  attachments?: EmailAttachmentRef[];
+}
+
+export interface EmailAttachmentRef {
+  path: string;
+  filename: string;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -45,10 +55,19 @@ export function normaliseEmail(value: unknown): string | null {
  * that is not an email, so a caller's bug never queues an unsendable message.
  */
 export async function enqueueEmail(db: Firestore, message: QueuedEmail): Promise<string> {
+  const ref = db.collection(OUTBOX).doc();
+  await ref.set(queuedEmailData(message));
+  return ref.id;
+}
+
+/**
+ * An outbox document for [message], for a caller writing it in its own
+ * transaction. Throws for an address that is not an email.
+ */
+export function queuedEmailData(message: QueuedEmail): FirebaseFirestore.DocumentData {
   const to = normaliseEmail(message.to);
   if (!to) throw new Error("enqueueEmail needs a valid recipient address");
-  const ref = db.collection(OUTBOX).doc();
-  await ref.set({
+  return {
     to,
     uid: message.uid ?? null,
     language: message.language ?? null,
@@ -57,9 +76,9 @@ export async function enqueueEmail(db: Firestore, message: QueuedEmail): Promise
     eventId: message.eventId ?? null,
     push: message.push === true,
     deepLink: message.deepLink ?? null,
+    ...(message.attachments?.length ? {attachments: message.attachments} : {}),
     status: "queued" satisfies MailStatus,
     attempts: 0,
     createdAt: FieldValue.serverTimestamp(),
-  });
-  return ref.id;
+  };
 }

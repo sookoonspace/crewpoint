@@ -51,4 +51,7 @@ class PaymentsRobot {
     if (help) await tap(const Key('$k.donation.sheet.processingHelp'));
     await tap(const Key('$k.donation.sheet.save'));
   }
+
+  /// Download receipt [number] (#332) under its payment.
+  Future<void> downloadReceipt(String number) => tap(Key('$k.receipt.$number'));
 }

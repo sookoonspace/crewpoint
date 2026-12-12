@@ -1,8 +1,8 @@
 # Derod Gaam Convention 2027: Test Report (v4)
 
-**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Dec 9, 2026, at the end of Stage 1, on `main` at `417c552` · **First run:** Nov 3, 2026
+**Test spec:** [`CREWPOINT_CONVENTION_TEST_v4.md`](CREWPOINT_CONVENTION_TEST_v4.md) · **Run:** Dec 9, 2026, at the end of Stage 1, on `main` at `1561ae9` · **First run:** Nov 3, 2026
 
-**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 58 pass, 20 are partial, 0 fails, 52 are not built, 72 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
+**Result: Stage 1, the platform foundation, is complete, but CrewPoint cannot run this event yet.** Registration and payments arrive in Stage 2, email and Gujarati in Stage 3, and event-day check-in in Stage 5. Of 206 scenarios, 60 pass, 20 are partial, 0 fails, 52 are not built, 70 are platform requirements for later stages, and 3 need a person or outside access. On Nov 3, 2 passed.
 
 **What Stage 1 changed for this event:**
 
@@ -21,7 +21,7 @@
 
 **How far to trust this:**
 
-- 133 acceptance tests ran against the real app and backend code: 123 passed and 10 failed. A failure is a planned gap for a later stage unless the scenario is on the finished list, which CI protects.
+- 135 acceptance tests ran against the real app and backend code: 125 passed and 10 failed. A failure is a planned gap for a later stage unless the scenario is on the finished list, which CI protects.
 - The tests run on emulators with mocked push, and no message was sent. Live checks were made on dev, with throwaway data: the Stage 1 rollout, Google and Apple sign-in and linking (L-01, L-02), crash reporting on iOS, Android and web (O-02), both alert emails reaching both inboxes (O-01, O-02), and a restore (O-03).
 - Timings come from a Mac and local emulators ([load baselines](load-baselines.md)). Expect phones to be slower, and real delivery times are unmeasured.
 - NOT BUILT comes from reading and searching the code. Those scenarios are registered as skipped tests, with the reason.
@@ -53,7 +53,7 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | A: Event setup | 4 | · | · | 2 | · | · | · | 6 |
 | L: Login | 7 | · | · | · | · | · | · | 7 |
 | B: Registration | 11 | 4 | · | 1 | · | · | · | 16 |
-| C: Fees and payments | 8 | 1 | · | · | 11 | · | · | 20 |
+| C: Fees and payments | 10 | · | · | · | 10 | · | · | 20 |
 | D: Sponsorships | · | · | · | · | 16 | · | · | 16 |
 | BG: Budget and sponsorship list | · | · | · | · | 7 | · | 1 | 8 |
 | H: Committee | 5 | · | · | 2 | · | · | · | 7 |
@@ -67,11 +67,11 @@ PLATFORM marks what the first run expected a bought tool to do. CrewPoint now bu
 | X: Roster import | 5 | · | · | 1 | 1 | · | · | 7 |
 | S: Scale | 4 | 2 | · | 2 | · | · | · | 8 |
 | R: Safety | · | · | · | 6 | · | · | · | 6 |
-| Z: Privacy | 4 | · | · | 2 | 1 | · | · | 7 |
+| Z: Privacy | 4 | 1 | · | 2 | · | · | · | 7 |
 | O: Operations | 3 | · | · | 3 | · | 2 | · | 8 |
 | U: Accessibility | · | 4 | · | · | · | 1 | · | 5 |
 | N: Notifications | 3 | 7 | · | 8 | 14 | · | · | 32 |
-| **Total** | **58** | **20** | **0** | **52** | **72** | **3** | **1** | **206** |
+| **Total** | **60** | **20** | **0** | **52** | **70** | **3** | **1** | **206** |
 
 ### 2.1 Cost (S-08)
 
@@ -112,11 +112,11 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | B-16 | Cancelled F8 is excluded from every count, list, drawing and reminder. | PARTIAL | `B-16` tests (1 pass) | Built in #242 and #249: a cancelled registration is kept with its reason and left out of Counts, sessions, the waitlist, the waiver and closing reminders and the roster export; the Registration summary shows it as cancelled, and People lists it only tagged Cancelled for the committee, with a filter for it. Drawings are a later stage. | Stage 2 | P0 |
 | C-01 | $150-per-adult rule for every family matches §4 (F4 and F11 $150, F5 $450, Neel/Rohan… | PASS | `C-01` tests (1 pass) | Built in #326: the server prices every group by the pure pricing rules (category prices by age on the event's first day, children free) and stores the fee on the registration; F3 $600 with Neel (17 on the first day) a kid, F4 $150, F5 $450 with Rohan (18) an adult, F11 $150. | · | P0 |
 | C-02 | Card payment in app (sandbox) → paid + receipt. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
-| C-03 | Zelle: family marks "sent by Zelle" → status **pending**; finance confirms → **paid**… | PARTIAL | `C-03` tests (1 pass) | Built in #328: the family reports Zelle on My registration, it stays Pending (shown apart, never paid, reminders paused), Finance confirms it as a ledger payment and the group is Paid, with the event's totals moving from pending to paid. The receipt arrives with #332. | Stage 2 | P0 |
+| C-03 | Zelle: family marks "sent by Zelle" → status **pending**; finance confirms → **paid**… | PASS | `C-03` tests (1 pass) | Built in #328 and #332: the family reports Zelle on My registration, it stays Pending (shown apart, never paid, reminders paused), Finance confirms it as a ledger payment and the group is Paid, with the event's totals moving from pending to paid, and the payment gets its numbered receipt, emailed with a PDF. | · | P0 |
 | C-04 | Check (#1043) and cash recorded by finance with method and reference. | PASS | `C-04` tests (1 pass) | Built in #327: Finance's recordPayment records cash and checks (a check's number required) with method and reference in the append-only ledger, splits fee first, and updates the group's balance and payment status; F5's check #1043 and cash. | · | P0 |
 | C-05 | Pay at check-in: F6 shows "$300 due at check-in"; a volunteer at the desk records… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P2 |
 | C-06 | F8 cancels after paying → $300 refund (sandbox) or credit; removed from all counts and… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
-| C-07 | Receipts name the organization and the payment method. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
+| C-07 | Receipts name the organization and the payment method. | PASS | `C-07` tests (1 pass) | Built in #332: every payment gets a receipt numbered within the event with the organizer's prefix (DGC-2027-0042), naming the organization's legal name, address and EIN and the method with its reference ("Check #1043", "Zelle from …", Card), as a PDF in the group's language, emailed and downloadable from My registration. | · | P0 |
 | C-08 | Admin changes the fee per adult or the kid age cutoff → totals recalculate. Families… | PASS | `C-08` tests (2 pass) | Built in #327 and #351: a changed price leaves stored fees and paid families alone until Finance applies new prices to chosen groups; a changed age cutoff shows who would move, and the owner keeps them, moves them with their fees kept, or (with money.refund) moves them with fees following. | · | P1 |
 | C-09 | F1 adds a third adult after paying → owes **+$150**, and the unpaid reminder restarts… | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
 | C-10 | F5 removes Rohan after paying $450 → **$150** refund due, handled by finance. | PLATFORM | · | Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P1 |
@@ -240,7 +240,7 @@ Measured on emulators rather than modelled: a count run reads about 1.3 document
 | Z-03 | Liability waiver accepted at registration and recorded `[OWNER INPUT]` for the text.… | PASS | `Z-03` tests (1 pass) | Built in #246 with placeholder text: a required waiver blocks Submit until accepted, and each acceptance is recorded. The convention's waiver text is the owner's to paste into Registration settings. | · | P0 |
 | Z-04 | UK and Canadian attendees: consent, access and deletion requests work, and the privacy… | PASS | `Z-04` tests (7 pass) | The privacy policy covers Canadian and UK rights, regulators and cross-border storage (#74). Deleting an account removes the person from shared records and personal subcollections, and turns a linked attendee record into an unnamed entry that still counts (#56, #78). Tests: `Z-04`. A lawyer must still approve the policy before prod (Req 39). | · | P0 |
 | Z-05 | Email has a working unsubscribe for non-essential messages; SMS (if used) is… | NOT BUILT | · | No email or SMS, so no unsubscribe. | Stage 3 | P0 |
-| Z-06 | Tax and legal wording on receipts is approved, and records are kept for the required… | PLATFORM | · | Platform requirement for Stage 2 (receipts), now built into CrewPoint rather than a bought tool (L6). | Stage 2 | P0 |
+| Z-06 | Tax and legal wording on receipts is approved, and records are kept for the required… | PARTIAL | `Z-06` tests (1 pass) | Built in #332: fee and donation are separate lines; for a 501(c)(3) organizer the donation line carries the legal name, EIN, date and the no-goods-or-services statement and the fee line says it is not tax-deductible, kept in English beside the Gujarati. Still open: the owner's (and the lawyer's) approval of the wording, and keeping records for 7 years after an account is deleted (#338). | Stage 2 | P0 |
 | Z-07 | Data retention after the event: what is deleted, what passes to the next host (K-03),… | NOT BUILT | · | No consent record or retention rule for event data. | Stage 6 | P3 |
 | O-01 | Billing alerts, budget caps and a named owner. A lapsed billing account must not be… | PASS | Manual, recorded | Manual, in #93: an hourly GitHub Actions job (.github/workflows/billing-check.yml) checks from outside Google Cloud, as the read-only billing-check service account signed in without a key, that billing is on for dev, stg and prod, and emails derodian@gmail.com and admin@sookoon.space when not. On Nov 16, 2026 a forced test failure reached both inboxes. A $5 and a $15 monthly budget cover the billing account, and uptime alerts exist on dev and prod. See docs/ops/backups-and-alerts.md. | · | P0 |
 | O-02 | Crash reporting and backend error alerts reach a person during event hours. | PASS | `O-02` tests (2 pass) | Crash reporting in #92: Sentry on iOS, Android and web behind ICrashReporter, with reports scrubbed of any user identity (`O-02` tests), confirmed live on dev. Backend error alerts in #93: dev and prod each email derodian@gmail.com and admin@sookoon.space when a function logs an error, skipping browser hits on callables; on Nov 16, 2026 a test error on dev reached both inboxes. Crash reporting on stg and prod waits for their DSN. | · | P1 |

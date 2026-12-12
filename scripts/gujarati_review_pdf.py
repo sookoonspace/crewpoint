@@ -3,7 +3,8 @@
 speaker to review every Gujarati spelling and string (Spec #233 Req 59b).
 
 Reads docs/i18n/gujarati_terms.json, lib/l10n/app_en.arb / app_gu.arb,
-functions/src/mail/templates/en.json / gu.json, the event words in
+functions/src/mail/templates/en.json / gu.json, the receipt words in
+functions/src/money/receipt_words.json, the event words in
 functions/src/shared/label_defaults.json and the templates' own Gujarati in
 assets/templates/, so rerun it after any change:
 
@@ -184,11 +185,33 @@ def words_section(start: int) -> tuple[str, int]:
     return "\n".join(out), n
 
 
+def receipts_section(start: int) -> tuple[str, int]:
+    """The words on receipt PDFs (#332), English beside Gujarati."""
+    words = load("functions/src/money/receipt_words.json")
+    out, n = [
+        "<table><thead><tr><th class='n'>#</th><th>English</th>"
+        "<th>Gujarati</th><th class='box'>OK</th>"
+        "<th class='fix'>Correction / note</th></tr></thead><tbody>"
+    ], start
+    for key, english in words["en"].items():
+        gujarati = words["gu"].get(key, "")
+        if not gujarati or gujarati == english:
+            continue
+        n += 1
+        out.append(
+            f"<tr><td class='n'>{n}</td><td>{esc(english)}</td>"
+            f"<td class='gu'>{esc(gujarati)}</td>{review_cells()}</tr>"
+        )
+    out.append("</tbody></table>")
+    return "\n".join(out), n
+
+
 def page() -> str:
     terms, n = terms_section()
     strings, n2 = strings_section(n)
     emails, n3 = emails_section(n2)
     words, n4 = words_section(n3)
+    receipts, n5 = receipts_section(n4)
     placeholders = "".join(
         f"<li><code>{esc(k)}</code>: {esc(v)}</li>" for k, v in PLACEHOLDERS.items()
     )
@@ -226,7 +249,7 @@ td.wrong {{ color: #8a1c1c; font-size: 11pt; }}
 code {{ font-size: 9pt; background: #e6e6ec; padding: 0 2pt; border-radius: 2pt; }}
 </style></head><body>
 <h1>CrewPoint: Gujarati review</h1>
-<div class="meta">{n4} items · generated {today} from the app's own files</div>
+<div class="meta">{n5} items · generated {today} from the app's own files</div>
 <div class="intro">
 <p><b>Thank you for reviewing.</b> CrewPoint is an event app. Everything below
 appears in Gujarati on its screens and in its emails. Please check each line
@@ -260,6 +283,12 @@ correctly once filled in:</p>
 them; these are the defaults, and the words each kind of event starts
 with.</p>
 {words}
+
+<h2>Part 5: Receipts ({n5 - n4})</h2>
+<p>The words on payment and refund receipts (PDF). The tax wording for
+501(c)(3) organizations is always printed in English too, beside the
+Gujarati.</p>
+{receipts}
 
 <table class="sign"><tr><td>Reviewed by</td><td class="line"></td>
 <td>Date</td><td class="line"></td></tr></table>

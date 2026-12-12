@@ -20,6 +20,7 @@ import 'package:crewpoint_app/app/features/money/domain/money_state.dart';
 import 'package:crewpoint_app/app/features/money/presentation/widgets/donation_sheet.dart';
 import 'package:crewpoint_app/app/features/money/presentation/widgets/pay_card.dart';
 import 'package:crewpoint_app/app/features/money/presentation/widgets/payment_status.dart';
+import 'package:crewpoint_app/app/features/money/presentation/widgets/receipt_download.dart';
 
 const _k = 'registration.mine.payments';
 
@@ -81,7 +82,7 @@ class _EntryState extends StatelessWidget {
 /// its status, I paid by Zelle and I'm mailing a check with the details to
 /// copy (no bank link, GAP-WED-15), and the refund policy in one line.
 /// Pay by card (#330, [PayCard]) under the balance; Download receipt
-/// arrives with #332. Calls [onChanged] after a report or once a payment
+/// is under each payment (#332). Calls [onChanged] after a report or once a payment
 /// page opens, so the page loads again.
 class PaymentsSection extends StatelessWidget {
   const PaymentsSection({
@@ -157,7 +158,7 @@ class PaymentsSection extends StatelessWidget {
     }
 
     final entries = <Widget>[
-      for (final p in m.payments)
+      for (final p in m.payments) ...[
         CpListRow(
           key: Key('$_k.payment.${p.id}'),
           title: p.refund ? s.entryRefund : s.method(p.method),
@@ -180,6 +181,15 @@ class PaymentsSection extends StatelessWidget {
             ],
           ),
         ),
+        // Its numbered receipt (Req 37, 45; #332).
+        if (p.receiptNumber case final number?)
+          ReceiptDownload(
+            key: Key('$_k.receiptRow.$number'),
+            keyPrefix: '$_k.receipt',
+            number: number,
+            slug: slug,
+          ),
+      ],
       for (final r in m.reports)
         CpListRow(
           key: Key('$_k.report.${r.id}'),

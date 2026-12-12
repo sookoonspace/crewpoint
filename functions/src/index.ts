@@ -85,4 +85,5 @@ export {startStripeOnboarding, disconnectStripe} from "./money/stripeAccount";
 export {stripeWebhook} from "./money/stripeWebhook";
 export {startCheckout} from "./money/checkout";
 export {setDonation} from "./money/donation";
+export {getReceipt, onReceiptIssued} from "./money/receipts";
 export {onMoneyRegistrationStatus} from "./money/record";

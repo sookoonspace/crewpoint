@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:crewpoint_app/app/features/dashboard/data/member_calls.dart';
@@ -1504,6 +1507,36 @@ class FakeMemberCalls implements MemberCalls {
     final key = slug.toLowerCase();
     if (viewAfterDonation[key] case final view?) myRegistrations[key] = view;
     return myRegistrations[key]?.money?.amountToPay ?? 0;
+  }
+
+  /// Receipts asked for (#332), newest last: `slug-or-eventId:number`.
+  final receiptsAsked = <String>[];
+
+  /// A `details.reason` the next [getReceipt] refuses with, then clears.
+  String? receiptRefusal;
+
+  @override
+  Future<({String filename, Uint8List pdf})> getReceipt({
+    String? slug,
+    String? eventId,
+    required String number,
+  }) async {
+    calls.add('getReceipt:$number');
+    _maybeFail();
+    final refusal = receiptRefusal;
+    if (refusal != null) {
+      receiptRefusal = null;
+      throw FirebaseFunctionsException(
+        code: 'not-found',
+        message: 'Refused.',
+        details: {'reason': refusal},
+      );
+    }
+    receiptsAsked.add('${slug ?? eventId}:$number');
+    return (
+      filename: '$number.pdf',
+      pdf: Uint8List.fromList(utf8.encode('%PDF-receipt $number')),
+    );
   }
 
   @override

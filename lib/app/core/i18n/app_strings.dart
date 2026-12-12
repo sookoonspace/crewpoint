@@ -6757,6 +6757,9 @@ class MoneyStrings {
   String get donationOffline => _l.moneyDonationOffline;
   String get donationFailed => _l.moneyDonationFailed;
   String get donationOff => _l.moneyDonationOff;
+  String receiptDownload(String number) => _l.moneyReceiptDownload(number);
+  String get receiptOffline => _l.moneyReceiptOffline;
+  String get receiptFailed => _l.moneyReceiptFailed;
 }
 
 /// Age group changes and people already registered (#351).

@@ -5214,5 +5214,22 @@
   "moneyDonationOff": "This event isn't taking donations now.",
   "@moneyDonationOff": {
     "description": "Refused: donationOff."
+  },
+  "moneyReceiptDownload": "Download receipt {number}",
+  "@moneyReceiptDownload": {
+    "description": "Button under a payment on My registration and in the money history (#332); the number is the receipt's, such as DGC-2027-0042.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyReceiptOffline": "You're offline. Downloading a receipt needs a connection.",
+  "@moneyReceiptOffline": {
+    "description": "Download receipt while offline."
+  },
+  "moneyReceiptFailed": "Couldn't get the receipt. Try again.",
+  "@moneyReceiptFailed": {
+    "description": "Download receipt failed."
   }
 }
