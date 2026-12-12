@@ -97,6 +97,7 @@ describe('publicEventView', () => {
       labels: {group: {one: 'Family', other: 'Families'}},
       waysToPay: [],
       price: null,
+      cancelled: false,
     });
     // Never the ID, members, money or counts.
     const text = JSON.stringify(v);

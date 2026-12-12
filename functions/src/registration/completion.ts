@@ -270,6 +270,7 @@ export async function submitCompletion(
     if (fee) {
       writeMoney(tx, {
         eventRef, regRef, registrationStatus: decision.status, registrationPaymentStatus: completion.paymentStatus ?? null,
+        registrationRefundOwed: completion.refundOwed === true,
         money: moneySnap.exists ? moneySnap.data() : undefined, group: mirrorOf(group),
         people: [
           ...personRefs.map((ref) => ({ref, paymentStatus: known.get(ref.id)?.data().paymentStatus ?? null})),

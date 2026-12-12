@@ -240,9 +240,9 @@
  {
   "id": "C-06",
   "title": "F8 cancels after paying → $300 refund (sandbox) or credit; removed from all counts and totals; cancellation record kept.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #333: F8 cancels after paying $300; with no refund policy the request is the whole $300, nothing is refunded on its own, and the treasurer refunds it to the card through Stripe. F8 leaves every count and money total, and the cancellation, the request and the refund (with a numbered refund receipt) stay on record.",
+  "tested": true
  },
  {
   "id": "C-07",
@@ -268,9 +268,9 @@
  {
   "id": "C-10",
   "title": "F5 removes Rohan after paying $450 → **$150** refund due, handled by finance.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #333: removing Rohan after paying $450 makes the fee $300, so $150 shows as Refund due and on Finance's Refund due list; the treasurer records the $150 refund by check and nothing is due.",
+  "tested": true
  },
  {
   "id": "C-11",
@@ -289,9 +289,9 @@
  {
   "id": "C-13",
   "title": "Refund window: the cancellation deadline and refund percentage are settings `[OWNER INPUT]` for the policy.",
-  "status": "PLATFORM",
-  "gap": "Platform requirement for Stage 2 (pricing, payments and refunds), now built into CrewPoint rather than a bought tool (L6).",
-  "tested": false
+  "status": "PASS",
+  "gap": "Built in #333: the refund policy is a setting of dated percentages (100% until Jun 1, 50% until Jul 1, none after) and whether the card fee is kept; a family cancelling sees what it gives back, and the request uses the day they cancel. The owner still sets the real dates and percentages.",
+  "tested": true
  },
  {
   "id": "C-14",

@@ -28,6 +28,14 @@ export interface MoneyFigures {
   donationReceived: number;
   disputeOpen: boolean;
   cancelled: boolean;
+  /**
+   * The cancellation's refund request (Req 33c, #333): `none` when there
+   * never was one, `open` until Finance refunds or dismisses it, then
+   * `closed`. Counts only once the registration is cancelled.
+   */
+  refundRequest?: "none" | "open" | "closed";
+  /** The open request's amount. */
+  refundRequested?: number;
 }
 
 export interface MoneyState {
@@ -73,19 +81,36 @@ export function processingHelpFor(total: number): number {
  * marked; Disputed while a dispute is open; Refunded when cancelled with
  * everything paid refunded; Paid at a balance of $0 or less; Pending when a
  * report waits and nothing is confirmed; Partly paid; else Unpaid. The
- * donation never changes the status.
+ * donation never changes the status. A cancelled group owes nothing more,
+ * is Paid while it keeps money, and its Refund due follows its refund
+ * request (#333).
  */
 export function moneyState(f: MoneyFigures): MoneyState {
-  const balanceDue = f.fee - f.paid + f.refunded;
   const net = f.paid - f.refunded;
+  if (f.cancelled) {
+    // A cancelled group owes nothing more (#333). What comes back is the
+    // open request, nothing once it was refunded or dismissed, and without
+    // any request (money arriving later) everything paid.
+    const request = f.refundRequest ?? "none";
+    const refundDue = request === "closed" ? 0 :
+      request === "open" ? Math.min(f.refundRequested ?? 0, net) : net;
+    const status: PaymentStatus =
+      f.noFee ? "noFee" :
+        f.disputeOpen ? "disputed" :
+          f.paid > 0 && net <= 0 ? "refunded" :
+            net > 0 ? "paid" :
+              f.pending > 0 ? "pending" :
+                "unpaid";
+    return {balanceDue: 0, amountToPay: 0, outstanding: 0, refundDue: Math.max(0, refundDue), status};
+  }
+  const balanceDue = f.fee - f.paid + f.refunded;
   const status: PaymentStatus =
     f.noFee ? "noFee" :
       f.disputeOpen ? "disputed" :
-        f.cancelled && f.paid > 0 && net <= 0 ? "refunded" :
-          balanceDue <= 0 ? "paid" :
-            f.pending > 0 && net <= 0 ? "pending" :
-              net > 0 ? "partlyPaid" :
-                "unpaid";
+        balanceDue <= 0 ? "paid" :
+          f.pending > 0 && net <= 0 ? "pending" :
+            net > 0 ? "partlyPaid" :
+              "unpaid";
   return {
     balanceDue,
     amountToPay: Math.max(0, balanceDue) + Math.max(0, f.donationPledged - f.donationReceived),
@@ -116,7 +141,7 @@ export interface TallyShare {
 
 export function tallyShare(f: MoneyFigures, s: MoneyState): TallyShare {
   return {
-    billed: f.fee, paid: f.paid - f.refunded, pending: f.pending, outstanding: s.outstanding,
+    billed: f.cancelled ? 0 : f.fee, paid: f.paid - f.refunded, pending: f.pending, outstanding: s.outstanding,
     refunded: f.refunded, refundDue: s.refundDue,
     donationsPledged: f.donationPledged, donationsReceived: f.donationReceived,
     statuses: {[s.status]: 1},

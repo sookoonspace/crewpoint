@@ -152,16 +152,18 @@ describe('likely duplicates', () => {
       .rejects.toEqual(rejected('failed-precondition', 'wrongStatus'));
   });
 
-  test('Req 42: a payment on the merged registration is noted for finance', async () => {
+  test('Req 42: a payment on the merged registration moves to the kept one and is logged (#333)', async () => {
     await seed();
     const f3 = await register('f3', [ramesh]);
     const f10 = await register('f10', [ramesh]);
-    await db().doc(`events/${E}/registrations/${f10.registrationId}`).update({amountPaid: 600});
+    await db().doc(`events/${E}/registrations/${f10.registrationId}/money/current`).set({paid: 600});
     const [keep] = await peopleOf(f3.registrationId);
     const [dup] = await peopleOf(f10.registrationId);
     await call(mergeRegistrations, {keepId: f3.registrationId, mergeId: f10.registrationId, same: [{keep: keep.id, merge: dup.id}]});
     const changes = (await db().collection(`events/${E}/registrations/${f3.registrationId}/changes`).get()).docs
       .map((d) => d.data()).find((c) => c.action === 'merged');
-    expect(changes?.financeNote).toBe(true);
+    expect(changes?.moneyMoved).toBe(true);
+    const kept = (await db().doc(`events/${E}/registrations/${f3.registrationId}/money/current`).get()).data();
+    expect(kept?.paid).toBe(600);
   });
 });

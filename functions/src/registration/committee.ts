@@ -15,7 +15,8 @@ import {moneyTallyRef} from "../money/record";
 import {hasPrices} from "../money/settings";
 import {clock} from "../utils/clock";
 import {contactEmail} from "./contact";
-import {reportViews} from "../money/reports";
+import {refundRequestView, reportViews} from "../money/reports";
+import {readCardPayments} from "../money/refunds";
 import {confirmationTemplate} from "../money/checkout";
 
 /**
@@ -384,15 +385,17 @@ function moneyLine(event: Data, tally: Data | undefined) {
  * each person's name, Finance's adjustments, the figures and state, the
  * money history from the ledger (newest first, at most 50, authors by
  * name), what "Apply new prices" would make the fee, and the pending
- * Zelle and check reports (#328). Null when the group has no money record.
+ * Zelle and check reports (#328), the refund request and what can go back
+ * to the card (#333). Null when the group has no money record.
  */
 async function groupMoney(eventRef: Ref, event: Data, groupId: string, registrationId: string) {
   const regRef = eventRef.collection("registrations").doc(registrationId);
-  const [moneySnap, people, ledger, reports] = await Promise.all([
+  const [moneySnap, people, ledger, reports, cardPayments] = await Promise.all([
     moneyDoc(regRef).get(),
     eventRef.collection("participants").where("groupId", "==", groupId).get(),
     eventRef.collection("ledger").where("registrationId", "==", registrationId).orderBy("at", "desc").limit(50).get(),
     reportViews(eventRef, registrationId),
+    readCardPayments(null, eventRef, registrationId),
   ]);
   const m = moneySnap.data();
   const fee = storedFeeOf(m);
@@ -440,5 +443,9 @@ async function groupMoney(eventRef: Ref, event: Data, groupId: string, registrat
     atNewPrices: sameFee(fee, atNew) ? null : atNew.total,
     // Zelle and check reports waiting for Finance (#328).
     reports: reports.filter((r) => r.status === "pending"),
+    // Refunds (#333): the cancellation's request, and what is left of the
+    // card payments to refund to the card.
+    refundRequest: refundRequestView(m.refundRequest),
+    cardRefundable: cardPayments.reduce((s, p) => s + p.left, 0),
   };
 }

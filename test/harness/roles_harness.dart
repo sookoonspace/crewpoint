@@ -29,6 +29,7 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/role.dart';
 import 'package:crewpoint_app/app/features/dashboard/presentation/expense_access_screen.dart';
 import 'package:crewpoint_app/app/features/participants/presentation/fields_screen.dart';
 import 'package:crewpoint_app/app/features/money/presentation/money_screen.dart';
+import 'package:crewpoint_app/app/features/money/presentation/refunds_due_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/registration_settings_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/waiver_editor_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/waitlist_screen.dart';
@@ -371,6 +372,13 @@ class RolesHarness {
                 builder: (_, _) => EventGuard(
                   eventId: eventId,
                   child: (event) => MoneyScreen(event: event),
+                ),
+              ),
+              GoRoute(
+                path: 'money/refunds',
+                builder: (_, _) => EventGuard(
+                  eventId: eventId,
+                  child: (event) => RefundsDueScreen(event: event),
                 ),
               ),
               GoRoute(

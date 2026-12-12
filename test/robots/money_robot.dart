@@ -83,4 +83,40 @@ class MoneyRobot extends RolesRobot {
     await tap(const Key('$_k.confirm.go'));
     await finishTransition();
   }
+
+  /// Refunds through the Refund sheet (#333), opened from the refund
+  /// request's card ([fromRequest]) or the Refund button: [amount] as
+  /// typed (left as suggested when null), [method], a [reference] and
+  /// [fromDonation].
+  Future<void> refund({
+    String? amount,
+    String method = 'cash',
+    String? reference,
+    String? fromDonation,
+    bool fromRequest = false,
+  }) async {
+    await tap(Key(fromRequest ? '$_k.refundRequest.refund' : '$_k.refund'));
+    await finishTransition();
+    await tap(Key('$_k.refundSheet.$method'));
+    if (amount != null) {
+      await typeInto(const Key('$_k.refundSheet.amount'), amount);
+    }
+    if (reference != null) {
+      await typeInto(const Key('$_k.refundSheet.reference'), reference);
+    }
+    if (fromDonation != null) {
+      await typeInto(const Key('$_k.refundSheet.donation'), fromDonation);
+    }
+    await tap(const Key('$_k.refundSheet.save'));
+    await finishTransition();
+  }
+
+  /// Dismisses the open refund request for [reason] (#333).
+  Future<void> dismissRequest(String reason) async {
+    await tap(const Key('$_k.refundRequest.dismiss'));
+    await finishTransition();
+    await typeInto(const Key('$_k.dismiss.reason'), reason);
+    await tap(const Key('$_k.dismiss.go'));
+    await finishTransition();
+  }
 }

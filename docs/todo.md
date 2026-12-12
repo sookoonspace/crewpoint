@@ -1,6 +1,6 @@
 # CrewPoint To-Do List
 
-As of Dec 9, 2026
+As of Dec 12, 2026
 
 > Copy of the Claude Doc "CrewPoint To-Do List"
 > (<https://claude.ai/artifact/Fi93R81Ci1y7Brdx1cyqeY>). Update both together:
@@ -139,6 +139,13 @@ These are the next stages to build, so their decisions come soonest. Each starts
 - [ ] **Approve the receipt tax wording (Z-06)** (You, with the nonprofit's treasurer or lawyer, before registration opens). Done:
 
     For a 501(c)(3) organizer, receipts print under the donation: "No goods or services were provided in exchange for this donation of $X. [Legal name] is a tax-exempt organization under section 501(c)(3) of the Internal Revenue Code, EIN [EIN]. Date received: [date]." Under the fee: "Registration fee: not tax-deductible." Gujarati receipts add the Gujarati beside it (Part 5 of the Gujarati review PDF). Tell me any change.
+- [ ] **Try a cancellation and refund on dev** (You, 10 minutes, once refunds are on dev). Done:
+    1. On a test event with a refund policy (Fees and payments), register, pay by card, then on My registration tap Cancel my registration and check the refund line before confirming.
+    2. As Finance, open Registration › Refunds due, open the group, tap Refund and send it back to the card. Check the refund receipt email, and that the Stripe sandbox shows the refund.
+    3. Optional: on another test event, try Cancel event from the event's screen and check the families' emails and the Refunds due list.
+- [ ] **Is the card fee kept on refunds close enough?** (You, before registration opens). Done:
+
+    When the refund policy keeps the card fee, CrewPoint works it out as 2.9% + 30¢ of each card payment (Stripe's US rate), not the exact fee Stripe charged. Keep the estimate (recommended), or ask me to read the exact fee from Stripe for each payment.
 - [ ] **Text message wording for sign-in codes** (You, before live). Done:
 
     Firebase sends the code as "123456 is your verification code for [the website's address]" and its wording can't be changed. Choose: keep it (the live address will read crewpoint.sookoon.space; recommended), or send our own texts through a paid service such as Twilio to set the wording ourselves (a few days of work, about 1–5¢ per text, and US sender registration).
@@ -263,6 +270,7 @@ Finished release items and decisions, newest first. Earlier work is in "What Cre
 
 | Date | Item | Who | Result |
 | --- | --- | --- | --- |
+| Dec 12, 2026 | Refunds and cancellations built (#333) | Claude | Families cancel and see the policy's refund; Finance refunds by card through Stripe or records cash, check and Zelle refunds, or dismisses with a reason; a Refunds due list; merging moves money; the Owner can cancel an event (your choice Dec 12), and events with payments can't be deleted; C-06, C-10 and C-13 pass |
 | Dec 11, 2026 | Receipts built (#332) | Claude | Every payment gets a numbered receipt PDF in the group's language, with the 501(c)(3) wording for a nonprofit, emailed with the PDF and downloadable from My registration and the group's money history; C-03 and C-07 pass, Z-06 waits for your approval of the wording |
 | Dec 11, 2026 | Donations built (#331) | You, Claude | You chose that help with processing fees is the card rate (2.9% + 30¢) on the total, offered only when the organizer switches it on; a Donation step before Review, "Fee · Donation · Total" on Review, and Change donation on My registration |
 | Dec 11, 2026 | Card payments tested on dev | You | Payment events added to the Stripe webhook; a sandbox card payment was recorded once and shown to the Owner |

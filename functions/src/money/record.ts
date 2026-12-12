@@ -89,7 +89,24 @@ export function figuresOf(money: Data | undefined, registrationStatus: string): 
     donationReceived,
     disputeOpen: money?.disputeOpen === true,
     cancelled: registrationStatus === "cancelled",
+    refundRequest: requestStateOf(money?.refundRequest),
+    refundRequested: money?.refundRequest?.status === "open" ? num(money.refundRequest.amount) : 0,
   };
+}
+
+/** A stored refund request's state (#333): none, open, or refunded or dismissed. */
+export function requestStateOf(request: unknown): "none" | "open" | "closed" {
+  if (!request || typeof request !== "object") return "none";
+  return (request as Data).status === "open" ? "open" : "closed";
+}
+
+/**
+ * Whether Finance should look at a registration's refund (#333): something
+ * is due, or a cancellation's request is open (even for $0), so the Refund
+ * due list finds it by `refundOwed` on the registration.
+ */
+export function refundOwedOf(money: Data | undefined, state: MoneyState | null): boolean {
+  return (state?.refundDue ?? 0) > 0 || (state !== null && requestStateOf(money?.refundRequest) === "open");
 }
 
 /** What changes the tally by going from [was] to [now]. */
@@ -125,6 +142,8 @@ export interface MoneyContext {
   registrationStatus: string;
   /** The registration's `paymentStatus` now (null when new). */
   registrationPaymentStatus: unknown;
+  /** The registration's `refundOwed` now (#333); left out means false. */
+  registrationRefundOwed?: boolean;
   /** The money document as read in this transaction (undefined when none). */
   money: Data | undefined;
   group: Mirror | null;
@@ -261,6 +280,9 @@ export function writeMoney(tx: Tx, ctx: MoneyContext, change: Data = {}, entries
     tx.update(m.ref, {paymentStatus: status ?? FieldValue.delete()});
   };
   copy({ref: ctx.regRef, paymentStatus: ctx.registrationPaymentStatus});
+  // The Refund due list finds registrations by this flag (#333).
+  const owed = refundOwedOf(after, state);
+  if (owed !== (ctx.registrationRefundOwed === true)) tx.update(ctx.regRef, {refundOwed: owed});
   if (ctx.group) copy(ctx.group);
   ctx.people.forEach(copy);
   return state;
@@ -296,6 +318,7 @@ export async function readMoneyContext(tx: Tx, eventRef: Ref, registrationId: st
       eventRef, regRef,
       registrationStatus: String(r.status ?? ""),
       registrationPaymentStatus: r.paymentStatus ?? null,
+      registrationRefundOwed: r.refundOwed === true,
       money: money.exists ? money.data() : undefined,
       group: group?.exists ? mirrorOf(group) : null,
       people: (people?.docs ?? []).map(mirrorOf),

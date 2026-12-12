@@ -88,5 +88,17 @@
     "text": "Hello,\n\nA refund for {{eventTitle}} has been made. Your refund receipt {{number}} is attached as a PDF.\n\nYou can download it again from your {{word.registration.one.lower}}:\n\n{{link}}\n\nCrewPoint",
     "push": "Your refund receipt {{number}} for {{eventTitle}} is ready.",
     "button": "See my {{word.registration.one.lower}}"
+  },
+  "refundRequested": {
+    "subject": "{{groupName}} cancelled for {{eventTitle}} and a refund is due",
+    "text": "Hello,\n\n{{groupName}} cancelled their {{word.registration.one.lower}} for {{eventTitle}} after paying, so a refund request is waiting under Refund due. Nothing has been refunded yet.\n\nOpen their {{word.registration.one.lower}} to refund or dismiss it:\n\n{{link}}\n\nCrewPoint",
+    "push": "{{groupName}} cancelled for {{eventTitle}}. A refund request is waiting.",
+    "button": "Open the {{word.registration.one.lower}}"
+  },
+  "eventCancelled": {
+    "subject": "{{eventTitle}} has been cancelled",
+    "text": "Hello,\n\nWe're sorry to tell you that {{eventTitle}} has been cancelled, and your {{word.registration.one.lower}} with it.\n\nIf you paid, the organizer will be in touch about your refund. You'll get a refund receipt when it's sent.\n\nYou can see your {{word.registration.one.lower}} here:\n\n{{link}}\n\nCrewPoint",
+    "push": "{{eventTitle}} has been cancelled.",
+    "button": "See my {{word.registration.one.lower}}"
   }
 }

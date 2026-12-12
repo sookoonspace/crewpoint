@@ -5231,5 +5231,333 @@
   "moneyReceiptFailed": "Couldn't get the receipt. Try again.",
   "@moneyReceiptFailed": {
     "description": "Download receipt failed."
+  },
+  "myRegistrationCancel": "Cancel my registration",
+  "@myRegistrationCancel": {
+    "description": "Button on My registration that cancels it (#333)."
+  },
+  "myRegistrationCancelTitle": "Cancel your registration?",
+  "@myRegistrationCancelTitle": {
+    "description": "Title of the cancel sheet (#333)."
+  },
+  "myRegistrationCancelBody": "Everyone in it loses their place. This can't be undone.",
+  "@myRegistrationCancelBody": {
+    "description": "What cancelling does (#333)."
+  },
+  "myRegistrationCancelRefund": "Under the refund policy you'd get {amount} back. The organizer sends refunds, so nothing comes back on its own.",
+  "@myRegistrationCancelRefund": {
+    "description": "The refund the policy gives if they cancel now (Spec #321 Req 32, #333).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "myRegistrationCancelNoRefund": "Under the refund policy nothing comes back if you cancel now. The organizer may still decide otherwise.",
+  "@myRegistrationCancelNoRefund": {
+    "description": "When the policy gives nothing back (#333)."
+  },
+  "myRegistrationCancelDonation": "Donations aren't refunded.",
+  "@myRegistrationCancelDonation": {
+    "description": "Shown when a donation was received (L40, #333)."
+  },
+  "myRegistrationCancelKeep": "Keep my registration",
+  "@myRegistrationCancelKeep": {
+    "description": "Closes the cancel sheet without cancelling (#333)."
+  },
+  "myRegistrationCancelConfirm": "Cancel registration",
+  "@myRegistrationCancelConfirm": {
+    "description": "Confirms cancelling (#333)."
+  },
+  "myRegistrationCancelDone": "Your registration is cancelled.",
+  "@myRegistrationCancelDone": {
+    "description": "After cancelling (#333)."
+  },
+  "myRegistrationCancelOffline": "You're offline. Cancelling needs a connection.",
+  "@myRegistrationCancelOffline": {
+    "description": "Cancel while offline (#333)."
+  },
+  "myRegistrationCancelClosed": "Registration is closed. Please contact the organizer to cancel.",
+  "@myRegistrationCancelClosed": {
+    "description": "Cancel after the deadline (#333)."
+  },
+  "myRegistrationCancelFailed": "Couldn't cancel. Try again.",
+  "@myRegistrationCancelFailed": {
+    "description": "Cancel failed (#333)."
+  },
+  "moneyRefundRequested": "Refund requested: {amount}. The organizer will send it.",
+  "@moneyRefundRequested": {
+    "description": "My registration after cancelling with money paid (Req 33c, #333).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundSent": "Your refund has been sent.",
+  "@moneyRefundSent": {
+    "description": "My registration once the request was refunded (#333)."
+  },
+  "moneyRefundNone": "No refund: {reason}",
+  "@moneyRefundNone": {
+    "description": "My registration when Finance dismissed the request, with their reason (#333).",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefund": "Refund",
+  "@moneyRefund": {
+    "description": "Button on a group's money that opens the Refund sheet (Spec #321 Req 33, #333)."
+  },
+  "moneyRefundRequestPolicy": "Refund request: {amount} ({percent}% under the refund policy)",
+  "@moneyRefundRequestPolicy": {
+    "description": "A family's own cancellation (#333).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundRequestFull": "Refund request: {amount} (a full refund, as the organizer cancelled)",
+  "@moneyRefundRequestFull": {
+    "description": "The committee's cancellation or a cancelled event (L35, #333).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundRequestRefunded": "The refund request was refunded.",
+  "@moneyRefundRequestRefunded": {
+    "description": "A closed request (#333)."
+  },
+  "moneyRefundRequestDismissed": "Request dismissed: {reason}",
+  "@moneyRefundRequestDismissed": {
+    "description": "A dismissed request with its reason (#333).",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyDismissRequest": "Dismiss request",
+  "@moneyDismissRequest": {
+    "description": "Closes a refund request without refunding (Req 33c, #333)."
+  },
+  "moneyDismissTitle": "Dismiss the refund request?",
+  "@moneyDismissTitle": {
+    "description": "Title of the dismiss prompt (#333)."
+  },
+  "moneyDismissReason": "Reason",
+  "@moneyDismissReason": {
+    "description": "Label of the dismiss reason (#333)."
+  },
+  "moneyDismissed": "Request dismissed.",
+  "@moneyDismissed": {
+    "description": "After dismissing (#333)."
+  },
+  "moneyRefundBy": "Refund by",
+  "@moneyRefundBy": {
+    "description": "Label of the refund method choice (#333)."
+  },
+  "moneyRefundCard": "Card",
+  "@moneyRefundCard": {
+    "description": "Refund method: back to the card (#333)."
+  },
+  "moneyRefundZelle": "Zelle",
+  "@moneyRefundZelle": {
+    "description": "Refund method: Zelle (#333)."
+  },
+  "moneyRefundFeeHelp": "Up to {amount} of the fee paid.",
+  "@moneyRefundFeeHelp": {
+    "description": "Under the refund amount (#333).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundCardHelp": "Goes back to the card it was paid with, up to {amount}. It can take 5 to 10 days to arrive.",
+  "@moneyRefundCardHelp": {
+    "description": "Under the card choice (L16, #333).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundOutside": "Pay it outside CrewPoint, then record it here.",
+  "@moneyRefundOutside": {
+    "description": "Under cash, check or Zelle (#333)."
+  },
+  "moneyRefundZelleReference": "Zelle confirmation",
+  "@moneyRefundZelleReference": {
+    "description": "Reference for a Zelle refund (#333)."
+  },
+  "moneyRefundReferenceNeeded": "Add the check number or Zelle confirmation.",
+  "@moneyRefundReferenceNeeded": {
+    "description": "Missing reference (#333)."
+  },
+  "moneyRefundFromDonation": "From the donation",
+  "@moneyRefundFromDonation": {
+    "description": "Optional part of the refund taken from the donation (L40, #333)."
+  },
+  "moneyRefundFromDonationHelp": "Donations are refunded only if you choose. Up to {amount}.",
+  "@moneyRefundFromDonationHelp": {
+    "description": "Under From the donation (#333).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundReason": "Reason (optional)",
+  "@moneyRefundReason": {
+    "description": "Optional reason for the refund (#333)."
+  },
+  "moneyRefundSave": "Refund {amount}",
+  "@moneyRefundSave": {
+    "description": "Makes the refund (#333).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundDone": "Refund made. A refund receipt goes to the contact.",
+  "@moneyRefundDone": {
+    "description": "After a refund (#333)."
+  },
+  "moneyRefundTooMuch": "That's more than was paid.",
+  "@moneyRefundTooMuch": {
+    "description": "Refund above what was paid (#333)."
+  },
+  "moneyRefundCardTooMuch": "That's more than is left on the card payments.",
+  "@moneyRefundCardTooMuch": {
+    "description": "Card refund above what is left (#333)."
+  },
+  "moneyRefundInProgress": "Another refund is being made. Try again in a minute.",
+  "@moneyRefundInProgress": {
+    "description": "Two refunds at once (#333)."
+  },
+  "moneyRefundStripe": "Stripe couldn't make the refund. Try again.",
+  "@moneyRefundStripe": {
+    "description": "Stripe refused (#333)."
+  },
+  "moneyEntryMovedIn": "Moved in from a merged registration",
+  "@moneyEntryMovedIn": {
+    "description": "Money history: money moved in by a merge (Req 36, #333)."
+  },
+  "moneyEntryMovedOut": "Moved to the kept registration",
+  "@moneyEntryMovedOut": {
+    "description": "Money history: money moved out by a merge (Req 36, #333)."
+  },
+  "moneyRefundsTitle": "Refunds due",
+  "@moneyRefundsTitle": {
+    "description": "The Refund due list (Req 33c, 35, #333)."
+  },
+  "moneyRefundsHelp": "Groups that paid more than they owe, or cancelled after paying. Open one to refund it or dismiss its request.",
+  "@moneyRefundsHelp": {
+    "description": "Under the Refund due title (#333)."
+  },
+  "moneyRefundsEmpty": "No refunds are due.",
+  "@moneyRefundsEmpty": {
+    "description": "Empty Refund due list (#333)."
+  },
+  "moneyRefundsTotal": "{amount} to refund",
+  "@moneyRefundsTotal": {
+    "description": "Total on the Refund due list (#333).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundsCancelled": "The event was cancelled on {date}. Every group that paid is listed; refund each one from its registration.",
+  "@moneyRefundsCancelled": {
+    "description": "On the Refund due list after Cancel event (Req 35, #333).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundsByGroup": "They cancelled",
+  "@moneyRefundsByGroup": {
+    "description": "Why a refund is due: the family cancelled (#333)."
+  },
+  "moneyRefundsByCommittee": "The organizer cancelled",
+  "@moneyRefundsByCommittee": {
+    "description": "Why a refund is due: the committee cancelled (#333)."
+  },
+  "moneyRefundsEventCancelled": "Event cancelled",
+  "@moneyRefundsEventCancelled": {
+    "description": "Why a refund is due: the event was cancelled (#333)."
+  },
+  "moneyRefundsOverpaid": "Paid more than the fee",
+  "@moneyRefundsOverpaid": {
+    "description": "Why a refund is due: overpaid (#333)."
+  },
+  "moneyRefundsRequested": "Requested {amount}",
+  "@moneyRefundsRequested": {
+    "description": "A request's amount on the list (#333).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyRefundsFailed": "Couldn't load the refunds due.",
+  "@moneyRefundsFailed": {
+    "description": "Refund due list failed (#333)."
+  },
+  "moneyRefundsOpen": "Refunds due",
+  "@moneyRefundsOpen": {
+    "description": "Link on the Registration summary to the Refund due list (#333)."
+  },
+  "moneyCancelEvent": "Cancel event",
+  "@moneyCancelEvent": {
+    "description": "The Owner's action on the event screen (Req 35, #333)."
+  },
+  "moneyCancelEventTitle": "Cancel this event?",
+  "@moneyCancelEventTitle": {
+    "description": "Title of the Cancel event confirmation (#333)."
+  },
+  "moneyCancelEventBody": "Registration closes and every registration is cancelled. Families are emailed. Anyone who paid gets a full refund request for Finance to send; nothing is refunded automatically. This can't be undone.",
+  "@moneyCancelEventBody": {
+    "description": "What Cancel event does (#333)."
+  },
+  "moneyCancelEventConfirm": "Cancel the event",
+  "@moneyCancelEventConfirm": {
+    "description": "Confirms Cancel event (#333)."
+  },
+  "moneyCancelEventDone": "Event cancelled. {count} registrations cancelled; {refunds} have a refund due.",
+  "@moneyCancelEventDone": {
+    "description": "After Cancel event (#333).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "refunds": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyCancelEventFailed": "Couldn't cancel the event. Try again.",
+  "@moneyCancelEventFailed": {
+    "description": "Cancel event failed (#333)."
+  },
+  "moneyDeleteHasMoney": "This event has payments, so it can't be deleted. Cancel it instead.",
+  "@moneyDeleteHasMoney": {
+    "description": "Delete refused for an event with money (#333)."
+  },
+  "eventPageCancelled": "This event has been cancelled.",
+  "@eventPageCancelled": {
+    "description": "Public event page of a cancelled event (#333)."
   }
 }

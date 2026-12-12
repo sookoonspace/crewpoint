@@ -247,7 +247,22 @@ class PaymentsSection extends StatelessWidget {
                   key: const Key('$_k.pending'),
                   style: muted,
                 ),
-              if (m.refundDue > 0)
+              // A cancellation's refund request and where it stands (#333).
+              if (m.refundRequest case final request?)
+                Text(
+                  switch (request.status) {
+                    RefundRequestStatus.open => s.refundRequested(
+                      amount(request.amount),
+                    ),
+                    RefundRequestStatus.refunded => s.refundSent,
+                    RefundRequestStatus.dismissed => s.refundNone(
+                      request.reason ?? '',
+                    ),
+                  },
+                  key: Key('$_k.refundRequest.${request.status.name}'),
+                  style: cp.type.bodyLarge.copyWith(color: cp.colors.text),
+                )
+              else if (m.refundDue > 0)
                 Text(s.refundDue(amount(m.refundDue)), style: muted),
               // The fee is paid; a pledged donation is not (Req 29a).
               if (m.donationNotSent)

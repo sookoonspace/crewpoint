@@ -318,7 +318,8 @@ describe('the ledger is append only (Req 49)', () => {
       .filter((f) => f.endsWith('.ts'));
     const writers = files(src).filter((f) => /ledgerRef\(|collection\("ledger"\)/.test(fs.readFileSync(f, 'utf8')));
     expect(writers.map((f) => path.relative(src, f)).sort()).toEqual(
-      ['money/checkout.ts', 'money/finance.ts', 'money/record.ts', 'money/reports.ts', 'registration/committee.ts']);
+      ['money/checkout.ts', 'money/finance.ts', 'money/record.ts', 'money/refunds.ts', 'money/reports.ts',
+        'registration/committee.ts']);
     for (const f of writers) {
       const text = fs.readFileSync(f, 'utf8');
       // The ledger collection is only named to make a reference or to query it.

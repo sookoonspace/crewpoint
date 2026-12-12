@@ -183,6 +183,11 @@ service cloud.firestore {
         && fieldUnchanged('eventType')
         // Joining relies on this count, so only the server keeps it.
         && fieldUnchanged('memberCount')
+        // Only cancelEvent cancels an event, and a cancelled event stays
+        // ended or is archived, never opened again (Spec #321 Req 35, #333).
+        && fieldUnchanged('cancelled')
+        && (resource.data.get('cancelled', null) == null
+            || request.resource.data.status in ['ended', 'archived'])
         // Expense access is copied onto member documents, so only the
         // setExpenseAccess callable changes it (Req 38).
         && request.resource.data.get('settings', {}).get('expenseAccess', null)

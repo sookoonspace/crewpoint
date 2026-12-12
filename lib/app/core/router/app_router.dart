@@ -42,6 +42,7 @@ import 'package:crewpoint_app/app/features/registration/presentation/my_registra
 import 'package:crewpoint_app/app/features/auth/presentation/email_link_screen.dart';
 import 'package:crewpoint_app/app/features/money/presentation/money_settings_screen.dart';
 import 'package:crewpoint_app/app/features/money/presentation/money_screen.dart';
+import 'package:crewpoint_app/app/features/money/presentation/refunds_due_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/registration_settings_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/waiver_editor_screen.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/waitlist_screen.dart';
@@ -569,6 +570,13 @@ GoRouter createRouter({
                         builder: (_, state) => EventGuard(
                           eventId: _resolveEventId(state),
                           child: (event) => MoneyScreen(event: event),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'money/refunds',
+                        builder: (_, state) => EventGuard(
+                          eventId: _resolveEventId(state),
+                          child: (event) => RefundsDueScreen(event: event),
                         ),
                       ),
                       GoRoute(

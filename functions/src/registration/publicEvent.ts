@@ -52,6 +52,8 @@ export type PublicEvent =
     waysToPay: MoneyMethod[];
     /** For the price summary (Spec #321 Req 12); null without prices. */
     price: {currency: string; prices: MoneyPrices; categories: PricedCategory[]} | null;
+    /** The Owner cancelled the event (#333); the page says so. */
+    cancelled: boolean;
   };
 
 const millis = (v: unknown): number | null =>
@@ -102,5 +104,6 @@ export function publicEventView({event, registration, placesUsed, now, cardReady
     labels: typeof event.labels === "object" && event.labels !== null ? event.labels : {},
     waysToPay: waysToPay(moneyOf(event), cardReady),
     price: publicPricesOf(event),
+    cancelled: !!event.cancelled,
   };
 }

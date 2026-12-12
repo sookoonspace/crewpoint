@@ -162,6 +162,8 @@ class MyMoney {
     this.partPayments = false,
     this.partMinimum = 0,
     this.checkout,
+    this.cancelRefund,
+    this.refundRequest,
   });
 
   static MyMoney? tryParse(Object? raw) {
@@ -245,6 +247,8 @@ class MyMoney {
                   _time(page['openedAt']) ??
                   DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
             ),
+      cancelRefund: (raw['cancelRefund'] as num?)?.toInt(),
+      refundRequest: RefundRequest.tryParse(raw['refundRequest']),
     );
   }
 
@@ -301,6 +305,13 @@ class MyMoney {
   /// The card payment page open now, shown as "Payment processing…".
   final OpenCheckout? checkout;
 
+  /// What cancelling now asks back under the refund policy (#333); null
+  /// when no fee money was paid.
+  final int? cancelRefund;
+
+  /// The cancellation's refund request, once made (Req 33c).
+  final RefundRequest? refundRequest;
+
   /// Card can be used now: offered and the Stripe account Ready.
   bool get cardReady => methods.contains(MoneyMethod.card);
 
@@ -321,6 +332,61 @@ class MyMoney {
 
   /// Help with processing fees can be added: switched on, cards taken.
   bool get processingHelpOffered => processingHelp && cardReady;
+}
+
+/// Who suggested a refund request's amount: the refund policy (a family's
+/// own cancellation) or a full refund (the committee or a cancelled event).
+enum RefundSuggestion { policy, full }
+
+/// Where a refund request stands: open until Finance refunds or dismisses it.
+enum RefundRequestStatus {
+  open,
+  refunded,
+  dismissed;
+
+  static RefundRequestStatus parse(Object? raw) =>
+      values.where((s) => s.name == raw).firstOrNull ?? open;
+}
+
+/// A cancellation's refund request (Spec #321 Req 32, 33c; #333), as the
+/// family and Finance see it. Amounts are cents.
+@immutable
+class RefundRequest {
+  const RefundRequest({
+    required this.amount,
+    this.suggested = RefundSuggestion.policy,
+    this.percent = 100,
+    this.at,
+    this.status = RefundRequestStatus.open,
+    this.reason,
+  });
+
+  static RefundRequest? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    return RefundRequest(
+      amount: _int(raw['amount']),
+      suggested: raw['suggested'] == 'full'
+          ? RefundSuggestion.full
+          : RefundSuggestion.policy,
+      percent: _int(raw['percent']),
+      at: _time(raw['at']),
+      status: RefundRequestStatus.parse(raw['status']),
+      reason: raw['reason'] as String?,
+    );
+  }
+
+  final int amount;
+  final RefundSuggestion suggested;
+
+  /// The policy's percent on the day (100 for a full refund).
+  final int percent;
+  final DateTime? at;
+  final RefundRequestStatus status;
+
+  /// Why Finance dismissed it.
+  final String? reason;
+
+  bool get open => status == RefundRequestStatus.open;
 }
 
 /// A card payment page open and not yet paid or expired (Req 16).

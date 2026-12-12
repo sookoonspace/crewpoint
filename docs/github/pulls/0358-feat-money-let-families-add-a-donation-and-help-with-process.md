@@ -1,7 +1,9 @@
 # Pull request #358: feat(money): let families add a donation and help with processing fees
 
-- **State:** open
+- **State:** merged
 - **Opened:** 2026-12-11 by sookoonspace
+- **Closed:** 2026-12-11
+- **Merged:** 2026-12-11
 - **Branch:** `feat/donations`
 - **Labels:** enhancement
 - **Link:** https://github.com/sookoonspace/crewpoint/pull/358

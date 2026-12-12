@@ -58,6 +58,16 @@ export const deleteEvent = onCall(
           "Only the event owner can delete the event."
         );
 
+        // The money record is kept (Spec #321 Req 35; #333): an event
+        // that took payments is cancelled, never deleted.
+        const tally = (await eventRef.collection("moneyTally").doc("current").get()).data();
+        const moved = (k: string) => typeof tally?.[k] === "number" && tally[k] !== 0;
+        if (tally && ((typeof tally.nextReceipt === "number" && tally.nextReceipt > 1) ||
+          ["paid", "refunded", "pending", "donationsReceived"].some(moved))) {
+          throw new HttpsError("failed-precondition",
+            "This event has payments, so it can't be deleted. Cancel it instead.", {reason: "moneyExists"});
+        }
+
         await deleteEventCompletely(eventRef, eventData);
 
         return {success: true};

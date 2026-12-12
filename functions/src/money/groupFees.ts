@@ -103,6 +103,7 @@ export async function priceGroupNow(
     writeMoney(tx, {
       eventRef, regRef, registrationStatus: registration?.data().status ?? ADDED,
       registrationPaymentStatus: registration?.data().paymentStatus ?? null,
+      registrationRefundOwed: registration?.data().refundOwed === true,
       money: moneySnap.exists ? moneySnap.data() : undefined, group: mirrorOf(group),
       people: people.docs.map(mirrorOf),
     }, {fee});

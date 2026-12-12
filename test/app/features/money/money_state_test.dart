@@ -58,6 +58,8 @@ void main() {
             donationReceived: n('donationReceived'),
             disputeOpen: b('disputeOpen'),
             cancelled: b('cancelled'),
+            refundRequest: RefundRequestState.parse(f['refundRequest']),
+            refundRequested: n('refundRequested'),
           ),
         );
         final e = c['expected'] as Map<String, dynamic>;

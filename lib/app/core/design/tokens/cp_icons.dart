@@ -44,6 +44,7 @@ abstract final class CpIcons {
   static const IconData actionEdit = LucideIcons.pencil;
   static const IconData actionDelete = LucideIcons.trash2;
   static const IconData actionDeletePermanent = LucideIcons.trash2;
+  static const IconData actionCancel = LucideIcons.ban;
   static const IconData actionClose = LucideIcons.x;
   static const IconData actionClear = LucideIcons.x;
   static const IconData actionCopy = LucideIcons.copy;

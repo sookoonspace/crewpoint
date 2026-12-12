@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:developer';
+
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1069,10 +1072,60 @@ class _EventActionsState extends ConsumerState<_EventActions> {
       final callable = FirebaseFunctions.instance.httpsCallable('deleteEvent');
       await callable.call<Map<String, dynamic>>({'eventId': widget.event.id});
       if (mounted) context.go('/dashboard');
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        _fail(strings.deleteFailed);
+        // An event that took payments is cancelled, never deleted (#333).
+        final details = e is FirebaseFunctionsException ? e.details : null;
+        _fail(
+          details is Map && details['reason'] == 'moneyExists'
+              ? context.strings.money.deleteHasMoney
+              : strings.deleteFailed,
+        );
+      }
+    }
+  }
+
+  /// The Owner cancels the event (Spec #321 Req 35, #333): every
+  /// registration is cancelled and paying groups get a full refund
+  /// request; then the Refund due list opens.
+  Future<void> _cancelEvent() async {
+    final s = context.strings.money;
+    if (!await _confirm(
+          title: s.cancelEventTitle,
+          body: s.cancelEventBody,
+          action: s.cancelEventConfirm,
+          destructive: true,
+        ) ||
+        !mounted) {
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isLoading = true);
+    try {
+      final done = await ref
+          .read(memberCallsProvider)
+          .cancelEvent(widget.event.id);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            s.cancelEventDone('${done.cancelled}', '${done.refundsDue}'),
+          ),
+        ),
+      );
+      if (mounted) {
+        setState(() => _isLoading = false);
+        if (widget.event.can(widget.currentUserId, 'money.read')) {
+          unawaited(
+            context.push('/dashboard/event/${widget.event.id}/money/refunds'),
+          );
+        }
+      }
+    } on Object catch (e, st) {
+      log('cancelEvent failed', error: e, stackTrace: st);
+      if (mounted) {
+        setState(() => _isLoading = false);
+        _fail(s.cancelEventFailed);
       }
     }
   }
@@ -1135,6 +1188,16 @@ class _EventActionsState extends ConsumerState<_EventActions> {
           leading: Icon(CpIcons.actionLogout, color: cp.colors.textMuted),
           title: strings.leaveEvent,
           onTap: _leaveEvent,
+        ),
+      // Cancelling is the Owner's too (#333); a cancelled event is ended.
+      if (canDelete &&
+          event.status != EventStatus.ended &&
+          event.status != EventStatus.archived)
+        CpListRow(
+          key: const Key('event.action.cancel'),
+          leading: Icon(CpIcons.actionCancel, color: cp.colors.overdue),
+          title: context.strings.money.cancelEvent,
+          onTap: _cancelEvent,
         ),
       if (canDelete)
         CpListRow(

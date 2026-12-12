@@ -3,8 +3,8 @@
  * in memory, and makes webhook requests signed as Stripe signs them.
  */
 import {
-  CheckoutSession, ConnectedAccount, CreateAccountArgs, CreateCheckoutArgs, PaymentGateway, signStripePayload,
-  StripeError,
+  CheckoutSession, ConnectedAccount, CreateAccountArgs, CreateCheckoutArgs, CreateRefundArgs, PaymentGateway,
+  signStripePayload, StripeError, StripeRefund,
 } from '../../src/money/gateway';
 
 export const WEBHOOK_SECRET = 'whsec_test_secret';
@@ -79,6 +79,31 @@ export class FakeGateway implements PaymentGateway {
     const s = this.sessions.get(sessionId);
     if (!s) throw new StripeError('checkout/sessions', 404, 'resource_missing');
     return s;
+  }
+
+  /** Refunds by ID, and by idempotency key as Stripe keeps them (#333). */
+  readonly refunds = new Map<string, StripeRefund & {args: CreateRefundArgs}>();
+  private readonly refundKeys = new Map<string, string>();
+  private refundRefusal: number | null = null;
+
+  /** The next refund fails with Stripe's HTTP [status]. */
+  refuseNextRefund(status: number): void {
+    this.refundRefusal = status;
+  }
+
+  async createRefund(args: CreateRefundArgs) {
+    this.calls.push({op: 'createRefund', args});
+    if (this.refundRefusal !== null) {
+      const status = this.refundRefusal;
+      this.refundRefusal = null;
+      throw new StripeError('refunds', status, 'refused by the fake');
+    }
+    const known = this.refundKeys.get(args.idempotencyKey);
+    if (known) return this.refunds.get(known)!;
+    const refund = {id: `re_${this.refunds.size + 1}`, status: 'succeeded', amount: args.amount, args};
+    this.refunds.set(refund.id, refund);
+    this.refundKeys.set(args.idempotencyKey, refund.id);
+    return refund;
   }
 
   /** The family paid on [sessionId]'s page. */

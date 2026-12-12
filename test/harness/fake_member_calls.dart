@@ -1255,6 +1255,14 @@ class FakeMemberCalls implements MemberCalls {
         pending: m.pending,
         donationPledged: m.donationPledged,
         donationReceived: m.donationReceived,
+        // A refund request only exists once cancelled (#333).
+        cancelled: m.refundRequest != null,
+        refundRequest: switch (m.refundRequest) {
+          null => RefundRequestState.none,
+          final r when r.open => RefundRequestState.open,
+          _ => RefundRequestState.closed,
+        },
+        refundRequested: m.refundRequest?.amount ?? 0,
       ),
     );
     return _copy(
@@ -1283,6 +1291,9 @@ class FakeMemberCalls implements MemberCalls {
     int? pending,
     int? donationReceived,
     List<PaymentReport>? reports,
+    int? refunded,
+    RefundRequest? refundRequest,
+    int? cardRefundable,
   }) => GroupMoney(
     registrationId: m.registrationId,
     currency: m.currency,
@@ -1295,7 +1306,7 @@ class FakeMemberCalls implements MemberCalls {
     adjustments: adjustments ?? m.adjustments,
     noFee: noFee ?? m.noFee,
     paid: paid ?? m.paid,
-    refunded: m.refunded,
+    refunded: refunded ?? m.refunded,
     pending: pending ?? m.pending,
     donationPledged: m.donationPledged,
     donationReceived: donationReceived ?? m.donationReceived,
@@ -1306,6 +1317,8 @@ class FakeMemberCalls implements MemberCalls {
     history: history ?? m.history,
     atNewPrices: clearNewPrices ? null : m.atNewPrices,
     reports: reports ?? m.reports,
+    refundRequest: refundRequest ?? m.refundRequest,
+    cardRefundable: cardRefundable ?? m.cardRefundable,
   );
 
   @override
@@ -1507,6 +1520,133 @@ class FakeMemberCalls implements MemberCalls {
     final key = slug.toLowerCase();
     if (viewAfterDonation[key] case final view?) myRegistrations[key] = view;
     return myRegistrations[key]?.money?.amountToPay ?? 0;
+  }
+
+  /// Family cancellations (#333), by slug, newest last.
+  final cancelledMine = <String>[];
+
+  /// A `details.reason` the next [cancelMyRegistration] refuses with.
+  String? cancelRefusal;
+
+  /// What My registration shows after cancelling, by slug.
+  final viewAfterCancel = <String, MyRegistrationView>{};
+
+  @override
+  Future<int?> cancelMyRegistration(String slug) async {
+    calls.add('cancelMyRegistration:$slug');
+    _maybeFail();
+    final refusal = cancelRefusal;
+    if (refusal != null) {
+      cancelRefusal = null;
+      throw FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: 'Refused.',
+        details: {'reason': refusal},
+      );
+    }
+    cancelledMine.add(slug);
+    final key = slug.toLowerCase();
+    final refund = myRegistrations[key]?.money?.cancelRefund;
+    if (viewAfterCancel[key] case final view?) myRegistrations[key] = view;
+    return refund;
+  }
+
+  @override
+  Future<void> issueRefund({
+    required String eventId,
+    required String registrationId,
+    required int amount,
+    required String method,
+    int donationPart = 0,
+    String? reference,
+    String? reason,
+    required String idempotencyKey,
+  }) async => _money(
+    'issueRefund',
+    registrationId,
+    idempotencyKey,
+    {
+      'amount': amount,
+      'method': method,
+      'donationPart': donationPart,
+      'reference': reference,
+      'reason': reason,
+    },
+    (m) => _copy(
+      m,
+      refunded: m.refunded + amount - donationPart,
+      donationReceived: m.donationReceived - donationPart,
+      cardRefundable: method == 'card'
+          ? m.cardRefundable - amount
+          : m.cardRefundable,
+      refundRequest: m.refundRequest == null
+          ? null
+          : RefundRequest(
+              amount: m.refundRequest!.amount,
+              suggested: m.refundRequest!.suggested,
+              percent: m.refundRequest!.percent,
+              at: m.refundRequest!.at,
+              status: RefundRequestStatus.refunded,
+            ),
+      history: [
+        MoneyHistoryEntry(
+          id: idempotencyKey,
+          kind: MoneyEntryKind.refund,
+          amount: amount,
+          method: method,
+          reference: reference,
+          reason: reason,
+          by: 'You',
+        ),
+        ...m.history,
+      ],
+    ),
+  );
+
+  @override
+  Future<void> dismissRefundRequest({
+    required String eventId,
+    required String registrationId,
+    required String reason,
+  }) async => _money(
+    'dismissRefundRequest',
+    registrationId,
+    'dismiss:$registrationId',
+    {'reason': reason},
+    (m) => _copy(
+      m,
+      refundRequest: RefundRequest(
+        amount: m.refundRequest?.amount ?? 0,
+        suggested: m.refundRequest?.suggested ?? RefundSuggestion.policy,
+        status: RefundRequestStatus.dismissed,
+        reason: reason,
+      ),
+    ),
+  );
+
+  /// What [getRefundsDue] answers, by event ID.
+  final refundsDue = <String, RefundsDue>{};
+
+  @override
+  Future<RefundsDue> getRefundsDue(String eventId) async {
+    calls.add('getRefundsDue:$eventId');
+    _maybeFail();
+    return refundsDue[eventId] ?? const RefundsDue(currency: 'USD');
+  }
+
+  /// Events cancelled (#333), newest last, and what the next one answers.
+  final eventsCancelled = <String>[];
+  ({int cancelled, int refundsDue}) cancelEventResult = (
+    cancelled: 0,
+    refundsDue: 0,
+  );
+
+  @override
+  Future<({int cancelled, int refundsDue})> cancelEvent(String eventId) async {
+    calls.add('cancelEvent:$eventId');
+    _maybeFail();
+    eventsCancelled.add(eventId);
+    return cancelEventResult;
   }
 
   /// Receipts asked for (#332), newest last: `slug-or-eventId:number`.

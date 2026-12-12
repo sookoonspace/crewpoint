@@ -1,4 +1,5 @@
 import {onCall, HttpsError} from "firebase-functions/v2/https";
+import {logger} from "firebase-functions";
 import {ADDED} from "../money/groupFees";
 import {FieldValue, getFirestore} from "firebase-admin/firestore";
 import {withStructuredLogs} from "../utils/logging";
@@ -8,6 +9,10 @@ import {eventBySlug} from "./registrationForm";
 import {applyRegistrationMembership} from "./membership";
 import {offerOnwardNow} from "./offers";
 import {linkedGroupIds} from "./myGroups";
+import {readMoneyContext, writeMoney} from "../money/record";
+import {alertRefundRequested, readCardPayments, requestOnCancel} from "../money/refunds";
+import {moneyOf} from "../money/moneyOf";
+import {clock} from "../utils/clock";
 
 const db = () => getFirestore();
 
@@ -23,6 +28,12 @@ const db = () => getFirestore();
  * membership given by registering is taken back. Refuses an already
  * cancelled registration (`failed-precondition`, `alreadyCancelled`) and a
  * family after the deadline (`closed`).
+ *
+ * With fee money paid, the same transaction stores a refund request on the
+ * money document (Spec #321 Req 32, 33c; #333): the refund policy's amount
+ * for a family, everything paid for the committee; either request
+ * alerts whoever handles refunds. Returns `refundRequested` (cents, or
+ * null without one). Nothing is refunded here.
  */
 export const cancelRegistration = onCall({timeoutSeconds: 60}, async (request) => {
   const uid = request.auth?.uid;
@@ -78,6 +89,8 @@ export const cancelRegistration = onCall({timeoutSeconds: 60}, async (request) =
       const membership = await applyRegistrationMembership.read(tx, eventRef, regDoc.ref, {
         event, groupId: groupRef.id, adults: group.data()?.adultUids ?? [], contactUid: reg.contactUid,
       });
+      const money = await readMoneyContext(tx, eventRef, regDoc.id);
+      const cardPayments = money?.ctx.money ? await readCardPayments(tx, eventRef, regDoc.id) : [];
 
       const now = FieldValue.serverTimestamp();
       const reason = byCommittee ? "byCommittee" : "byGroup";
@@ -92,10 +105,30 @@ export const cancelRegistration = onCall({timeoutSeconds: 60}, async (request) =
         at: now, by: uid, action: "cancelled", status: "cancelled", reason, from: reg.status,
       });
       applyRegistrationMembership.write(tx, membership, "cancelled");
-      return {status: "cancelled" as const, freed: ["submitted", "pending"].includes(reg.status)};
+      let refundRequested: number | null = null;
+      if (money?.ctx.money) {
+        money.ctx.registrationStatus = "cancelled";
+        const change = requestOnCancel(money.ctx, {
+          by: byCommittee ? "committee" : "group", uid, at: clock.now(),
+          policy: moneyOf(event).refundPolicy, cardPayments,
+        });
+        writeMoney(tx, money.ctx, change ?? {});
+        if (change) {
+          refundRequested = change.refundRequest.amount;
+          tx.set(regDoc.ref.collection("changes").doc(), {at: now, by: uid, action: "refundRequested", reason});
+        }
+      }
+      return {
+        status: "cancelled" as const, freed: ["submitted", "pending"].includes(reg.status), refundRequested,
+        groupId: groupRef.id,
+      };
     });
     // Freed places go to the waitlist at once (Req 32, #248).
     if (result.freed) await offerOnwardNow(db(), eventRef.id);
-    return {status: result.status};
+    if (result.refundRequested !== null) {
+      await alertRefundRequested(eventRef, result.groupId).catch((e) =>
+        logger.warn("cancelRegistration: refund alert failed", {error: String(e)}));
+    }
+    return {status: result.status, refundRequested: result.refundRequested};
   });
 });

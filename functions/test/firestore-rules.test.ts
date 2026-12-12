@@ -135,10 +135,23 @@ describe('events update — configuration (Req 18, 18a, 18b)', () => {
     ['templateId', 'party'],
     ['eventType', 'social'],
     ['memberCount', 1],
+    ['cancelled', {at: 1, by: 'admin'}],
   ])('even an admin cannot change %s directly', async (field, value) => {
     await seed();
     const db = env.authenticatedContext('admin').firestore();
     await assertFails(updateDoc(doc(db, E), {[field]: value}));
+  });
+
+  test('a cancelled event stays ended or is archived, never opened again (#333)', async () => {
+    await seed();
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), E), {status: 'ended', cancelled: {at: 1, by: 'owner'}});
+    });
+    const db = env.authenticatedContext('admin').firestore();
+    await assertFails(updateDoc(doc(db, E), {status: 'published', statusSetAt: serverTimestamp()}));
+    await assertFails(updateDoc(doc(db, E), {cancelled: null}));
+    await assertSucceeds(updateDoc(doc(db, E), {title: 'Trip (cancelled)'}));
+    await assertSucceeds(updateDoc(doc(db, E), {status: 'archived', statusSetAt: serverTimestamp()}));
   });
 
   test('an admin can set the configuration', async () => {
