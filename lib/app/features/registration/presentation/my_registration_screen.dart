@@ -17,6 +17,7 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/event.dart';
 import 'package:crewpoint_app/app/features/money/presentation/widgets/payments_section.dart';
 import 'package:crewpoint_app/app/features/registration/application/my_waiting_provider.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
+import 'package:crewpoint_app/app/features/registration/presentation/widgets/cancel_registration.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/widgets/group_adults.dart';
 import 'package:crewpoint_app/app/features/registration/presentation/widgets/waiver_card.dart';
 
@@ -236,6 +237,29 @@ class MyRegistrationScreen extends ConsumerWidget {
               icon: CpIcons.actionEdit,
               expand: true,
               onPressed: () => context.go('/e/$slug/register'),
+            ),
+          // The family cancels before the deadline (#333), seeing the
+          // refund the policy gives first.
+          if (r.status != 'cancelled' &&
+              (v.deadline == null || DateTime.now().isBefore(v.deadline!)))
+            CpButton.text(
+              key: const Key('$_k.cancel'),
+              label: s.cancel,
+              icon: CpIcons.actionDelete,
+              onPressed: () async {
+                final done = await showCpSheet<bool>(
+                  context: context,
+                  title: s.cancelTitle,
+                  builder: (_) =>
+                      CancelRegistrationSheet(slug: slug, money: v.money),
+                );
+                if (done == true) {
+                  ref
+                    ..invalidate(myRegistrationProvider(key))
+                    ..invalidate(myRegistrationStatusProvider(key))
+                    ..invalidate(myWaitingRegistrationsProvider);
+                }
+              },
             ),
           CpButton.secondary(
             key: const Key('$_k.back'),

@@ -187,7 +187,9 @@ class _EventDetails extends ConsumerWidget {
     final closed = event.state == PublicEventState.closed;
     final words = event.wordsIn(context.languageCode);
 
-    final (status, statusIcon, statusTone) = closed
+    final (status, statusIcon, statusTone) = event.cancelled
+        ? (strings.cancelled, CpIcons.actionCancel, CpTagTone.quiet)
+        : closed
         ? (strings.closed, CpIcons.registrationClosed, CpTagTone.quiet)
         : event.placesRemain
         ? (strings.placesRemain, CpIcons.placesRemain, CpTagTone.accent)

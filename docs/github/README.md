@@ -16,8 +16,8 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 335 | [Stage 2B: Payment needed to confirm](issues/0335-stage-2b-payment-needed-to-confirm.md) | open |
 | 334 | [Stage 2B: Disputes and refunds made in Stripe](issues/0334-stage-2b-disputes-and-refunds-made-in-stripe.md) | open |
 | 333 | [Stage 2B: Refunds and cancellations](issues/0333-stage-2b-refunds-and-cancellations.md) | open |
-| 332 | [Stage 2B: Receipts](issues/0332-stage-2b-receipts.md) | open |
-| 331 | [Stage 2B: Donations](issues/0331-stage-2b-donations.md) | open |
+| 332 | [Stage 2B: Receipts](issues/0332-stage-2b-receipts.md) | closed |
+| 331 | [Stage 2B: Donations](issues/0331-stage-2b-donations.md) | closed |
 | 330 | [Stage 2B: Card payments](issues/0330-stage-2b-card-payments.md) | closed |
 | 329 | [Stage 2B: Stripe connection](issues/0329-stage-2b-stripe-connection.md) | closed |
 | 328 | [Stage 2B: Zelle and check reports and My registration Payments](issues/0328-stage-2b-zelle-and-check-reports-and-my-registration-payment.md) | closed |
@@ -135,11 +135,12 @@ made by `scripts/mirror_github.py`. Rerun it after any change on GitHub.
 | 17 | [Wave 1: leaf packages + dead-dependency removal](issues/0017-wave-1-leaf-packages-dead-dependency-removal.md) | closed |
 | 16 | [Dependency refresh + all-platform launch verification](issues/0016-dependency-refresh-all-platform-launch-verification.md) | open |
 
-## Pull requests (232)
+## Pull requests (233)
 
 | # | Title | State |
 | --- | --- | --- |
-| 358 | [feat(money): let families add a donation and help with processing fees](pulls/0358-feat-money-let-families-add-a-donation-and-help-with-process.md) | open |
+| 359 | [feat(money): give every payment a numbered receipt PDF](pulls/0359-feat-money-give-every-payment-a-numbered-receipt-pdf.md) | merged |
+| 358 | [feat(money): let families add a donation and help with processing fees](pulls/0358-feat-money-let-families-add-a-donation-and-help-with-process.md) | merged |
 | 357 | [feat(money): let families pay by card through Stripe Checkout](pulls/0357-feat-money-let-families-pay-by-card-through-stripe-checkout.md) | merged |
 | 356 | [feat(money): ask the Owner the country of the event's Stripe account](pulls/0356-feat-money-ask-the-owner-the-country-of-the-event-s-stripe-a.md) | merged |
 | 355 | [feat(money): make event Stripe accounts with Accounts v2](pulls/0355-feat-money-make-event-stripe-accounts-with-accounts-v2.md) | merged |

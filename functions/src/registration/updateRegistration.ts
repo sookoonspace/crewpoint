@@ -259,6 +259,7 @@ export const updateRegistration = onCall({timeoutSeconds: 60}, async (request) =
         const before = new Map(peopleSnap.docs.map((d) => [d.id, d.data().paymentStatus ?? null]));
         writeMoney(tx, {
           eventRef, regRef: regDoc.ref, registrationStatus: reg.status, registrationPaymentStatus: reg.paymentStatus ?? null,
+          registrationRefundOwed: reg.refundOwed === true,
           money: moneySnap.exists ? moneySnap.data() : undefined, group: mirrorOf(groupDoc),
           people: ids.map((id) => ({ref: eventRef.collection("participants").doc(id), paymentStatus: before.get(id) ?? null})),
         }, {fee});

@@ -21,6 +21,9 @@ const {priceGroupNow} = require('../src/money/groupFees');
 const gateway = require('../src/money/gateway');
 const {startCheckout} = require('../src/money/checkout');
 const {handleStripeWebhook} = require('../src/money/stripeWebhook');
+const {cancelRegistration} = require('../src/registration/cancelRegistration');
+const {issueRefund, getRefundsDue} = require('../src/money/refunds');
+const {clock} = require('../src/utils/clock');
 /* eslint-enable @typescript-eslint/no-var-requires */
 
 const E = 'derod';
@@ -359,5 +362,90 @@ describe('Receipts (#332)', () => {
     expect(page).toContain('$101.00');
     const english = receiptHtml({...view, language: 'en'});
     expect(english).not.toContain('નોંધણી');
+  });
+});
+
+describe('Refunds and cancellations (#333)', () => {
+  const realNow = clock.now;
+  afterEach(() => {
+    clock.now = realNow;
+  });
+  /** F[n] pays the whole fee by card through the fake Stripe. */
+  async function paidByCard(fake: FakeGateway, uid: string, n: number) {
+    await payByCard(uid);
+    const session = [...fake.sessions.values()].pop()!;
+    fake.pay(session.id);
+    await stripeSends(fake, 'checkout.session.completed', session.id, `evt_${uid}_${n}`);
+  }
+  const cancelMine = (uid: string) => ftest.wrap(cancelRegistration)({auth: {uid}, data: {slug: SLUG}});
+
+  test('C-06 F8 cancels after paying $300: the treasurer refunds $300 to the card; F8 leaves every count and total, and the record is kept', async () => {
+    const fake = await cardReady();
+    const f8 = await registerId('f8', [aged('Nilesh', 52), aged('Hema', 50)]);
+    await paidByCard(fake, 'f8', 1);
+    expect(await moneyOf(f8)).toEqual(expect.objectContaining({paid: 30000, status: 'paid'}));
+    const places = async () => (await db().doc(`events/${E}/registrationTally/current`).get()).data()!.placesUsed;
+    expect(await places()).toBe(2);
+
+    // No refund policy set: the family's request is the whole $300, and nothing is refunded yet.
+    expect(await cancelMine('f8')).toEqual({status: 'cancelled', refundRequested: 30000});
+    expect((await moneyOf(f8)).refunded ?? 0).toBe(0);
+    expect(fake.calls.some((c) => c.op === 'createRefund')).toBe(false);
+    const due = await treasurer(getRefundsDue, {});
+    expect(due.rows).toEqual([expect.objectContaining({registrationId: f8, refundDue: 30000, groupName: 'f8'})]);
+
+    await treasurer(issueRefund, {registrationId: f8, amount: 30000, method: 'card'});
+    expect(fake.calls.filter((c) => c.op === 'createRefund')).toHaveLength(1);
+    expect(await moneyOf(f8)).toEqual(expect.objectContaining({refunded: 30000, refundDue: 0, status: 'refunded'}));
+    expect(await places()).toBe(0);
+    expect(await tally()).toEqual(expect.objectContaining({billed: 0, paid: 0, outstanding: 0, refundDue: 0}));
+    // The cancellation and the refund stay on record, with a refund receipt.
+    const reg = (await db().doc(`events/${E}/registrations/${f8}`).get()).data()!;
+    expect(reg).toEqual(expect.objectContaining({status: 'cancelled', cancelReason: 'byGroup'}));
+    const log = (await db().collection(`events/${E}/registrations/${f8}/changes`).get()).docs.map((d) => d.data().action);
+    expect(log).toEqual(expect.arrayContaining(['cancelled', 'refundRequested', 'refundIssued']));
+    expect((await ledger()).find((e) => e.kind === 'refund')).toEqual(expect.objectContaining({
+      method: 'card', amount: 30000, receiptNumber: '0002',
+    }));
+  });
+
+  test('C-10 F5 removes Rohan after paying $450: $150 refund due, handled by the treasurer', async () => {
+    const f5 = await registerId('f5', [aged('Vikram', 47), aged('Anjali', 45), aged('Rohan', 18), aged('Tara', 14)]);
+    await treasurer(recordPayment, {registrationId: f5, amount: 45000, method: 'check', reference: '1043'});
+    const people = (await db().collection(`events/${E}/participants`).where('registrationId', '==', f5).get()).docs
+      .filter((d) => d.data().name !== 'Rohan')
+      .map((d) => ({id: d.id, name: d.data().name, birthDate: d.data().isChild ? '2013-01-01' : '1980-01-01', answers: {}}));
+    await ftest.wrap(updateRegistration)({
+      auth: {uid: 'f5', token: {email: 'f5@example.com'}},
+      data: {slug: SLUG, groupName: 'f5', contact: {email: 'f5@example.com'}, groupAnswers: {}, people},
+    });
+    expect(await moneyOf(f5)).toEqual(expect.objectContaining({refundDue: 15000, status: 'paid'}));
+    expect((await treasurer(getRefundsDue, {})).rows).toEqual([expect.objectContaining({registrationId: f5, refundDue: 15000})]);
+
+    await treasurer(issueRefund, {registrationId: f5, amount: 15000, method: 'check', reference: '501'});
+    expect(await moneyOf(f5)).toEqual(expect.objectContaining({refunded: 15000, refundDue: 0, balanceDue: 0, status: 'paid'}));
+    expect((await treasurer(getRefundsDue, {})).rows).toEqual([]);
+  });
+
+  test('C-13 the refund window is a setting: 100% until Jun 1, 50% until Jul 1, none after, on the day the family cancels', async () => {
+    await db().doc(`events/${E}`).update({'settings.money.refundPolicy': {
+      steps: [{until: Date.UTC(2027, 5, 1), percent: 100}, {until: Date.UTC(2027, 6, 1), percent: 50}],
+      afterPercent: 0, keepCardFee: false,
+    }});
+    const ids: Record<string, string> = {};
+    for (const uid of ['f1', 'f2', 'f3']) {
+      ids[uid] = await registerId(uid, [aged(uid, 40), aged(`${uid}b`, 40)]);
+      await treasurer(recordPayment, {registrationId: ids[uid], amount: 30000, method: 'cash'});
+    }
+    clock.now = () => Date.UTC(2027, 4, 20);
+    expect((await cancelMine('f1')).refundRequested).toBe(30000);
+    clock.now = () => Date.UTC(2027, 5, 20);
+    expect((await cancelMine('f2')).refundRequested).toBe(15000);
+    clock.now = () => Date.UTC(2027, 6, 5);
+    expect((await cancelMine('f3')).refundRequested).toBe(0);
+    // The $0 request still reaches the treasurer, who decides.
+    const due = await treasurer(getRefundsDue, {});
+    expect(due.rows.map((r: {registrationId: string}) => r.registrationId).sort()).toEqual(Object.values(ids).sort());
+    expect(due.total).toBe(45000);
   });
 });

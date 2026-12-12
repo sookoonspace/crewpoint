@@ -5888,6 +5888,8 @@ class EventPageStrings {
   String get registerSoonHelp => _l.eventPageRegisterSoonHelp;
   String get backToEvent => _l.eventPageBackToEvent;
   String get seeMyRegistration => _l.eventPageSeeMyRegistration;
+  // Refunds and cancellations (#333).
+  String get cancelled => _l.eventPageCancelled;
 }
 
 /// Light sign-in for registering and email sign-in links (#241),
@@ -6149,6 +6151,19 @@ class MyRegistrationStrings {
   String get acceptInviteFailed => _l.myRegistrationAcceptInviteFailed;
   String get useAnotherAccount => _l.myRegistrationUseAnotherAccount;
   String get openEvent => _l.myRegistrationOpenEvent;
+  // Refunds and cancellations (#333).
+  String get cancel => _l.myRegistrationCancel;
+  String get cancelTitle => _l.myRegistrationCancelTitle;
+  String get cancelBody => _l.myRegistrationCancelBody;
+  String cancelRefund(String amount) => _l.myRegistrationCancelRefund(amount);
+  String get cancelNoRefund => _l.myRegistrationCancelNoRefund;
+  String get cancelDonation => _l.myRegistrationCancelDonation;
+  String get cancelKeep => _l.myRegistrationCancelKeep;
+  String get cancelConfirm => _l.myRegistrationCancelConfirm;
+  String get cancelDone => _l.myRegistrationCancelDone;
+  String get cancelOffline => _l.myRegistrationCancelOffline;
+  String get cancelClosed => _l.myRegistrationCancelClosed;
+  String get cancelFailed => _l.myRegistrationCancelFailed;
 }
 
 /// The web app's new version banner, translated (ARB).
@@ -6760,6 +6775,57 @@ class MoneyStrings {
   String receiptDownload(String number) => _l.moneyReceiptDownload(number);
   String get receiptOffline => _l.moneyReceiptOffline;
   String get receiptFailed => _l.moneyReceiptFailed;
+  // Refunds and cancellations (#333).
+  String refundRequested(String amount) => _l.moneyRefundRequested(amount);
+  String get refundSent => _l.moneyRefundSent;
+  String refundNone(String reason) => _l.moneyRefundNone(reason);
+  String get refund => _l.moneyRefund;
+  String refundRequestPolicy(String amount, String percent) => _l.moneyRefundRequestPolicy(amount, percent);
+  String refundRequestFull(String amount) => _l.moneyRefundRequestFull(amount);
+  String get refundRequestRefunded => _l.moneyRefundRequestRefunded;
+  String refundRequestDismissed(String reason) => _l.moneyRefundRequestDismissed(reason);
+  String get dismissRequest => _l.moneyDismissRequest;
+  String get dismissTitle => _l.moneyDismissTitle;
+  String get dismissReason => _l.moneyDismissReason;
+  String get dismissed => _l.moneyDismissed;
+  String get refundBy => _l.moneyRefundBy;
+  String get refundCard => _l.moneyRefundCard;
+  String get refundZelle => _l.moneyRefundZelle;
+  String refundFeeHelp(String amount) => _l.moneyRefundFeeHelp(amount);
+  String refundCardHelp(String amount) => _l.moneyRefundCardHelp(amount);
+  String get refundOutside => _l.moneyRefundOutside;
+  String get refundZelleReference => _l.moneyRefundZelleReference;
+  String get refundReferenceNeeded => _l.moneyRefundReferenceNeeded;
+  String get refundFromDonation => _l.moneyRefundFromDonation;
+  String refundFromDonationHelp(String amount) => _l.moneyRefundFromDonationHelp(amount);
+  String get refundReason => _l.moneyRefundReason;
+  String refundSave(String amount) => _l.moneyRefundSave(amount);
+  String get refundDone => _l.moneyRefundDone;
+  String get refundTooMuch => _l.moneyRefundTooMuch;
+  String get refundCardTooMuch => _l.moneyRefundCardTooMuch;
+  String get refundInProgress => _l.moneyRefundInProgress;
+  String get refundStripe => _l.moneyRefundStripe;
+  String get entryMovedIn => _l.moneyEntryMovedIn;
+  String get entryMovedOut => _l.moneyEntryMovedOut;
+  String get refundsTitle => _l.moneyRefundsTitle;
+  String get refundsHelp => _l.moneyRefundsHelp;
+  String get refundsEmpty => _l.moneyRefundsEmpty;
+  String refundsTotal(String amount) => _l.moneyRefundsTotal(amount);
+  String refundsCancelled(String date) => _l.moneyRefundsCancelled(date);
+  String get refundsByGroup => _l.moneyRefundsByGroup;
+  String get refundsByCommittee => _l.moneyRefundsByCommittee;
+  String get refundsEventCancelled => _l.moneyRefundsEventCancelled;
+  String get refundsOverpaid => _l.moneyRefundsOverpaid;
+  String refundsRequested(String amount) => _l.moneyRefundsRequested(amount);
+  String get refundsFailed => _l.moneyRefundsFailed;
+  String get refundsOpen => _l.moneyRefundsOpen;
+  String get cancelEvent => _l.moneyCancelEvent;
+  String get cancelEventTitle => _l.moneyCancelEventTitle;
+  String get cancelEventBody => _l.moneyCancelEventBody;
+  String get cancelEventConfirm => _l.moneyCancelEventConfirm;
+  String cancelEventDone(String count, String refunds) => _l.moneyCancelEventDone(count, refunds);
+  String get cancelEventFailed => _l.moneyCancelEventFailed;
+  String get deleteHasMoney => _l.moneyDeleteHasMoney;
 }
 
 /// Age group changes and people already registered (#351).

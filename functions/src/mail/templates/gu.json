@@ -88,5 +88,17 @@
     "text": "નમસ્તે,\n\n{{eventTitle}} માટે રિફંડ કરવામાં આવ્યું છે. તમારી રિફંડ રસીદ {{number}} PDF તરીકે સાથે જોડેલી છે.\n\nતમે તેને ફરીથી તમારી {{word.registration.one.lower}}માંથી ડાઉનલોડ કરી શકો છો:\n\n{{link}}\n\nCrewPoint",
     "push": "{{eventTitle}} માટે તમારી રિફંડ રસીદ {{number}} તૈયાર છે.",
     "button": "મારી {{word.registration.one.lower}} જુઓ"
+  },
+  "refundRequested": {
+    "subject": "{{groupName}}એ {{eventTitle}} માટે રદ કર્યું છે અને રિફંડ બાકી છે",
+    "text": "નમસ્તે,\n\n{{groupName}}એ ચુકવણી પછી {{eventTitle}} માટેની તેમની {{word.registration.one.lower}} રદ કરી છે, તેથી બાકી રિફંડ હેઠળ રિફંડની વિનંતી રાહ જુએ છે. હજી કંઈ રિફંડ કરવામાં આવ્યું નથી.\n\nરિફંડ કરવા કે વિનંતી નકારવા તેમની {{word.registration.one.lower}} ખોલો:\n\n{{link}}\n\nCrewPoint",
+    "push": "{{groupName}}એ {{eventTitle}} માટે રદ કર્યું છે. રિફંડની વિનંતી રાહ જુએ છે.",
+    "button": "{{word.registration.one.lower}} ખોલો"
+  },
+  "eventCancelled": {
+    "subject": "{{eventTitle}} રદ કરવામાં આવ્યો છે",
+    "text": "નમસ્તે,\n\nઅમને દુઃખ સાથે જણાવવું પડે છે કે {{eventTitle}} રદ કરવામાં આવ્યો છે, અને તેની સાથે તમારી {{word.registration.one.lower}} પણ.\n\nજો તમે ચુકવણી કરી હોય, તો આયોજક તમારા રિફંડ વિશે તમારો સંપર્ક કરશે. રિફંડ મોકલાય ત્યારે તમને રિફંડ રસીદ મળશે.\n\nતમે તમારી {{word.registration.one.lower}} અહીં જોઈ શકો છો:\n\n{{link}}\n\nCrewPoint",
+    "push": "{{eventTitle}} રદ કરવામાં આવ્યો છે.",
+    "button": "મારી {{word.registration.one.lower}} જુઓ"
   }
 }

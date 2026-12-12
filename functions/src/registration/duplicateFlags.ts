@@ -6,6 +6,7 @@ import {requirePermission} from "../events/members";
 import {recalculateEvent} from "../counts/recalculate";
 import {clock} from "../utils/clock";
 import {duplicateKeys} from "./duplicates";
+import {moveMoney, readMergeMoney} from "../money/transfer";
 import {applyRegistrationMembership} from "./membership";
 import {offerOnwardNow} from "./offers";
 
@@ -29,8 +30,9 @@ import {offerOnwardNow} from "./offers";
  * registration is `cancelled` with `cancelReason: merged` and
  * `mergedInto`, places and counts follow at once, both change logs record
  * it, and what registering gave the other contact and adults is taken
- * back unless they are adults of the kept group (Req 40). A payment on
- * the merged registration is noted for finance (Req 42).
+ * back unless they are adults of the kept group (Req 40). Money moves to the
+ * kept registration with a `transfer` entry on each side and is logged as
+ * `moneyMoved` (`money/transfer.ts`, Spec #321 Req 36, #333).
  */
 
 const db = () => getFirestore();
@@ -261,6 +263,7 @@ export const mergeRegistrations = onCall({timeoutSeconds: 120}, async (request) 
         event: eventDoc.data()!, groupId: mergeGroupRef.id, adults: mergeGroup.data()?.adultUids ?? [],
         contactUid: merge.contactUid,
       });
+      const mergeMoney = await readMergeMoney(tx, eventRef, keepId, mergeId);
       const now = FieldValue.serverTimestamp();
       const keepPerson = new Map(keepPeople.docs.map((d) => [d.id, d]));
 
@@ -314,14 +317,14 @@ export const mergeRegistrations = onCall({timeoutSeconds: 120}, async (request) 
       if (mergeGroup.exists) tx.update(mergeGroupRef, {registrationStatus: "cancelled", updatedAt: now});
       if (keepGroup.exists) tx.update(keepGroupRef, {updatedAt: now});
       if (pairRef.exists) tx.update(pairRef.ref, {status: "merged", updatedAt: now});
-      // A merged-away payment is noted for finance (Req 42); 2B handles it.
-      const paid = (typeof merge.amountPaid === "number" && merge.amountPaid > 0) ||
-        (Array.isArray(merge.payments) && merge.payments.length > 0);
+      // Payments, refunds, reports and donations move to the kept
+      // registration (Spec #321 Req 36, #333); nothing is charged or refunded.
+      const moneyMoved = moveMoney(tx, mergeMoney, {by: uid!, keepGroupId: keepGroupRef.id, mergedStatus: "cancelled"});
       tx.set(keepDoc.ref.collection("changes").doc(), {
-        at: now, by: uid, action: "merged", from: mergeId, moved, same: same.length, ...(paid ? {financeNote: true} : {}),
+        at: now, by: uid, action: "merged", from: mergeId, moved, same: same.length, ...(moneyMoved ? {moneyMoved: true} : {}),
       });
       tx.set(mergeDoc.ref.collection("changes").doc(), {
-        at: now, by: uid, action: "mergedInto", into: keepId, ...(paid ? {financeNote: true} : {}),
+        at: now, by: uid, action: "mergedInto", into: keepId, ...(moneyMoved ? {moneyMoved: true} : {}),
       });
       // The other contact and adults lose what registering gave them,
       // unless the kept group still gives it (Req 40, B-11).

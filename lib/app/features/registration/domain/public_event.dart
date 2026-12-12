@@ -50,6 +50,7 @@ class PublicEvent {
     this.waysToPay = const [],
     this.price,
     this.contactLine,
+    this.cancelled = false,
   });
 
   factory PublicEvent.fromMap(Map<String, dynamic> data) {
@@ -98,8 +99,12 @@ class PublicEvent {
           ?MoneyMethod.tryParse(m),
       ],
       price: PublicPrice.tryParse(data['price']),
+      cancelled: data['cancelled'] == true,
     );
   }
+
+  /// The Owner cancelled the event (#333).
+  final bool cancelled;
 
   final PublicEventState state;
   final String slug;

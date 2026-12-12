@@ -1,7 +1,8 @@
 # Issue #332: Stage 2B: Receipts
 
-- **State:** open
+- **State:** closed
 - **Opened:** 2026-12-08 by sookoonspace
+- **Closed:** 2026-12-12
 - **Labels:** none
 - **Link:** https://github.com/sookoonspace/crewpoint/issues/332
 

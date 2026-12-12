@@ -1,7 +1,8 @@
 # Issue #331: Stage 2B: Donations
 
-- **State:** open
+- **State:** closed
 - **Opened:** 2026-12-08 by sookoonspace
+- **Closed:** 2026-12-11
 - **Labels:** none
 - **Link:** https://github.com/sookoonspace/crewpoint/issues/331
 

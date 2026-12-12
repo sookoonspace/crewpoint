@@ -18,6 +18,9 @@ import 'package:crewpoint_app/app/features/money/domain/money_format.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_settings.dart'
     show parseAmount;
 import 'package:crewpoint_app/app/features/money/presentation/widgets/receipt_download.dart';
+import 'package:crewpoint_app/app/features/money/presentation/widgets/refund_sheet.dart';
+import 'package:crewpoint_app/app/features/money/domain/my_money.dart'
+    show RefundRequestStatus, RefundSuggestion;
 import 'package:crewpoint_app/app/features/money/presentation/widgets/payment_status.dart';
 import 'package:crewpoint_app/app/features/money/presentation/widgets/report_review.dart';
 import 'package:crewpoint_app/app/features/schedule/domain/models/session.dart';
@@ -144,6 +147,39 @@ class _MoneySectionState extends ConsumerState<MoneySection> {
     );
   }
 
+  Future<void> _refund() => _openSheet(
+    () => RefundSheet(eventId: widget.event.id, money: widget.money),
+    context.strings.money.refund,
+  );
+
+  /// Closes the refund request with a reason (Req 33c).
+  Future<void> _dismiss() async {
+    final s = context.strings.money;
+    final reason = await showCpTextPrompt(
+      context: context,
+      title: s.dismissTitle,
+      label: s.dismissReason,
+      confirmLabel: s.dismissRequest,
+      cancelLabel: s.cancel,
+      fieldKey: const Key('$_k.dismiss.reason'),
+      confirmKey: const Key('$_k.dismiss.go'),
+      validator: (v) => (v ?? '').trim().isEmpty || v!.trim().length > 200
+          ? s.dismissReason
+          : null,
+    );
+    if (reason == null || reason.trim().isEmpty || !mounted) return;
+    await _run(
+      (_) => ref
+          .read(memberCallsProvider)
+          .dismissRefundRequest(
+            eventId: widget.event.id,
+            registrationId: widget.money.registrationId,
+            reason: reason.trim(),
+          ),
+      s.dismissed,
+    );
+  }
+
   Future<void> _openSheet(Widget Function() sheet, String title) async {
     final changed = await showCpSheet<bool>(
       context: context,
@@ -239,36 +275,15 @@ class _MoneySectionState extends ConsumerState<MoneySection> {
             canDecide: canRecord,
             onChanged: widget.onChanged,
           ),
-        if (m.refundDue > 0)
-          CpCard(
-            key: const Key('$_k.refundDue'),
-            padding: EdgeInsets.all(cp.space.lg),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: cp.space.sm,
-              children: [
-                Icon(
-                  CpIcons.statusInfo,
-                  size: cp.sizes.iconMd,
-                  color: cp.colors.due,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: cp.space.xs,
-                    children: [
-                      Text(
-                        s.refundDue(_amount(m.refundDue)),
-                        style: cp.type.titleMedium.copyWith(
-                          color: cp.colors.text,
-                        ),
-                      ),
-                      Text(s.refundDueHelp, style: muted),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        // Refund due and a cancellation's request (Req 9, 33c; #333).
+        if (m.refundDue > 0 || m.refundRequest != null)
+          _RefundCard(
+            money: m,
+            amount: _amount,
+            canRefund: canRefund,
+            busy: _busy,
+            onRefund: _refund,
+            onDismiss: _dismiss,
           ),
         CpSectionHeader(title: form.feeTitle),
         CpCard(
@@ -329,7 +344,7 @@ class _MoneySectionState extends ConsumerState<MoneySection> {
             key: const Key('$_k.newPricesNote'),
             style: muted,
           ),
-        if (canRecord || (canRefund && m.atNewPrices != null))
+        if (canRecord || (canRefund && (m.atNewPrices != null || m.refundable)))
           Wrap(
             spacing: cp.space.sm,
             runSpacing: cp.space.sm,
@@ -372,6 +387,13 @@ class _MoneySectionState extends ConsumerState<MoneySection> {
                   icon: CpIcons.paymentNoFee,
                   busy: _busy,
                   onPressed: _busy ? null : _noFee,
+                ),
+              if (canRefund && m.refundable)
+                CpButton.secondary(
+                  key: const Key('$_k.refund'),
+                  label: s.refund,
+                  icon: CpIcons.paymentRefunded,
+                  onPressed: _busy ? null : _refund,
                 ),
               if (canRefund && m.atNewPrices != null)
                 CpButton.secondary(
@@ -437,8 +459,110 @@ class _MoneySectionState extends ConsumerState<MoneySection> {
     MoneyEntryKind.adjustment when e.noFee == false => s.entryChargedAgain,
     MoneyEntryKind.adjustment when e.newPrices => s.entryNewPrices,
     MoneyEntryKind.adjustment => s.entryAdjusted,
+    MoneyEntryKind.transfer when e.amount >= 0 => s.entryMovedIn,
+    MoneyEntryKind.transfer => s.entryMovedOut,
     _ => s.entryOther,
   };
+}
+
+/// Refund due, with a cancellation's request (Req 33c; #333): what was
+/// asked and why, or how it was closed; Refund and Dismiss request for
+/// money.refund while it is open.
+class _RefundCard extends StatelessWidget {
+  const _RefundCard({
+    required this.money,
+    required this.amount,
+    required this.canRefund,
+    required this.busy,
+    required this.onRefund,
+    required this.onDismiss,
+  });
+
+  final GroupMoney money;
+  final String Function(int) amount;
+  final bool canRefund;
+  final bool busy;
+  final VoidCallback onRefund;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings.money;
+    final cp = context.cp;
+    final m = money;
+    final request = m.refundRequest;
+    final muted = cp.type.bodyMedium.copyWith(color: cp.colors.textMuted);
+    final open = request?.open ?? false;
+    return CpCard(
+      key: Key('$_k.refundDue.${request?.status.name ?? 'overpaid'}'),
+      padding: EdgeInsets.all(cp.space.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: cp.space.sm,
+        children: [
+          Icon(
+            m.refundDue > 0 || open ? CpIcons.statusInfo : CpIcons.statusDone,
+            size: cp.sizes.iconMd,
+            color: m.refundDue > 0 || open ? cp.colors.due : cp.colors.done,
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: cp.space.xs,
+              children: [
+                if (m.refundDue > 0)
+                  Text(
+                    s.refundDue(amount(m.refundDue)),
+                    key: const Key('$_k.refundDue'),
+                    style: cp.type.titleMedium.copyWith(color: cp.colors.text),
+                  ),
+                if (request != null)
+                  Text(
+                    switch (request.status) {
+                      RefundRequestStatus.open =>
+                        request.suggested == RefundSuggestion.full
+                            ? s.refundRequestFull(amount(request.amount))
+                            : s.refundRequestPolicy(
+                                amount(request.amount),
+                                '${request.percent}',
+                              ),
+                      RefundRequestStatus.refunded => s.refundRequestRefunded,
+                      RefundRequestStatus.dismissed => s.refundRequestDismissed(
+                        request.reason ?? '',
+                      ),
+                    },
+                    key: const Key('$_k.refundRequest'),
+                    style: open
+                        ? cp.type.bodyLarge.copyWith(color: cp.colors.text)
+                        : muted,
+                  ),
+                if (m.refundDue > 0) Text(s.refundDueHelp, style: muted),
+                if (canRefund && open)
+                  Wrap(
+                    spacing: cp.space.sm,
+                    runSpacing: cp.space.sm,
+                    children: [
+                      CpButton(
+                        key: const Key('$_k.refundRequest.refund'),
+                        label: s.refund,
+                        icon: CpIcons.paymentRefunded,
+                        onPressed: busy ? null : onRefund,
+                      ),
+                      CpButton.secondary(
+                        key: const Key('$_k.refundRequest.dismiss'),
+                        label: s.dismissRequest,
+                        busy: busy,
+                        onPressed: busy ? null : onDismiss,
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A label with its amount, stacked when the text is large (UI

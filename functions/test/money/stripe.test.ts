@@ -133,6 +133,25 @@ describe('the gateway seam', () => {
       expect((failed as {status: number; refused: boolean})).toEqual(expect.objectContaining({status: 400, refused: true}));
     });
 
+    test('a refund goes on the event\'s account, against the payment, with its tags and key (#333)', async () => {
+      const {sent, fn} = fetching(200, {id: 're_1', status: 'pending', amount: 15000});
+      const made = await new gateway.StripeGateway('sk_test_x', fn).createRefund({
+        accountId: 'acct_1', paymentIntent: 'pi_1', amount: 15000,
+        metadata: {eventId: E, registrationId: 'r1', project: 'p', refundKey: 'k1'}, idempotencyKey: 'refund-p-evt-k1-0',
+      });
+      expect(made).toEqual({id: 're_1', status: 'pending', amount: 15000});
+      const {url, init} = sent[0];
+      expect(url).toBe('https://api.stripe.com/v1/refunds');
+      expect(init.headers).toEqual(expect.objectContaining({
+        'Stripe-Account': 'acct_1', 'Idempotency-Key': 'refund-p-evt-k1-0', 'Stripe-Version': gateway.STRIPE_API_VERSION,
+      }));
+      const body = decodeURIComponent(init.body!);
+      expect(body).toContain('payment_intent=pi_1');
+      expect(body).toContain('amount=15000');
+      expect(body).toContain('metadata[registrationId]=r1');
+      expect(body).not.toMatch(/application_fee/);
+    });
+
     test('no JSON request may set an application fee either', () => {
       expect(() => gateway.jsonBody({configuration: {merchant: {application_fee_amount: 5}}})).toThrow(/application fee/);
       expect(gateway.jsonBody({dashboard: 'full'})).toBe('{"dashboard":"full"}');

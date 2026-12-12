@@ -1,0 +1,20 @@
+{
+  "_comment": "Spec #321 Req 31, 32, 33c; L15, L35 (#333): the refund a cancellation suggests. A family's cancellation gets the policy's percent of the fee paid (net of refunds) by the date it cancels: the first step whose until (milliseconds) is not past, else afterPercent; no policy means everything back. With keepCardFee the card fee on the fee's card payments (2.9% + 30c of each fee part, Stripe's US rate) is kept back before the percent. A committee cancellation suggests everything paid. Donations are never in it. Amounts are cents, rounded to the nearest cent. Run by functions/test/money/refundPolicy.test.ts.",
+  "cases": [
+    {"name": "before the first date: that step's percent", "policy": {"steps": [{"until": 1780000000000, "percent": 100}, {"until": 1782000000000, "percent": 50}], "afterPercent": 0}, "feePaid": 30000, "at": 1779000000000, "expected": 30000},
+    {"name": "on the date itself the step still applies", "policy": {"steps": [{"until": 1780000000000, "percent": 100}, {"until": 1782000000000, "percent": 50}], "afterPercent": 0}, "feePaid": 30000, "at": 1780000000000, "expected": 30000},
+    {"name": "between the dates: the later step (C-13)", "policy": {"steps": [{"until": 1780000000000, "percent": 100}, {"until": 1782000000000, "percent": 50}], "afterPercent": 0}, "feePaid": 30000, "at": 1781000000000, "expected": 15000},
+    {"name": "after the last date: afterPercent", "policy": {"steps": [{"until": 1780000000000, "percent": 100}, {"until": 1782000000000, "percent": 50}], "afterPercent": 0}, "feePaid": 30000, "at": 1783000000000, "expected": 0},
+    {"name": "a policy with no dates gives afterPercent", "policy": {"steps": [], "afterPercent": 25}, "feePaid": 30000, "at": 1783000000000, "expected": 7500},
+    {"name": "no policy: everything paid back", "policy": null, "feePaid": 30000, "at": 1783000000000, "expected": 30000},
+    {"name": "only the fee paid so far counts: a part payment", "policy": {"steps": [{"until": 1782000000000, "percent": 50}], "afterPercent": 0}, "feePaid": 10000, "at": 1781000000000, "expected": 5000},
+    {"name": "nothing paid, nothing back", "policy": {"steps": [], "afterPercent": 100}, "feePaid": 0, "at": 1781000000000, "expected": 0},
+    {"name": "keeping the card fee: 2.9% + 30c of each card payment's fee part comes off first", "policy": {"steps": [{"until": 1782000000000, "percent": 100}], "afterPercent": 0, "keepCardFee": true}, "feePaid": 30000, "cardFeeParts": [30000], "at": 1781000000000, "expected": 29100},
+    {"name": "keeping the card fee with 50%: half of what is left after it", "policy": {"steps": [{"until": 1782000000000, "percent": 50}], "afterPercent": 0, "keepCardFee": true}, "feePaid": 30000, "cardFeeParts": [20000, 10000], "at": 1781000000000, "expected": 14535},
+    {"name": "keeping the card fee touches nothing paid by check or Zelle", "policy": {"steps": [], "afterPercent": 100, "keepCardFee": true}, "feePaid": 30000, "cardFeeParts": [], "at": 1781000000000, "expected": 30000},
+    {"name": "the card fee is not kept unless the policy says so", "policy": {"steps": [], "afterPercent": 100}, "feePaid": 30000, "cardFeeParts": [30000], "at": 1781000000000, "expected": 30000},
+    {"name": "rounded to the nearest cent", "policy": {"steps": [], "afterPercent": 33}, "feePaid": 10001, "at": 1781000000000, "expected": 3300},
+    {"name": "never below nothing", "policy": {"steps": [], "afterPercent": 100, "keepCardFee": true}, "feePaid": 20, "cardFeeParts": [20], "at": 1781000000000, "expected": 0},
+    {"name": "a committee cancellation suggests everything paid (L35)", "committee": true, "policy": {"steps": [], "afterPercent": 0, "keepCardFee": true}, "feePaid": 30000, "cardFeeParts": [30000], "at": 1783000000000, "expected": 30000}
+  ]
+}

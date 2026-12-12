@@ -39,6 +39,8 @@ class MoneyFigures {
     this.donationReceived = 0,
     this.disputeOpen = false,
     this.cancelled = false,
+    this.refundRequest = RefundRequestState.none,
+    this.refundRequested = 0,
   });
 
   final int fee;
@@ -50,6 +52,27 @@ class MoneyFigures {
   final int donationReceived;
   final bool disputeOpen;
   final bool cancelled;
+
+  /// The cancellation's refund request (Req 33c, #333); counts only once
+  /// the registration is cancelled.
+  final RefundRequestState refundRequest;
+
+  /// The open request's amount.
+  final int refundRequested;
+}
+
+/// Whether a cancellation's refund request was never made, is open, or was
+/// refunded or dismissed (#333).
+enum RefundRequestState {
+  none,
+  open,
+  closed;
+
+  static RefundRequestState parse(Object? raw) => switch (raw) {
+    'open' => open,
+    'closed' => closed,
+    _ => none,
+  };
 }
 
 @immutable
@@ -101,14 +124,38 @@ int processingHelpFor(int total) {
 /// The state of [f], with the status in the order of Req 2; see
 /// `functions/src/money/state.ts`.
 MoneyState moneyState(MoneyFigures f) {
-  final balanceDue = f.fee - f.paid + f.refunded;
   final net = f.paid - f.refunded;
+  if (f.cancelled) {
+    // A cancelled group owes nothing more (#333); see state.ts.
+    final refundDue = switch (f.refundRequest) {
+      RefundRequestState.closed => 0,
+      RefundRequestState.open => math.min(f.refundRequested, net),
+      RefundRequestState.none => net,
+    };
+    final status = f.noFee
+        ? PaymentStatus.noFee
+        : f.disputeOpen
+        ? PaymentStatus.disputed
+        : f.paid > 0 && net <= 0
+        ? PaymentStatus.refunded
+        : net > 0
+        ? PaymentStatus.paid
+        : f.pending > 0
+        ? PaymentStatus.pending
+        : PaymentStatus.unpaid;
+    return MoneyState(
+      balanceDue: 0,
+      amountToPay: 0,
+      outstanding: 0,
+      refundDue: math.max(0, refundDue),
+      status: status,
+    );
+  }
+  final balanceDue = f.fee - f.paid + f.refunded;
   final status = f.noFee
       ? PaymentStatus.noFee
       : f.disputeOpen
       ? PaymentStatus.disputed
-      : f.cancelled && f.paid > 0 && net <= 0
-      ? PaymentStatus.refunded
       : balanceDue <= 0
       ? PaymentStatus.paid
       : f.pending > 0 && net <= 0

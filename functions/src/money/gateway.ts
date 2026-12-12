@@ -76,6 +76,25 @@ export interface CheckoutSession {
   paymentIntent: string | null;
 }
 
+export interface CreateRefundArgs {
+  /** The account the payment was made on. */
+  accountId: string;
+  paymentIntent: string;
+  /** Cents; at most what is left of the payment. */
+  amount: number;
+  /** `eventId`, `registrationId`, `project`, `refundKey`, so the webhook knows it (#334). */
+  metadata: Record<string, string>;
+  idempotencyKey: string;
+}
+
+/** A Stripe refund, as CrewPoint needs it. */
+export interface StripeRefund {
+  id: string;
+  /** `pending`, `succeeded`, `failed`, `requires_action` or `canceled`. */
+  status: string;
+  amount: number;
+}
+
 export interface PaymentGateway {
   /**
    * A new Standard account for an event, tagged with [metadata], in
@@ -90,6 +109,8 @@ export interface PaymentGateway {
   /** Closes an open payment page; Stripe refuses one already paid. */
   expireCheckoutSession(accountId: string, sessionId: string): Promise<CheckoutSession>;
   retrieveCheckoutSession(accountId: string, sessionId: string): Promise<CheckoutSession>;
+  /** Refunds part or all of a card payment to the original card (#333). */
+  createRefund(args: CreateRefundArgs): Promise<StripeRefund>;
 }
 
 /** A Checkout session from Stripe's JSON. */
@@ -265,6 +286,13 @@ export class StripeGateway implements PaymentGateway {
     return sessionOf(await this.call("GET", `checkout/sessions/${encodeURIComponent(sessionId)}`,
       {}, undefined, accountId));
   }
+
+  async createRefund(a: CreateRefundArgs) {
+    const made = await this.call("POST", "refunds", {
+      payment_intent: a.paymentIntent, amount: a.amount, metadata: a.metadata, reason: "requested_by_customer",
+    }, a.idempotencyKey, a.accountId);
+    return {id: String(made.id ?? ""), status: String(made.status ?? ""), amount: typeof made.amount === "number" ? made.amount : a.amount};
+  }
 }
 
 /** Reaches nothing. The default under the emulators and `demo-` projects. */
@@ -288,6 +316,9 @@ export class RefusingGateway implements PaymentGateway {
     return this.refuse();
   }
   async retrieveCheckoutSession(): Promise<CheckoutSession> {
+    return this.refuse();
+  }
+  async createRefund(): Promise<StripeRefund> {
     return this.refuse();
   }
 }

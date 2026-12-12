@@ -227,6 +227,27 @@ class _RegistrationSummaryScreenState
           onTap: () => context.push('$_base/money'),
         ),
       ),
+      // Every group owing a refund (#333).
+      CpCard(
+        child: CpListRow(
+          key: const Key('$_k.refunds'),
+          leading: Icon(
+            CpIcons.paymentRefunded,
+            size: cp.sizes.iconMd,
+            color: m.refundDue > 0 ? cp.colors.due : cp.colors.textMuted,
+          ),
+          title: s.refundsOpen,
+          subtitle: m.refundDue > 0
+              ? s.refundsTotal(amount(m.refundDue))
+              : null,
+          trailing: Icon(
+            CpIcons.chevronRight,
+            size: cp.sizes.iconMd,
+            color: cp.colors.textMuted,
+          ),
+          onTap: () => context.push('$_base/money/refunds'),
+        ),
+      ),
     ];
   }
 

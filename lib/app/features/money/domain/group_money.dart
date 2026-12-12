@@ -151,6 +151,8 @@ class GroupMoney {
     this.history = const [],
     this.atNewPrices,
     this.reports = const [],
+    this.refundRequest,
+    this.cardRefundable = 0,
   });
 
   static GroupMoney? tryParse(Object? raw) {
@@ -230,6 +232,8 @@ class GroupMoney {
         for (final r in (raw['reports'] as List?) ?? const [])
           ?PaymentReport.tryParse(r),
       ],
+      refundRequest: RefundRequest.tryParse(raw['refundRequest']),
+      cardRefundable: _int(raw['cardRefundable']),
     );
   }
 
@@ -269,6 +273,22 @@ class GroupMoney {
 
   /// Zelle and check reports waiting for Finance (#328).
   final List<PaymentReport> reports;
+
+  /// The cancellation's refund request (#333), open or closed.
+  final RefundRequest? refundRequest;
+
+  /// What is left of the card payments to refund to the card (#333).
+  final int cardRefundable;
+
+  /// The fee paid less refunds: the most a refund takes from the fee.
+  int get feeRefundable => paid - refunded;
+
+  /// Whether anything can be refunded at all.
+  bool get refundable => feeRefundable > 0 || donationReceived > 0;
+
+  /// The amount a new refund starts at: the open request, else Refund due.
+  int get suggestedRefund =>
+      refundRequest?.open ?? false ? refundRequest!.amount : refundDue;
 
   /// The fee before Finance's adjustments and No fee.
   int get priced =>
@@ -310,4 +330,83 @@ class RegistrationMoneyLine {
   final int pending;
   final int outstanding;
   final int refundDue;
+}
+
+/// One group on the Refund due list (Spec #321 Req 33c, 35; #333), from
+/// `getRefundsDue`.
+@immutable
+class RefundDueRow {
+  const RefundDueRow({
+    required this.registrationId,
+    required this.groupName,
+    required this.refundDue,
+    this.groupId,
+    this.registrationStatus = '',
+    this.cancelReason,
+    this.feePaid = 0,
+    this.donationReceived = 0,
+    this.request,
+  });
+
+  static RefundDueRow? tryParse(Object? raw) {
+    if (raw is! Map || raw['registrationId'] is! String) return null;
+    return RefundDueRow(
+      registrationId: raw['registrationId'] as String,
+      groupId: raw['groupId'] as String?,
+      groupName: raw['groupName'] as String? ?? '',
+      registrationStatus: raw['registrationStatus'] as String? ?? '',
+      cancelReason: raw['cancelReason'] as String?,
+      refundDue: _int(raw['refundDue']),
+      feePaid: _int(raw['feePaid']),
+      donationReceived: _int(raw['donationReceived']),
+      request: RefundRequest.tryParse(raw['request']),
+    );
+  }
+
+  final String registrationId;
+  final String? groupId;
+  final String groupName;
+  final String registrationStatus;
+
+  /// `byGroup`, `byCommittee`, `eventCancelled` or `merged`, when cancelled.
+  final String? cancelReason;
+  final int refundDue;
+  final int feePaid;
+  final int donationReceived;
+  final RefundRequest? request;
+
+  bool get cancelled => registrationStatus == 'cancelled';
+}
+
+/// The Refund due list: every group owing a refund, and whether the event
+/// was cancelled.
+@immutable
+class RefundsDue {
+  const RefundsDue({
+    required this.currency,
+    this.total = 0,
+    this.rows = const [],
+    this.cancelledAt,
+  });
+
+  static RefundsDue tryParse(Object? raw) {
+    final m = raw is Map ? raw : const <Object?, Object?>{};
+    final cancelled = m['cancelled'] is Map ? m['cancelled'] as Map : null;
+    return RefundsDue(
+      currency: m['currency'] as String? ?? 'USD',
+      total: _int(m['total']),
+      rows: [
+        for (final r in (m['rows'] as List?) ?? const [])
+          ?RefundDueRow.tryParse(r),
+      ],
+      cancelledAt: cancelled == null ? null : _time(cancelled['at']),
+    );
+  }
+
+  final String currency;
+  final int total;
+  final List<RefundDueRow> rows;
+
+  /// When the Owner cancelled the event, or null.
+  final DateTime? cancelledAt;
 }

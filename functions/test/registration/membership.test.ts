@@ -107,7 +107,7 @@ describe('membership through the registration role', () => {
     await seed();
     await register('asha');
     const result = await cancel('asha');
-    expect(result).toEqual({status: 'cancelled'});
+    expect(result).toEqual({status: 'cancelled', refundRequested: null});
     expect(await member('asha')).toBeUndefined();
     const e = await event();
     expect(e.memberIds).not.toContain('asha');

@@ -32,7 +32,8 @@ import {findMyRegistration} from "../registration/myGroups";
 import {registrationOf} from "../registration/registrationSettings";
 import {contactEmail} from "../registration/contact";
 import {moneyDoc, storedFeeOf} from "./fees";
-import {formMoneyOf} from "./moneyOf";
+import {formMoneyOf, moneyOf} from "./moneyOf";
+import {suggestedRefund} from "./refundPolicy";
 import {cardOffered, openCheckoutOf} from "./checkout";
 import {figuresOf, readMoneyContext, writeMoney} from "./record";
 import {allocatePayment, moneyState} from "./state";
@@ -310,8 +311,9 @@ export async function reportViews(eventRef: Ref, registrationId: string) {
  * refunds from the ledger, their reports (pending and rejected; confirmed
  * ones are payments), the figures and status, and the ways to pay with
  * Zelle and check details and the refund policy, whether card is offered
- * (`cardOffered`) and the open card payment page (`checkout`, #330). Null
- * without a fee.
+ * (`cardOffered`) and the open card payment page (`checkout`, #330), the
+ * policy's refund if cancelled now (`cancelRefund`) and the refund request
+ * (`refundRequest`, #333). Null without a fee.
  */
 export async function ownMoney(eventRef: Ref, event: Data, registrationId: string, names: Map<string, {
   name: string; categoryId: string | null;
@@ -363,5 +365,24 @@ export async function ownMoney(eventRef: Ref, event: Data, registrationId: strin
     // Card offered at all, Ready or not (Req 16a), and the open payment page.
     cardOffered: cardOffered(event),
     checkout: openCheckoutOf(m, clock.now()),
+    // What cancelling now would ask back under the refund policy, and the
+    // cancellation's request once made (Req 32, 33c; #333).
+    cancelRefund: num(m.paid) - num(m.refunded) > 0 ? suggestedRefund({
+      policy: moneyOf(event).refundPolicy, feePaid: num(m.paid) - num(m.refunded), at: clock.now(), by: "group",
+      cardFeeParts: ledger.docs.filter((d) => d.data().kind === "payment" && d.data().method === "card")
+        .map((d) => num(d.data().feePart)),
+    }) : null,
+    refundRequest: refundRequestView(m.refundRequest),
+  };
+}
+
+/** A stored refund request for the app (#333), or null. */
+export function refundRequestView(request: unknown) {
+  if (!request || typeof request !== "object") return null;
+  const r = request as Data;
+  return {
+    amount: num(r.amount), suggested: r.suggested === "full" ? "full" : "policy", percent: num(r.percent),
+    at: num(r.at), status: r.status === "refunded" || r.status === "dismissed" ? r.status : "open",
+    reason: typeof r.reason === "string" ? r.reason : null,
   };
 }

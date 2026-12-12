@@ -7,6 +7,7 @@ import 'package:crewpoint_app/app/features/dashboard/domain/models/invite.dart';
 import 'package:crewpoint_app/app/features/registration/domain/public_event.dart';
 import 'package:crewpoint_app/app/features/registration/domain/my_registration.dart';
 import 'package:crewpoint_app/app/features/registration/domain/registration_form.dart';
+import 'package:crewpoint_app/app/features/money/domain/group_money.dart';
 import 'package:crewpoint_app/app/features/money/domain/money_account.dart';
 import 'package:crewpoint_app/app/features/money/domain/my_money.dart';
 import 'package:crewpoint_app/app/features/participants/domain/models/category.dart';
@@ -463,6 +464,46 @@ abstract interface class MemberCalls {
     String? eventId,
     required String number,
   });
+
+  /// Cancels the caller's own registration (`cancelRegistration` by slug,
+  /// #333); returns the refund the policy asks back for them, in cents, or
+  /// null when nothing was paid. Refusals carry `details.reason`: `closed`,
+  /// `alreadyCancelled`.
+  Future<int?> cancelMyRegistration(String slug);
+
+  /// Refunds a registration (Spec #321 Req 33, #333): [amount] cents by
+  /// [method] (`card` to the original card through Stripe, or `cash`,
+  /// `check`, `zelle` recorded with a [reference]), [donationPart] of it
+  /// from the donation. Needs money.refund. Refusals carry
+  /// `details.reason`: `invalid`, `notPaid`, `tooMuch`, `cardTooMuch`,
+  /// `refundInProgress`, `stripeUnavailable`.
+  Future<void> issueRefund({
+    required String eventId,
+    required String registrationId,
+    required int amount,
+    required String method,
+    int donationPart = 0,
+    String? reference,
+    String? reason,
+    required String idempotencyKey,
+  });
+
+  /// Closes a cancellation's refund request without refunding, with a
+  /// [reason] (Req 33c). Needs money.refund. Refusal `noRequest`.
+  Future<void> dismissRefundRequest({
+    required String eventId,
+    required String registrationId,
+    required String reason,
+  });
+
+  /// Every group owing a refund or with an open request (Req 33c, 35).
+  /// Needs money.read.
+  Future<RefundsDue> getRefundsDue(String eventId);
+
+  /// The Owner cancels the event (Req 35, #333): every registration is
+  /// cancelled and paying groups get full refund requests. Returns how
+  /// many were cancelled and how many have a refund due.
+  Future<({int cancelled, int refundsDue})> cancelEvent(String eventId);
 
   /// Who would move to another age group if the event's age groups became
   /// [categories] (#351). Writes nothing. Needs `event.manage`.
@@ -1223,6 +1264,57 @@ class FirebaseMemberCalls implements MemberCalls {
     return (
       filename: result['filename'] as String? ?? '$number.pdf',
       pdf: base64Decode(result['pdf'] as String),
+    );
+  }
+
+  @override
+  Future<int?> cancelMyRegistration(String slug) async =>
+      ((await _call('cancelRegistration', {'slug': slug}))['refundRequested']
+              as num?)
+          ?.toInt();
+
+  @override
+  Future<void> issueRefund({
+    required String eventId,
+    required String registrationId,
+    required int amount,
+    required String method,
+    int donationPart = 0,
+    String? reference,
+    String? reason,
+    required String idempotencyKey,
+  }) => _call('issueRefund', {
+    'eventId': eventId,
+    'registrationId': registrationId,
+    'amount': amount,
+    'method': method,
+    'donationPart': donationPart,
+    'reference': ?reference,
+    'reason': ?reason,
+    'idempotencyKey': idempotencyKey,
+  });
+
+  @override
+  Future<void> dismissRefundRequest({
+    required String eventId,
+    required String registrationId,
+    required String reason,
+  }) => _call('dismissRefundRequest', {
+    'eventId': eventId,
+    'registrationId': registrationId,
+    'reason': reason,
+  });
+
+  @override
+  Future<RefundsDue> getRefundsDue(String eventId) async =>
+      RefundsDue.tryParse(await _call('getRefundsDue', {'eventId': eventId}));
+
+  @override
+  Future<({int cancelled, int refundsDue})> cancelEvent(String eventId) async {
+    final result = await _call('cancelEvent', {'eventId': eventId});
+    return (
+      cancelled: (result['cancelled'] as num?)?.toInt() ?? 0,
+      refundsDue: (result['refundsDue'] as num?)?.toInt() ?? 0,
     );
   }
 
